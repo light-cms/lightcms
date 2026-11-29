@@ -112,173 +112,49 @@
   --sidebar-ring: var(--color-primary-500);
 }
 
-/* The shadcn utility names are provided explicitly as standard CSS classes.
-   Keeping this out of @theme avoids Tailwind-at-rule parser warnings while
-   preserving theme-switching through the --* variables above. */
-@layer utilities {
-  .bg-sidebar {
-    background-color: var(--sidebar);
-  }
-
-  .text-sidebar-foreground {
-    color: var(--sidebar-foreground);
-  }
-
-  .bg-sidebar-primary {
-    background-color: var(--sidebar-primary);
-  }
-
-  .text-sidebar-primary-foreground {
-    color: var(--sidebar-primary-foreground);
-  }
-
-  .bg-sidebar-accent {
-    background-color: var(--sidebar-accent);
-  }
-
-  .text-sidebar-accent-foreground {
-    color: var(--sidebar-accent-foreground);
-  }
-
-  .border-sidebar-border {
-    border-color: var(--sidebar-border);
-  }
-
-  .ring-sidebar-ring {
-    --tw-ring-color: var(--sidebar-ring);
-  }
-
-  .bg-chart-1 {
-    background-color: var(--chart-1);
-  }
-
-  .bg-chart-2 {
-    background-color: var(--chart-2);
-  }
-
-  .bg-chart-3 {
-    background-color: var(--chart-3);
-  }
-
-  .bg-chart-4 {
-    background-color: var(--chart-4);
-  }
-
-  .bg-chart-5 {
-    background-color: var(--chart-5);
-  }
-
-  .bg-background {
-    background-color: var(--background);
-  }
-
-  .text-foreground {
-    color: var(--foreground);
-  }
-
-  .bg-card {
-    background-color: var(--card);
-  }
-
-  .text-card-foreground {
-    color: var(--card-foreground);
-  }
-
-  .bg-popover {
-    background-color: var(--popover);
-  }
-
-  .text-popover-foreground {
-    color: var(--popover-foreground);
-  }
-
-  .bg-primary {
-    background-color: var(--primary);
-  }
-
-  .text-primary {
-    color: var(--primary);
-  }
-
-  .text-primary-foreground {
-    color: var(--primary-foreground);
-  }
-
-  .bg-secondary {
-    background-color: var(--secondary);
-  }
-
-  .text-secondary-foreground {
-    color: var(--secondary-foreground);
-  }
-
-  .bg-muted {
-    background-color: var(--muted);
-  }
-
-  .text-muted-foreground {
-    color: var(--muted-foreground);
-  }
-
-  .bg-accent {
-    background-color: var(--accent);
-  }
-
-  .text-accent-foreground {
-    color: var(--accent-foreground);
-  }
-
-  .bg-destructive {
-    background-color: var(--destructive);
-  }
-
-  .text-destructive {
-    color: var(--destructive);
-  }
-
-  .text-destructive-foreground {
-    color: var(--destructive-foreground);
-  }
-
-  .border-border {
-    border-color: var(--border);
-  }
-
-  .border-input {
-    border-color: var(--input);
-  }
-
-  .ring-ring {
-    --tw-ring-color: var(--ring);
-  }
-
-  .rounded-sm {
-    border-radius: calc(var(--radius) * 0.6);
-  }
-
-  .rounded-md {
-    border-radius: calc(var(--radius) * 0.8);
-  }
-
-  .rounded-lg {
-    border-radius: var(--radius);
-  }
-
-  .rounded-xl {
-    border-radius: calc(var(--radius) * 1.4);
-  }
-
-  .rounded-2xl {
-    border-radius: calc(var(--radius) * 1.8);
-  }
-
-  .rounded-3xl {
-    border-radius: calc(var(--radius) * 2.2);
-  }
-
-  .rounded-4xl {
-    border-radius: calc(var(--radius) * 2.6);
-  }
+/* Register shadcn tokens in @theme inline so Tailwind v4 generates all
+   color, radius, variant (hover:, dark:, focus-visible:, ...), and opacity
+   modifier (/10, /50, /80, ...) utilities referencing the active theme. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 dialog::backdrop {
