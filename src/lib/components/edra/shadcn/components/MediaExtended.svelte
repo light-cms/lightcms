@@ -26,6 +26,8 @@ let {
 
 let nodeRef = $state<HTMLElement | null>(null);
 let openedMore = $state(false);
+let altTextEditing = $state(false);
+let altTextValue = $state("");
 
 const resize = useMediaResize({
 	getMediaElement: () => mediaRef,
@@ -48,6 +50,24 @@ function handleCaption() {
 function handleTitleChange(event: Event) {
 	updateAttributes({ title: (event.target as HTMLInputElement).value });
 }
+
+function handleAltText() {
+	if (altTextEditing) {
+		altTextEditing = false;
+		return;
+	}
+
+	if (typeof node.attrs.alt === "string") {
+		altTextValue = node.attrs.alt;
+	} else {
+		altTextValue = "";
+	}
+	altTextEditing = true;
+}
+
+function handleAltTextChange() {
+	updateAttributes({ alt: altTextValue });
+}
 </script>
 
 <NodeViewWrapper
@@ -67,6 +87,7 @@ function handleTitleChange(event: Event) {
 			<input
 				value={node.attrs.title}
 				type="text"
+				aria-label={strings.extension.media.caption}
 				class="my-1 w-full bg-transparent text-center text-sm text-muted-foreground outline-none"
 				onchange={handleTitleChange}
 			/>
@@ -111,13 +132,31 @@ function handleTitleChange(event: Event) {
 				href={node.attrs.href}
 				bind:opened={openedMore}
 				resizing={resize.resizing}
+				showAltText={node.type.name === 'image'}
 				onAlign={(align) => updateAttributes({ align })}
+				onAltText={handleAltText}
 				onCaption={handleCaption}
 				onDuplicate={() => duplicateContent(editor, node)}
 				onFullscreen={() => updateAttributes({ width: '100%' })}
 				onDelete={deleteNode}
 				onLink={(href) => updateAttributes({ href })}
 			/>
+			{#if editor.isEditable && node.type.name === 'image' && altTextEditing}
+				<div class="space-y-1.5 px-1 py-2">
+					<label class="label block space-y-1 text-xs font-semibold text-foreground">
+						<span class="label-text">{strings.extension.media.altText}</span>
+						<input
+							class="input w-full text-sm font-normal"
+							bind:value={altTextValue}
+							placeholder={strings.extension.media.altTextPlaceholder}
+							onchange={handleAltTextChange}
+						/>
+					</label>
+					<p class="text-xs font-normal text-muted-foreground">
+						{strings.extension.media.altTextHint}
+					</p>
+				</div>
+			{/if}
 		{/if}
 	</div>
 </NodeViewWrapper>

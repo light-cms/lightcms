@@ -17,7 +17,9 @@ export {
 export {
   assertSlug,
   buildFrontMatter,
+  detectFrontMatterFormat,
   ensureSlug,
+  parseDocumentFrontMatter,
   parseFrontMatter,
   serializeEntry,
 } from "./frontmatter";
@@ -48,5 +50,6 @@ export type {
   EntrySummary,
   FolderSummary,
   FrontMatter,
+  FrontMatterFormat,
 } from "./types";
 export { resolveRepository } from "./types";

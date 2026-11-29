@@ -12,6 +12,7 @@ import { toast } from "svelte-sonner";
 import { Button } from "#lib/components/ui/button";
 import { Input } from "#lib/components/ui/input";
 import { cn } from "#lib/utils";
+import strings from "../../strings";
 import {
 	extractYouTubeId,
 	getYouTubeThumbnailUrl,
@@ -33,6 +34,7 @@ $effect(() => {
 
 let embedUrl = $state("");
 let embedTitle = $state("");
+let embedAltText = $state("");
 let isDragging = $state(false);
 let isUploading = $state(false);
 let uploadStatus = $state("");
@@ -47,6 +49,14 @@ const youtubeThumbnailPreview = $derived.by(() => {
 		return getYouTubeThumbnailUrl(detectedYouTubeId, "maxres");
 	}
 	return null;
+});
+
+const youtubeThumbnailAlt = $derived.by(() => {
+	const altText = embedAltText.trim();
+	if (altText) return altText;
+	const videoTitle = embedTitle.trim();
+	if (videoTitle) return videoTitle;
+	return "YouTube video thumbnail";
 });
 
 const ACCEPT_MAP: Record<string, string> = {
@@ -221,6 +231,10 @@ function _handleInsertEmbed() {
 		if (embedTitle.trim().length > 0) {
 			finalTitle = embedTitle.trim();
 		}
+		let altText = embedAltText.trim();
+		if (!altText) {
+			altText = finalTitle;
+		}
 
 		if (typeof pos === "number") {
 			editor
@@ -231,7 +245,7 @@ function _handleInsertEmbed() {
 					type: "image",
 					attrs: {
 						src: thumbnailUrl,
-						alt: finalTitle,
+						alt: altText,
 						title: finalTitle,
 						href: watchUrl,
 					},
@@ -243,7 +257,7 @@ function _handleInsertEmbed() {
 				.focus()
 				.setImage({
 					src: thumbnailUrl,
-					alt: finalTitle,
+					alt: altText,
 					title: finalTitle,
 				})
 				.run();
@@ -290,16 +304,20 @@ function _handleInsertEmbed() {
 					type: "image",
 					attrs: {
 						src: trimmedUrl,
-						alt: embedTitle.trim(),
-						title: embedTitle.trim(),
+						alt: embedAltText.trim(),
 					},
 				})
 				.run();
 		} else {
-			editor.chain().focus().setImage({ src: trimmedUrl }).run();
+			editor.chain().focus().setImage({ src: trimmedUrl, alt: embedAltText.trim() }).run();
 		}
 	}
 	toast.success("Embedded media successfully.");
+}
+
+function _handleDragOver(event: DragEvent) {
+	event.preventDefault();
+	isDragging = true;
 }
 
 function _handleDragLeave(event: DragEvent) {
@@ -349,7 +367,7 @@ function _handleDrop(event: DragEvent) {
 				role="button"
 				tabindex={0}
 				onclick={triggerFileInput}
-				ondragover={_handleDragLeave}
+				ondragover={_handleDragOver}
 				ondragleave={_handleDragLeave}
 				ondrop={_handleDrop}
 				class={cn(
@@ -426,24 +444,71 @@ function _handleDrop(event: DragEvent) {
 					</p>
 				</div>
 
-				<div class="space-y-2">
-					<label for="embed-media-title" class="text-xs font-semibold text-foreground">
-						Title / Alt text (optional)
-					</label>
-					<Input
-						id="embed-media-title"
-						bind:value={embedTitle}
-						placeholder="e.g. Final video of fixing issues in your code in VS Code"
-						class="text-xs"
-					/>
-				</div>
+				{#if mediaType === "image"}
+					<div class="space-y-1.5">
+						<label for="embed-media-alt-text" class="label">
+							<span class="label-text text-xs font-semibold text-foreground">
+								{strings.extension.image.altTextLabel}
+							</span>
+						</label>
+						<input
+							id="embed-media-alt-text"
+							class="input w-full text-xs"
+							bind:value={embedAltText}
+							placeholder={strings.extension.image.altTextPlaceholder}
+						/>
+						<p class="text-[11px] text-muted-foreground">
+							{strings.extension.image.altTextHint}
+						</p>
+					</div>
+				{:else if isYoutubeType}
+					<div class="space-y-1.5">
+						<label for="embed-media-alt-text" class="label">
+							<span class="label-text text-xs font-semibold text-foreground">
+								{strings.extension.image.thumbnailAltTextLabel}
+							</span>
+						</label>
+						<input
+							id="embed-media-alt-text"
+							class="input w-full text-xs"
+							bind:value={embedAltText}
+							placeholder={strings.extension.image.altTextPlaceholder}
+						/>
+						<p class="text-[11px] text-muted-foreground">
+							{strings.extension.image.thumbnailAltTextHint}
+						</p>
+					</div>
+					<div class="space-y-2">
+						<label for="embed-media-title" class="text-xs font-semibold text-foreground">
+							{strings.extension.image.videoTitleLabel}
+						</label>
+						<Input
+							id="embed-media-title"
+							bind:value={embedTitle}
+							placeholder="e.g. Final video of fixing issues in your code in VS Code"
+							class="text-xs"
+						/>
+					</div>
+				{:else if mediaType === "video"}
+					<div class="space-y-2">
+						<label for="embed-media-title" class="text-xs font-semibold text-foreground">
+							{strings.extension.image.videoTitleLabel}
+						</label>
+						<Input
+							id="embed-media-title"
+							bind:value={embedTitle}
+							placeholder="e.g. Final video of fixing issues in your code in VS Code"
+							class="text-xs"
+						/>
+					</div>
+				{/if}
 
 				<!-- Live CDN Thumbnail Preview when YouTube video is detected -->
 				{#if detectedYouTubeId && youtubeThumbnailPreview}
 					<div class="relative overflow-hidden rounded-xl border border-border bg-black/40 aspect-video max-w-md mx-auto group/preview">
 						<img
 							src={youtubeThumbnailPreview}
-							alt={embedTitle || 'YouTube Video Preview'}
+							alt={youtubeThumbnailAlt}
 							class="size-full object-cover"
 						/>
 						<div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/preview:bg-black/10 transition-colors">

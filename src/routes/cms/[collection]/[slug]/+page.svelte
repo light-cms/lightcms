@@ -1,10 +1,11 @@
 <script lang="ts">
-import { onMount } from "svelte";
-import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
-import { createLightCmsClient } from "#lib/orpc-client";
-import { buildPayloadQuery } from "#lib/utils/cms-url";
-import { uploadFile } from "#lib/utils/upload-file";
-import type { PageData } from "./$types";
+  import { onMount } from "svelte";
+  import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
+  import { createLightCmsClient } from "#lib/orpc-client";
+  import { isUnderscoreFile } from "#lib/schemas/entry";
+  import { buildPayloadQuery } from "#lib/utils/cms-url";
+  import { uploadFile } from "#lib/utils/upload-file";
+  import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();
 
@@ -53,7 +54,17 @@ const file = $derived.by(() => {
 		isMarkdown: true,
 		frontMatter: (data.entry?.frontMatter ?? {}) as Record<string, unknown>,
 		body: data.entry?.body ?? "",
+		frontMatterFormat: data.entry?.frontMatterFormat,
 	};
+});
+
+const requiredFields = $derived.by(() => {
+	if (isUnderscoreFile(file.filename)) {
+		return [];
+	}
+	return data.collection.fields
+		.filter((f) => f.required && f.name !== "body" && f.name !== "slug")
+		.map((f) => f.name);
 });
 
 const pageTitle = $derived.by(() => {
@@ -84,7 +95,5 @@ const pageTitle = $derived.by(() => {
   moveUrl={data.isNew ? undefined : `?/move${payloadQuery ? `&${payloadQuery}` : ""}`}
   {callAI}
   onFileUpload={uploadFile}
-  requiredFields={data.collection.fields
-    .filter((f) => f.required && f.name !== "body" && f.name !== "slug")
-    .map((f) => f.name)}
+  {requiredFields}
 />

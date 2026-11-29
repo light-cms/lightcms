@@ -48,6 +48,12 @@ export const imageStrings = {
   uploadButton: "Upload Image",
   embedLinkButton: "Insert",
   embedLinkPlaceholder: "Embed Image",
+  altTextLabel: "Alt text (optional)",
+  altTextPlaceholder: "Describe the image",
+  altTextHint: "Leave blank if the image is decorative.",
+  thumbnailAltTextLabel: "Thumbnail alt text (optional)",
+  thumbnailAltTextHint: "Describe the thumbnail for screen readers.",
+  videoTitleLabel: "Video title (optional)",
 };
 
 export const mediaStrings = {
@@ -60,6 +66,10 @@ export const mediaStrings = {
   moreOptions: "More Options",
   caption: "Caption",
   captionPlaceholder: "Your Media Caption",
+  editAltText: "Edit alt text",
+  altText: "Alt text",
+  altTextPlaceholder: "Describe this image",
+  altTextHint: "Leave blank if the image is decorative.",
   duplicate: "Duplicate",
   fullscreen: "Full Screen",
   delete: "Delete",

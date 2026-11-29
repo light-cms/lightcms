@@ -44,7 +44,7 @@ describe("hooks.server handleError", () => {
   it("ignores expected app errors thrown via error()", async () => {
     const result = await handleError({
       kind: "app",
-      error: { message: "Document not found" },
+      error: { status: 404, message: "Document not found" },
       event: createMockEvent(),
     });
 
@@ -82,6 +82,6 @@ describe("hooks.server handleError", () => {
 
     expect(captureExceptionMock).toHaveBeenCalledTimes(1);
     expect(captureExceptionMock).toHaveBeenCalledWith(unexpected, posthogError);
-    expect(result).toBeUndefined();
+    expect(result).toEqual({ message: unexpected.message });
   });
 });

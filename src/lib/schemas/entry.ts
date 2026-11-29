@@ -1,8 +1,22 @@
 import { z } from "zod";
 import type { LightCmsCollection, LightCmsField } from "#lib/server/config";
-import { generateDefaultSlug } from "#lib/server/paths";
+import { generateDefaultSlug } from "#lib/utils/slug";
 
-function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
+export function isUnderscoreFile(pathOrName: string | undefined | null): boolean {
+  if (!pathOrName) {
+    return false;
+  }
+  const trimmed = pathOrName.trim().replace(/^\/+|\/+$/g, "");
+  const lastSlashIndex = trimmed.lastIndexOf("/");
+  const basename = lastSlashIndex === -1 ? trimmed : trimmed.slice(lastSlashIndex + 1);
+  return basename.startsWith("_");
+}
+
+function buildFieldSchema(
+  field: LightCmsField,
+  options?: { skipRequired?: boolean },
+): z.ZodTypeAny {
+  const isRequired = Boolean(field.required) && !options?.skipRequired;
   let base: z.ZodTypeAny;
 
   switch (field.type) {
@@ -15,7 +29,7 @@ function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
         const numberSchema = z.coerce
           .number()
           .int(`${field.label ?? field.name} must be an integer.`);
-        base = field.required
+        base = isRequired
           ? numberSchema
           : z
               .union([z.coerce.number().int(), z.literal("")])
@@ -45,7 +59,7 @@ function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
           .refine(validateJson, {
             message: `${field.label ?? field.name} must be valid JSON`,
           });
-        base = field.required
+        base = isRequired
           ? jsonSchema.refine((value) => value.trim() !== "", {
               message: `${field.label ?? field.name} is required.`,
             })
@@ -61,7 +75,7 @@ function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
       {
         const normalizeDateValue = (v: unknown) =>
           v instanceof Date ? v.toISOString().replace(/\.\d{3}Z$/, "Z") : v;
-        base = field.required
+        base = isRequired
           ? z.preprocess(
               normalizeDateValue,
               z
@@ -79,7 +93,7 @@ function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
       break;
 
     default:
-      base = field.required
+      base = isRequired
         ? z
             .string()
             .trim()
@@ -90,7 +104,7 @@ function buildFieldSchema(field: LightCmsField): z.ZodTypeAny {
 
   if (field.list && field.type !== "checkbox" && field.type !== "json" && field.type !== "number") {
     const listSchema = z.union([z.array(z.string()), z.string()]);
-    if (field.required) {
+    if (isRequired) {
       return listSchema
         .refine(
           (val) => {
@@ -126,14 +140,18 @@ export const slugSchema = z
       .string()
       .min(1, "A slug is required.")
       .regex(
-        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-        "Slug must contain lowercase letters, numbers, and hyphens only.",
+        /^_?[a-z0-9]+(?:[-_][a-z0-9]+)*$/,
+        "Slug must contain lowercase letters, numbers, hyphens, and underscores only.",
       ),
   );
 
-export function buildEntrySchema(collection: LightCmsCollection) {
+export function buildEntrySchema(
+  collection: LightCmsCollection,
+  options?: { skipRequired?: boolean },
+) {
   const bodyField = collection.fields.find((f) => f.name === "body");
-  const bodySchema = bodyField?.required
+  const isBodyRequired = Boolean(bodyField?.required) && !options?.skipRequired;
+  const bodySchema = isBodyRequired
     ? z.string().min(1, "Content is required.")
     : z.string().default("");
 
@@ -141,7 +159,7 @@ export function buildEntrySchema(collection: LightCmsCollection) {
 
   for (const field of collection.fields) {
     if (field.name === "body" || field.name === "slug") continue;
-    fieldSchemas[field.name] = buildFieldSchema(field);
+    fieldSchemas[field.name] = buildFieldSchema(field, options);
   }
 
   return z

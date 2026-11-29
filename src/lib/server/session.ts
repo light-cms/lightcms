@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { CmsContext } from "#lib/server/cms";
 import { db } from "#lib/server/db";
-import { githubInstallation } from "#lib/server/db/auth.schema";
+import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
 
 export async function listGitHubInstallations(userId: string) {

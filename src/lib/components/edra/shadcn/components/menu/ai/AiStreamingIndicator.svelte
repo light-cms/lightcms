@@ -9,7 +9,7 @@ import { fade } from "svelte/transition";
 		<span
 			class="bg-linear-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text font-semibold text-transparent"
 		>
-			AI is writing</span
+			AI is </span
 		>
 		<div class="flex h-5 items-center space-x-0.5">
 			{#each Array(3) as id, i (i)}

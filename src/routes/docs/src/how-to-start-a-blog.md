@@ -12,7 +12,7 @@ tags:
   - getting-started
 ---
 
-Starting a blog in 2026 is cheap and fast. Use a template, a static site generator, free hosting, and a Git-backed editor to publish without recurring platform fees.
+Starting a blog in 2026 is cheap and fast. Use a template, a static site generator, free hosting, and a Git based editor to publish without recurring platform fees.
 
 ## 1. Create a repository
 

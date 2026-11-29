@@ -1,7 +1,7 @@
 <script>
 import { onMount } from "svelte";
 
-function openDemo() {
+function _openDemo() {
 	if (window.Supademo) {
 		window.Supademo.open("cmvvdyema01exqmwtg0adiw7p");
 	}
@@ -18,7 +18,7 @@ onMount(() => {
 </script>
 <button
   class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-xs transition-transform hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
-  on:click={openDemo}
+  on:click={_openDemo}
 >
     Try the tour
 </button>

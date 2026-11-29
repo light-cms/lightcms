@@ -1,4 +1,3 @@
-import matter from "gray-matter";
 import {
   createFile,
   createOrUpdateFile,
@@ -9,7 +8,8 @@ import {
 } from "#lib/server/github";
 
 import { normalizeContentPath } from "#lib/server/paths";
-import { type CmsContext, resolveRepository } from "./types";
+import { parseDocumentFrontMatter } from "./frontmatter";
+import { type CmsContext, type FrontMatterFormat, resolveRepository } from "./types";
 
 export type RepoTreeItem = {
   name: string;
@@ -40,6 +40,7 @@ export type RepoFileDetails = {
   sha: string;
   isMarkdown: boolean;
   frontMatter: Record<string, unknown>;
+  frontMatterFormat: FrontMatterFormat;
   body: string;
   rawContent: string;
 };
@@ -158,15 +159,18 @@ export async function getRepoFile(filePath: string, ctx: CmsContext): Promise<Re
 
   let frontMatter: Record<string, unknown> = {};
   let body = source.content;
+  let frontMatterFormat: FrontMatterFormat = "yaml";
 
   if (isMarkdown) {
     try {
-      const parsed = matter(source.content);
-      frontMatter = (parsed.data ?? {}) as Record<string, unknown>;
-      body = parsed.content;
+      const parsed = parseDocumentFrontMatter(source.content);
+      frontMatter = parsed.frontMatter;
+      body = parsed.body;
+      frontMatterFormat = parsed.format;
     } catch {
       frontMatter = {};
       body = source.content;
+      frontMatterFormat = "yaml";
     }
   }
 
@@ -177,6 +181,7 @@ export async function getRepoFile(filePath: string, ctx: CmsContext): Promise<Re
     sha: source.sha,
     isMarkdown,
     frontMatter,
+    frontMatterFormat,
     body,
     rawContent: source.content,
   };

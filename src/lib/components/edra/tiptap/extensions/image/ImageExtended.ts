@@ -23,7 +23,7 @@ export const ImageExtended = (component: Component<NodeViewProps>): Node<ImageOp
           default: null,
         },
         alt: {
-          default: null,
+          default: "null",
         },
         title: {
           default: null,
