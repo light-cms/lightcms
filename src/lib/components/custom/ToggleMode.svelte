@@ -110,7 +110,7 @@ const triggerLabel = $derived(
 				<DropdownMenu.Item onclick={() => selectTheme(item.id)} title={item.description}>
 					<span
 						class="size-3 shrink-0 rounded-full border border-border"
-						style="background-color: --color-primary-500"
+						style="background-color: var(--color-primary-500)"
 						data-theme={item.id}
 						aria-hidden="true"
 					></span>
