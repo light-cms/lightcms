@@ -1,4 +1,3 @@
-import matter from "gray-matter";
 import type { LightCmsCollection } from "#lib/server/config";
 import {
   createFile,
@@ -16,7 +15,14 @@ import {
   normalizeFolder,
   resolveEntryPath,
 } from "#lib/server/paths";
-import { assertSlug, buildFrontMatter, parseFrontMatter, serializeEntry } from "./frontmatter";
+import {
+  assertSlug,
+  buildFrontMatter,
+  detectFrontMatterFormat,
+  parseDocumentFrontMatter,
+  parseFrontMatter,
+  serializeEntry,
+} from "./frontmatter";
 import { getEntryCommitMessage, resolveEntryContext } from "./slug-helpers";
 import {
   type CmsContext,
@@ -196,14 +202,13 @@ export async function getCollectionEntry(
   const repo = resolveRepository(ctx);
   const found = await findEntryFile(collection, folder, slug, ctx, repo);
   const source = found.source;
-  const parsed = matter(source.content);
-  const data = parsed.data ?? {};
-  const { body: _body, ...frontMatter } = data as Record<string, unknown>;
+  const parsed = parseDocumentFrontMatter(source.content);
   return {
     path: source.path,
     slug,
-    body: parsed.content,
-    frontMatter,
+    body: parsed.body,
+    frontMatter: parsed.frontMatter,
+    frontMatterFormat: parsed.format,
     sha: source.sha,
   };
 }
@@ -247,7 +252,8 @@ export async function updateCollectionEntry(
   );
   const title = resolveTitle(collection, frontMatter);
   const message = getEntryCommitMessage(collection, "update", title);
-  const content = serializeEntry(frontMatter, body);
+  const format = currentFound ? detectFrontMatterFormat(currentFound.source.content) : "yaml";
+  const content = serializeEntry(frontMatter, body, format);
 
   if (path === currentPath) {
     return createOrUpdateFile(path, content, message, ctx.client, repo, ctx.branch);

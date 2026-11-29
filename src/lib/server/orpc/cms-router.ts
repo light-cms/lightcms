@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
-import { buildEntrySchema, slugSchema } from "#lib/schemas/entry";
+import { buildEntrySchema, isUnderscoreFile, slugSchema } from "#lib/schemas/entry";
 import {
   createCollectionEntry,
   createFileAtPath,
@@ -105,7 +105,8 @@ const createEntry = authedProcedure
     const { collection, ctx } = await resolveCollectionCtx(context.session.userId, input);
 
     // Validate fields against the dynamic collection schema
-    const entrySchema = buildEntrySchema(collection);
+    const skipRequired = isUnderscoreFile(input.slug);
+    const entrySchema = buildEntrySchema(collection, { skipRequired });
     const parsed = entrySchema.safeParse({
       ...input.fields,
       slug: input.slug,
@@ -145,7 +146,8 @@ const updateEntry = authedProcedure
   .handler(async ({ input, context }) => {
     const { collection, ctx } = await resolveCollectionCtx(context.session.userId, input);
 
-    const entrySchema = buildEntrySchema(collection);
+    const skipRequired = isUnderscoreFile(input.currentSlug) || isUnderscoreFile(input.slug);
+    const entrySchema = buildEntrySchema(collection, { skipRequired });
     const parsed = entrySchema.safeParse({
       ...input.fields,
       slug: input.slug,

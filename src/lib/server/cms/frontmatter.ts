@@ -1,7 +1,21 @@
 import matter from "gray-matter";
+import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import type { LightCmsCollection } from "#lib/server/config";
-import { generateDefaultSlug } from "#lib/server/paths";
-import type { FrontMatter } from "./types";
+import { generateDefaultSlug } from "#lib/utils/slug";
+import type { FrontMatter, FrontMatterFormat } from "./types";
+
+const TOML_MATTER_OPTIONS = {
+  delimiters: "+++",
+  language: "toml",
+  engines: {
+    toml: {
+      parse: parseToml,
+      stringify: stringifyToml,
+    },
+  },
+};
+
+const TOML_DELIMITER_PATTERN = /^\uFEFF?\+\+\+[ \t]*(?:\r?\n|$)/;
 
 const FRONTMATTER_ALIASES: Record<string, string> = {
   modified: "lastmod",
@@ -12,37 +26,83 @@ const FRONTMATTER_ALIASES: Record<string, string> = {
   expirydate: "expiryDate",
 };
 
-export function parseFrontMatter(source: string): FrontMatter {
-  const parsed = matter(source);
-  const data = parsed.data ?? {};
-  const { body: _body, ...rest } = data as Record<string, unknown>;
-  for (const [key, value] of Object.entries(rest)) {
-    if (value instanceof Date) {
-      rest[key] = value.toISOString().replace(/\.\d{3}Z$/, "Z");
-    } else if (Array.isArray(value)) {
-      rest[key] = value.map((item) =>
-        item instanceof Date ? item.toISOString().replace(/\.\d{3}Z$/, "Z") : item,
-      );
-    }
+export function detectFrontMatterFormat(source: string): FrontMatterFormat {
+  if (TOML_DELIMITER_PATTERN.test(source)) {
+    return "toml";
   }
+  return "yaml";
+}
+
+function normalizeParsedValue(value: unknown): unknown {
+  if (value instanceof Date) {
+    return value.toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeParsedValue);
+  }
+  if (typeof value === "object" && value !== null) {
+    const plain: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      plain[key] = normalizeParsedValue(item);
+    }
+    return plain;
+  }
+  return value;
+}
+
+export function parseDocumentFrontMatter(source: string): {
+  frontMatter: FrontMatter;
+  body: string;
+  format: FrontMatterFormat;
+} {
+  const format = detectFrontMatterFormat(source);
+  const normalizedSource = source.replace(/^\uFEFF/, "");
+  const parsed =
+    format === "toml" ? matter(normalizedSource, TOML_MATTER_OPTIONS) : matter(normalizedSource);
+  const rawData = parsed.data ?? {};
+  const normalizedData = normalizeParsedValue(rawData) as Record<string, unknown>;
+  const { body: _body, ...rest } = normalizedData;
+
   // Normalize alias keys to canonical names
   for (const [alias, canonical] of Object.entries(FRONTMATTER_ALIASES)) {
     if (alias in rest && !(canonical in rest)) {
       rest[canonical] = rest[alias];
     }
   }
-  return rest;
+
+  return {
+    frontMatter: rest,
+    body: parsed.content,
+    format,
+  };
 }
 
-export function serializeEntry(frontMatter: FrontMatter, body: string): string {
+export function parseFrontMatter(source: string): FrontMatter {
+  return parseDocumentFrontMatter(source).frontMatter;
+}
+
+export function serializeEntry(
+  frontMatter: FrontMatter,
+  body: string,
+  format: FrontMatterFormat = "yaml",
+): string {
   const cleaned = { ...frontMatter } as Record<string, unknown>;
   delete cleaned.body;
-  return matter.stringify(`${body.trimEnd()}\n`, cleaned);
+  const normalizedBody = `${body.trimEnd()}\n`;
+  if (Object.keys(cleaned).length === 0) {
+    return normalizedBody;
+  }
+  if (format === "toml") {
+    return matter.stringify(normalizedBody, cleaned, TOML_MATTER_OPTIONS);
+  }
+  return matter.stringify(normalizedBody, cleaned);
 }
 
 export function assertSlug(slug: string): void {
-  if (!/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(slug)) {
-    throw new Error("A slug must contain lowercase letters, numbers, and hyphens only.");
+  if (!/^_?[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(slug)) {
+    throw new Error(
+      "A slug must contain lowercase letters, numbers, hyphens, and underscores only.",
+    );
   }
 }
 
@@ -107,12 +167,15 @@ function parseJsonField(fieldName: string, rawValue: unknown): unknown {
 export function buildFrontMatter(
   collection: LightCmsCollection,
   values: Record<string, unknown>,
+  options?: { skipRequired?: boolean },
 ): FrontMatter {
   const frontMatter: FrontMatter = {};
   const requiredMissing: string[] = [];
+  const skipRequired = Boolean(options?.skipRequired);
 
   for (const field of collection.fields) {
     if (field.name === "body") continue;
+    const isRequired = Boolean(field.required) && !skipRequired;
     const rawValue = values[field.name];
 
     if (field.type === "checkbox") {
@@ -123,7 +186,7 @@ export function buildFrontMatter(
     if (field.type === "number") {
       const normalized = normalizeFieldValue(rawValue);
       if (normalized === "") {
-        if (field.required) requiredMissing.push(field.name);
+        if (isRequired) requiredMissing.push(field.name);
         continue;
       }
       const numeric = Number(normalized);
@@ -140,7 +203,7 @@ export function buildFrontMatter(
     if (field.type === "json") {
       const parsed = parseJsonField(field.name, rawValue);
       if (parsed === undefined) {
-        if (field.required) requiredMissing.push(field.name);
+        if (isRequired) requiredMissing.push(field.name);
         continue;
       }
       frontMatter[field.name] = parsed;
@@ -150,7 +213,7 @@ export function buildFrontMatter(
     if (field.type === "datetime") {
       const normalized = normalizeFieldValue(rawValue);
       if (normalized === "") {
-        if (field.required) requiredMissing.push(field.name);
+        if (isRequired) requiredMissing.push(field.name);
         continue;
       }
       frontMatter[field.name] = formatDatetimeToUtc(normalized);
@@ -164,7 +227,7 @@ export function buildFrontMatter(
           .map((item) => item.trim())
           .filter(Boolean);
         if (cleaned.length === 0) {
-          if (field.required) requiredMissing.push(field.name);
+          if (isRequired) requiredMissing.push(field.name);
           continue;
         }
         frontMatter[field.name] = cleaned;
@@ -173,7 +236,7 @@ export function buildFrontMatter(
       if (typeof rawValue === "string") {
         const normalized = rawValue.trim();
         if (normalized === "") {
-          if (field.required) requiredMissing.push(field.name);
+          if (isRequired) requiredMissing.push(field.name);
           continue;
         }
         frontMatter[field.name] = normalized
@@ -184,7 +247,7 @@ export function buildFrontMatter(
       }
       const normalized = normalizeFieldValue(rawValue);
       if (normalized === "") {
-        if (field.required) requiredMissing.push(field.name);
+        if (isRequired) requiredMissing.push(field.name);
         continue;
       }
       frontMatter[field.name] = [normalized];
@@ -193,7 +256,7 @@ export function buildFrontMatter(
 
     const value = normalizeFieldValue(rawValue);
     if (value === "") {
-      if (field.required) requiredMissing.push(field.name);
+      if (isRequired) requiredMissing.push(field.name);
       continue;
     }
     frontMatter[field.name] = value;

@@ -1,6 +1,12 @@
 import { error, fail, redirect } from "@sveltejs/kit";
-import matter from "gray-matter";
-import { deleteRepoFile, getRepoFile, moveRepoFile, saveRepoFile } from "#lib/server/cms";
+import {
+  deleteRepoFile,
+  type FrontMatterFormat,
+  getRepoFile,
+  moveRepoFile,
+  saveRepoFile,
+  serializeEntry,
+} from "#lib/server/cms";
 
 import { getRepoCmsContext } from "#lib/server/cms-context";
 import { normalizeContentPath } from "#lib/server/paths";
@@ -57,9 +63,14 @@ export const actions: Actions = {
     const formData = await request.formData();
     const rawContent = formData.get("content");
     const rawFrontMatter = formData.get("frontMatter");
+    const rawFrontMatterFormat = formData.get("frontMatterFormat");
     const rawMessage = formData.get("message");
 
     const content = typeof rawContent === "string" ? rawContent : "";
+    let format: FrontMatterFormat = "yaml";
+    if (rawFrontMatterFormat === "toml") {
+      format = "toml";
+    }
     const commitMessage =
       typeof rawMessage === "string" && rawMessage.trim()
         ? rawMessage.trim()
@@ -70,8 +81,16 @@ export const actions: Actions = {
     if (typeof rawFrontMatter === "string" && rawFrontMatter.trim()) {
       try {
         const parsedFrontMatter = JSON.parse(rawFrontMatter);
-        if (typeof parsedFrontMatter === "object" && parsedFrontMatter !== null) {
-          finalContent = matter.stringify(content, parsedFrontMatter);
+        if (
+          typeof parsedFrontMatter === "object" &&
+          parsedFrontMatter !== null &&
+          !Array.isArray(parsedFrontMatter)
+        ) {
+          finalContent = serializeEntry(
+            parsedFrontMatter as Record<string, unknown>,
+            content,
+            format,
+          );
         }
       } catch {
         // If JSON parsing fails, preserve content as is

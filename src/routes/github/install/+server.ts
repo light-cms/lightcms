@@ -22,5 +22,5 @@ export const GET: RequestHandler = async ({ cookies, locals }) => {
   const installUrl = await getGitHubApp().getInstallationUrl({ state });
   await captureServerEvent(locals.session.userId, "github_installation_started");
 
-  throw redirect(302, installUrl);
+  throw redirect(302, installUrl, { external: ["https://github.com"] });
 };

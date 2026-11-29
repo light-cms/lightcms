@@ -40,6 +40,7 @@ import { Separator } from "#lib/components/ui/separator";
 import { Textarea } from "#lib/components/ui/textarea";
 import { enhance } from "$app/forms";
 import { goto } from "$app/navigation";
+import { isUnderscoreFile } from "#lib/schemas/entry";
 
 interface EditorFile {
 	path: string;
@@ -48,6 +49,7 @@ interface EditorFile {
 	isMarkdown: boolean;
 	frontMatter: Record<string, unknown>;
 	body: string;
+	frontMatterFormat?: "yaml" | "toml";
 }
 
 interface Props {
@@ -393,7 +395,8 @@ onMount(() => {
     action={saveUrl}
     class="hidden"
     use:enhance={({ formData, cancel }) => {
-      if (file.isMarkdown) {
+      const skipRequired = isUnderscoreFile(file.filename) || isUnderscoreFile(activeFilename);
+      if (file.isMarkdown && !skipRequired) {
         const record = frontmatterRowsToRecord(frontmatterRows);
         for (const fieldName of requiredFields) {
           const normalized = fieldName.trim().toLowerCase();
@@ -428,6 +431,7 @@ onMount(() => {
       }
       formData.set("content", contentToSave);
       formData.set("frontMatter", frontMatterJson);
+      formData.set("frontMatterFormat", file.frontMatterFormat ?? "yaml");
       isSaving = true;
       return async ({ result, update }) => {
         isSaving = false;
@@ -451,6 +455,7 @@ onMount(() => {
   >
     <input type="hidden" name="content" value={bodyContent} />
     <input type="hidden" name="frontMatter" value={frontMatterJson} />
+    <input type="hidden" name="frontMatterFormat" value={file.frontMatterFormat ?? "yaml"} />
   </form>
 
   <!-- IDE File Tab Header -->

@@ -302,6 +302,11 @@ function _handleInsertEmbed() {
 	toast.success("Embedded media successfully.");
 }
 
+function _handleDragOver(event: DragEvent) {
+	event.preventDefault();
+	isDragging = true;
+}
+
 function _handleDragLeave(event: DragEvent) {
 	event.preventDefault();
 	isDragging = false;
@@ -349,7 +354,7 @@ function _handleDrop(event: DragEvent) {
 				role="button"
 				tabindex={0}
 				onclick={triggerFileInput}
-				ondragover={_handleDragLeave}
+				ondragover={_handleDragOver}
 				ondragleave={_handleDragLeave}
 				ondrop={_handleDrop}
 				class={cn(

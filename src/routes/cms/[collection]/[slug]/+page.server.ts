@@ -3,7 +3,7 @@ import { message, setError, superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 import { z } from "zod";
 import { createDefaultFrontMatter } from "#lib/components/cms/frontmatter.types";
-import { buildEntrySchema } from "#lib/schemas/entry";
+import { buildEntrySchema, isUnderscoreFile } from "#lib/schemas/entry";
 import {
   buildFrontMatter,
   createCollectionEntry,
@@ -100,6 +100,7 @@ function applyAdditionalFrontMatter(
   collection: Parameters<typeof buildEntrySchema>[0],
   values: Record<string, unknown>,
   fields: Array<{ key: string; value: unknown }>,
+  options?: { skipRequired?: boolean },
 ): FrontMatter {
   const fieldValues: Record<string, unknown> = { ...values };
 
@@ -112,7 +113,7 @@ function applyAdditionalFrontMatter(
     fieldValues[key] = value;
   }
 
-  const frontMatter = buildFrontMatter(collection, fieldValues);
+  const frontMatter = buildFrontMatter(collection, fieldValues, options);
   for (const { key, value } of fields) {
     if (!(key in frontMatter)) {
       frontMatter[key] = value;
@@ -121,9 +122,12 @@ function applyAdditionalFrontMatter(
   return frontMatter;
 }
 
-function buildEditorSchema(collection: Parameters<typeof buildEntrySchema>[0]) {
+function buildEditorSchema(
+  collection: Parameters<typeof buildEntrySchema>[0],
+  options?: { skipRequired?: boolean },
+) {
   return z.object({
-    ...buildEntrySchema(collection).shape,
+    ...buildEntrySchema(collection, options).shape,
     additionalFrontMatter: z.string().default("[]"),
   });
 }
@@ -228,22 +232,28 @@ export const actions: Actions = {
         }
       }
 
-      for (const field of collection.fields) {
-        if (field.required && field.name !== "body" && field.name !== "slug") {
-          const val = parsedFrontMatter[field.name];
-          if (
-            val === undefined ||
-            val === null ||
-            (typeof val === "string" && val.trim().length === 0)
-          ) {
-            return fail(400, {
-              error: `${field.label ?? field.name} is required.`,
-            });
-          }
-          if (field.list && Array.isArray(val) && val.length === 0) {
-            return fail(400, {
-              error: `${field.label ?? field.name} is required.`,
-            });
+      const fmSlugValue =
+        typeof parsedFrontMatter.slug === "string" ? parsedFrontMatter.slug.trim() : "";
+      const skipRequiredFields = isUnderscoreFile(params.slug) || isUnderscoreFile(fmSlugValue);
+
+      if (!skipRequiredFields) {
+        for (const field of collection.fields) {
+          if (field.required && field.name !== "body" && field.name !== "slug") {
+            const val = parsedFrontMatter[field.name];
+            if (
+              val === undefined ||
+              val === null ||
+              (typeof val === "string" && val.trim().length === 0)
+            ) {
+              return fail(400, {
+                error: `${field.label ?? field.name} is required.`,
+              });
+            }
+            if (field.list && Array.isArray(val) && val.length === 0) {
+              return fail(400, {
+                error: `${field.label ?? field.name} is required.`,
+              });
+            }
           }
         }
       }
@@ -311,7 +321,10 @@ export const actions: Actions = {
       return { success: true, savedAt: new Date().toISOString() };
     }
 
-    const schema = buildEditorSchema(collection);
+    const rawSlug = formData.get("slug");
+    const skipRequired =
+      isUnderscoreFile(params.slug) || (typeof rawSlug === "string" && isUnderscoreFile(rawSlug));
+    const schema = buildEditorSchema(collection, { skipRequired });
     const form = await superValidate(formData, zod4(schema));
 
     if (!form.valid) {
@@ -336,6 +349,7 @@ export const actions: Actions = {
         collection,
         rawFieldValues,
         parseAdditionalFrontMatter(additionalFrontMatter),
+        { skipRequired },
       );
     } catch (cause) {
       return setError(

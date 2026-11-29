@@ -145,7 +145,3 @@ export function assertContentPath(path: string, opts?: { allowEmpty?: boolean })
   }
   return normalized;
 }
-
-export function generateDefaultSlug(): string {
-  return Math.floor(Date.now() / 1000).toString();
-}

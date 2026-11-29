@@ -2,6 +2,8 @@ import type { GitHubClient, Repository } from "#lib/server/github";
 
 export type FrontMatter = Record<string, unknown>;
 
+export type FrontMatterFormat = "yaml" | "toml";
+
 export type EntrySummary = {
   path: string;
   slug: string;
@@ -24,6 +26,7 @@ export type Entry = {
   slug: string;
   body: string;
   frontMatter: FrontMatter;
+  frontMatterFormat?: FrontMatterFormat;
   sha?: string;
 };
 

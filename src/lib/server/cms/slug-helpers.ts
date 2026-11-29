@@ -3,10 +3,6 @@ import { normalizeFolder, resolveEntryPath } from "#lib/server/paths";
 import { assertSlug, ensureSlug } from "./frontmatter";
 import { type CmsContext, resolveRepository } from "./types";
 
-/**
- * Normalize a slug (ensure non-empty, default to timestamp) and validate it.
- * Returns the normalized slug string.
- */
 export function normalizeAndValidateSlug(slug: string | undefined | null): string {
   const normalized = ensureSlug(slug);
   assertSlug(normalized);

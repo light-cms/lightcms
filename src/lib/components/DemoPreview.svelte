@@ -15,7 +15,7 @@ import * as m from "#lib/i18n/messages";
 
 let isSynced = $state(false);
 
-const badgeThemeClass = $derived(
+const _badgeThemeClass = $derived(
 	isSynced
 		? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
 		: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -49,10 +49,8 @@ onMount(() => {
       <GitBranch size={12} class="shrink-0 text-primary" />
       <span class="truncate">main: content/posts/hello-lightcms.md</span>
     </div>
-
-    <!-- Animated Status Badge: Flips from Saving... to Synced -->
     <div
-      class="flex shrink-0 items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold transition-all duration-300 {badgeThemeClass}"
+      class="flex shrink-0 items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold transition-all duration-300 {_badgeThemeClass}"
     >
       {#if isSynced}
         <Check size={12} class="stroke-3" />
