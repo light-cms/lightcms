@@ -66,11 +66,11 @@ onMount(() => {
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
           <a
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold preset-filled-primary-500 shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
             href="/demo"
           >
             <span>{m.hero_cta_demo()}</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
           </a>
           <a
             class="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground shadow-xs transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
@@ -97,29 +97,20 @@ onMount(() => {
         <Supademo />
       </div>
     </div>
-
-    <!-- Right Window: Real /demo editor mockup with frontmatter and live status -->
     <div class="relative lg:block">
       <DemoPreview />
     </div>
   </section>
-
-  <!-- Feature Sections -->
   <Hero />
-
-  <!-- Closing CTA Section with Website Carbon Proof -->
   <section class="border-t border-border pt-12 pb-6 text-center">
     <div class="mx-auto max-w-2xl space-y-4">
-      <p class="text-sm font-semibold text-muted-foreground sm:text-base">
-        {m.footer_carbon_proof()}
-      </p>
       <div>
         <a
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold preset-filled-primary-500 shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
           href="/demo"
         >
-          <span>{m.footer_cta_editor()}</span>
-          <ArrowRight size={16} />
+          <span>{m.hero_cta_demo()}</span>
+          <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>
       <p class="text-xs text-muted-foreground">

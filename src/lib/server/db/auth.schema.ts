@@ -1,14 +1,5 @@
 import { relations } from "drizzle-orm";
-import {
-  bigint,
-  boolean,
-  index,
-  integer,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, index } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -109,7 +100,6 @@ export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   passkeys: many(passkey),
-  githubInstallations: many(githubInstallation),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -129,32 +119,6 @@ export const accountRelations = relations(account, ({ one }) => ({
 export const passkeyRelations = relations(passkey, ({ one }) => ({
   user: one(user, {
     fields: [passkey.userId],
-    references: [user.id],
-  }),
-}));
-
-export const githubInstallation = pgTable(
-  "github_installation",
-  {
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
-    installationId: bigint("installation_id", { mode: "number" }).notNull(),
-    accountLogin: text("account_login").notNull(),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-  },
-  (table) => [
-    primaryKey({
-      name: "github_installation_user_id_installation_id_pk",
-      columns: [table.userId, table.installationId],
-    }),
-    index("github_installation_userId_idx").on(table.userId),
-  ],
-);
-
-export const githubInstallationRelations = relations(githubInstallation, ({ one }) => ({
-  user: one(user, {
-    fields: [githubInstallation.userId],
     references: [user.id],
   }),
 }));

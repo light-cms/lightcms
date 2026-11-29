@@ -4,6 +4,7 @@ import Check from "@lucide/svelte/icons/check";
 import CopyIcon from "@lucide/svelte/icons/copy";
 import EllipsisVertical from "@lucide/svelte/icons/ellipsis-vertical";
 import ExternalLink from "@lucide/svelte/icons/external-link";
+import FileText from "@lucide/svelte/icons/file-text";
 import Fullscreen from "@lucide/svelte/icons/fullscreen";
 import LinkIcon from "@lucide/svelte/icons/link-2";
 import AlignCenter from "@lucide/svelte/icons/text-align-center";
@@ -22,7 +23,9 @@ interface Props {
 	href?: string | null;
 	opened: boolean;
 	resizing: boolean;
+	showAltText: boolean;
 	onAlign: (align: string) => void;
+	onAltText: () => void;
 	onCaption: () => void;
 	onDuplicate: () => void;
 	onFullscreen: () => void;
@@ -35,7 +38,9 @@ let {
 	href = null,
 	opened = $bindable(false),
 	resizing,
+	showAltText,
 	onAlign,
+	onAltText,
 	onCaption,
 	onDuplicate,
 	onFullscreen,
@@ -166,6 +171,12 @@ function handleRemoveLink() {
 				<Captions />
 				{strings.extension.media.caption}
 			</DropdownMenu.Item>
+			{#if showAltText}
+				<DropdownMenu.Item onclick={onAltText}>
+					<FileText />
+					{strings.extension.media.editAltText}
+				</DropdownMenu.Item>
+			{/if}
 			<DropdownMenu.Item onclick={onDuplicate}>
 				<CopyIcon />
 				{strings.extension.media.duplicate}

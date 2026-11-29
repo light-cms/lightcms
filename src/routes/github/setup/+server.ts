@@ -1,17 +1,16 @@
 import { ORPCError } from "@orpc/server";
 import { redirect } from "@sveltejs/kit";
 import { db } from "#lib/server/db";
-import { githubInstallation } from "#lib/server/db/auth.schema";
+import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
 import { verifyGitHubInstallState } from "#lib/server/github-install-state";
 import { canUserAdministerInstallation, getAccountLogin } from "#lib/server/github-user-access";
 import { captureServerEvent } from "#lib/server/posthog";
-import type { RequestHandler } from "./$types";
+import type { RequestHandler } from "$types";
 
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   if (!locals.session) throw redirect(302, "/auth");
 
-  const installationId = Number(url.searchParams.get("installation_id"));
   const setupAction = url.searchParams.get("setup_action");
   if (setupAction === "request") {
     throw redirect(303, "/cms");
@@ -30,13 +29,27 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
 
   cookies.delete("lightcms_github_install_state", { path: "/github/setup" });
 
+  const installationIdParam = url.searchParams.get("installation_id");
+  const installationId = Number(installationIdParam);
+  if (
+    installationIdParam === null ||
+    !/^[0-9]+$/.test(installationIdParam) ||
+    !Number.isSafeInteger(installationId) ||
+    installationId <= 0
+  ) {
+    throw new ORPCError("BAD_REQUEST", {
+      message: "A valid GitHub installation ID is required.",
+    });
+  }
+
   const isAuthorized =
     isStateValid || (await canUserAdministerInstallation(locals.session.userId, installationId));
 
   if (!isAuthorized) {
-    throw new ORPCError(
-      "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
-    );
+    throw new ORPCError("FORBIDDEN", {
+      message:
+        "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
+    });
   }
 
   try {
@@ -45,7 +58,9 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
     });
     const accountLogin = getAccountLogin(response.data.account ?? {});
     if (!accountLogin) {
-      throw new ORPCError("The GitHub installation account could not be identified.");
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
+        message: "The GitHub installation account could not be identified.",
+      });
     }
 
     await db
@@ -62,9 +77,10 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   } catch (error) {
     if (error instanceof ORPCError) throw error;
     console.error("GitHub setup failed:", error);
-    throw new ORPCError(
-      "GitHub authentication failed (Bad credentials). Please verify GITHUB_APP_ID, GITHUB_PRIVATE_KEY, or re-login with GitHub.",
-    );
+    throw new ORPCError("INTERNAL_SERVER_ERROR", {
+      message:
+        "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
+    });
   }
 
   await captureServerEvent(locals.session.userId, "github_installation_completed");

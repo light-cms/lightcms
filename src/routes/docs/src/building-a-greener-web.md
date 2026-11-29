@@ -1,6 +1,6 @@
 ---
 title: "Static Sites and Building a Greener Web"
-description: Why static sites emit less carbon, how CDN caching cuts energy use, and what a greener web looks like.
+description: Why static sites are the best way to build a greener and more sustainable web.
 date: 2026-10-14T13:30:00Z
 draft: false
 tags:
@@ -16,9 +16,9 @@ Pages use energy. Dynamic pages often consume CPU and database resources on ever
 ## Why static sites reduce carbon
 
 - Build once, serve many times: generate HTML at build time and distribute it to CDN edge nodes. Serving a cached file uses far less energy than rendering a page on every request.
-- No always-on database: readers do not trigger database queries for static content.
+- No always on backend: Readers do not trigger a backend on every visit.
 - Smaller payloads: Markdown to HTML tends to produce compact pages with smaller JavaScript and CSS bundles.
-- Cache-friendly: CDNs cut origin requests and lower latency.
+- Cache friendly: CDNs cut origin requests and lower latency.
 
 A well-cached static page can emit far less CO2 per visit than a heavy dynamic page.
 

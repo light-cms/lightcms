@@ -61,11 +61,7 @@ export function handleDelete(ctx: DragHandlerContext) {
 export function handleAIHighlight(ctx: DragHandlerContext) {
   const { editor, currentNodePos } = ctx;
   if (currentNodePos === -1) return;
-  editor
-    .chain()
-    .setNodeSelection(currentNodePos)
-    .setAIHighlight({ color: "var(--color-muted)" })
-    .run();
+  editor.chain().setNodeSelection(currentNodePos).setAIHighlight({ color: "var(--muted)" }).run();
 }
 
 export function insertNode(ctx: DragHandlerContext) {

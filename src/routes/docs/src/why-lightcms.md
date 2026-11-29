@@ -20,7 +20,7 @@ LightCMS takes a different approach: it is an editor that commits Markdown to yo
 
 ## Problems with hosted CMS platforms
 
-Hosted systems can lock content into proprietary formats. That makes operations like grep, diffs, and branch‑based review harder. When you need to move, exporting becomes work.
+Hosted systems can lock content into proprietary formats. That makes operations like grep, diffs, and branch based review harder. When you need to move, exporting becomes work.
 
 ## What Git-backed publishing gives you
 

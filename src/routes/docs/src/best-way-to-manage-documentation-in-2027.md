@@ -1,6 +1,6 @@
 ---
 title: Best way to manage documentation in 2027
-description: "using lightcms for managing documentation"
+description: "Using lightcms for managing documentation"
 date: null
 draft: false
 weight: 0
@@ -22,17 +22,17 @@ Pros: quick to start. Cons: pages pile up and age. Search returns everything equ
 
 Pros: flexible editor and easy for non-technical contributors. Cons: content lives outside the code repository, so changes are not part of the PR workflow and are harder to keep in sync with code.
 
-### README-driven docs
+### Markdown driven docs
 
 Pros: simple and constrained. Cons: hard to scale when the project grows; a single README becomes hard to read.
 
-### Docs-as-code (recommended for durability)
+### Docs as code (recommended for durability)
 
 Keep Markdown files in the repository, build them with an SSG, and deploy them automatically. This approach scales because docs live next to code and updates can happen in the same PR as a code change.
 
-Docs-as-code also preserves durability: Markdown files from years ago remain readable and easy to reuse.
+Docs as code also preserves durability: Markdown files from years ago remain readable and easy to reuse as the codebase evolves.
 
-The main weakness is friction for non-technical contributors who do not want to use Git or PRs.
+Markdown files are easy to read and write even by non technical users.
 
 ## Where a Git-backed CMS helps
 

@@ -18,7 +18,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "auth:schema": "bunx auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes",
+    "auth:schema": "bunx auth generate --config src/lib/server/auth-cli.ts --output src/lib/server/db/auth.schema.ts --yes",
     "lint": "vp lint .",
     "format": "vp fmt . --write",
     "lint:fix": "vp lint . --fix",
