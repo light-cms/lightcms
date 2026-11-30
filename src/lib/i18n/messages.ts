@@ -66,7 +66,7 @@ export const hero_cta_workspace = (options?: { locale?: Locale }) =>
   t("hero_cta_workspace", options);
 export const hero_cta_demo = (options?: { locale?: Locale }) => t("hero_cta_demo", options);
 export const hero_cta_docs = (options?: { locale?: Locale }) => t("hero_cta_docs", options);
-export const hero_cta_subtext = (options?: { locale?: Locale }) => t("hero_cta_subtext", options);
+// export const hero_cta_subtext = (options?: { locale?: Locale }) => t("hero_cta_subtext", options);
 export const hero_cta_tour = (options?: { locale?: Locale }) => t("hero_cta_tour", options);
 export const hero_preview_label = (options?: { locale?: Locale }) =>
   t("hero_preview_label", options);
