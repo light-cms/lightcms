@@ -1,0 +1,6 @@
+[submodule "src/routes/hall-of-fame/src"]
+	path = src/routes/hall-of-fame/src
+	url = https://github.com/light-cms/hall-of-fame.git
+[submodule "static/skills"]
+	path = static/skills
+	url = https://github.com/light-cms/skills.git

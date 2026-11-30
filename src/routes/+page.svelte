@@ -2,41 +2,12 @@
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import BookOpen from "@lucide/svelte/icons/book-open";
 import Sparkles from "@lucide/svelte/icons/sparkles";
-import { onMount } from "svelte";
 import DemoPreview from "#lib/components/DemoPreview.svelte";
 import Hero from "#lib/components/Hero.svelte";
 import Supademo from "#lib/components/Supademo.svelte";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 
-interface SupademoWindow {
-	Supademo?: {
-		open: (id: string) => void;
-	};
-}
-
-function openTour(): void {
-	if (typeof window === "undefined") {
-		return;
-	}
-
-	const supademoWindow = window as unknown as SupademoWindow;
-	supademoWindow.Supademo?.open("cmvvdyema01exqmwtg0adiw7p");
-}
-
-onMount(() => {
-	if (typeof document !== "undefined") {
-		const existing = document.querySelector(
-			'script[src*="supademo.com/supademo.js"]',
-		);
-		if (!existing) {
-			const script = document.createElement("script");
-			script.src = "https://script.supademo.com/supademo.js";
-			script.defer = true;
-			document.head.appendChild(script);
-		}
-	}
-});
 </script>
 
 <div class="space-y-16 py-6 lg:py-12">
@@ -81,8 +52,7 @@ onMount(() => {
           </a>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground pt-1">
-          <span>{m.hero_cta_subtext()}</span>
+        <!-- <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground pt-1">
           <span class="text-border" aria-hidden="true">•</span>
           <button
             type="button"
@@ -92,7 +62,7 @@ onMount(() => {
             <span>{m.hero_cta_tour()}</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
-        </div>
+        </div> -->
 
         <Supademo />
       </div>
@@ -113,9 +83,7 @@ onMount(() => {
           <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>
-      <p class="text-xs text-muted-foreground">
-        {m.hero_cta_subtext()}
-      </p>
+
     </div>
   </section>
 </div>

@@ -7,6 +7,7 @@ import Info from "@lucide/svelte/icons/info";
 import LogIn from "@lucide/svelte/icons/log-in";
 import Menu from "@lucide/svelte/icons/menu";
 import Sparkles from "@lucide/svelte/icons/sparkles";
+import Trophy from "@lucide/svelte/icons/trophy";
 import X from "@lucide/svelte/icons/x";
 import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit-next";
 import { ModeWatcher } from "mode-watcher";
@@ -57,6 +58,7 @@ const currentPath = $derived(stripLocaleFromPathname(page.url.pathname));
 const isDocs = $derived(currentPath.startsWith("/docs"));
 const isCmsActive = $derived(currentPath.startsWith("/cms"));
 const isAboutActive = $derived(currentPath === "/about");
+const isHallOfFameActive = $derived(currentPath.startsWith("/hall-of-fame"));
 const workspaceHref = $derived(session ? "/cms" : "/auth?next=%2Fcms");
 const containerMaxWidthClass = $derived(
 	isDocs ? "max-w-[1536px]" : "max-w-7xl",
@@ -224,6 +226,15 @@ function dismissStarDialog() {
           <span>{m.nav_docs()}</span>
         </a>
         <a
+          class={getNavLinkClass(isHallOfFameActive)}
+          href={localizeHref("/hall-of-fame")}
+          aria-label="Hall of Fame"
+          aria-current={isHallOfFameActive ? "page" : undefined}
+        >
+          <Trophy size={15} />
+          <span>Hall of Fame</span>
+        </a>
+        <a
           class={getNavLinkClass(isAboutActive)}
           href={localizeHref("/about")}
           aria-label={m.nav_about_label()}
@@ -273,6 +284,15 @@ function dismissStarDialog() {
           >
             <BookOpen size={16} class="text-primary" />
             <span>{m.nav_docs()}</span>
+          </a>
+          <a
+            class={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isHallOfFameActive ? "bg-primary/10 text-primary" : ""}`}
+            href={localizeHref("/hall-of-fame")}
+            aria-label="Hall of Fame"
+            aria-current={isHallOfFameActive ? "page" : undefined}
+          >
+            <Trophy size={16} class="text-primary" />
+            <span>Hall of Fame</span>
           </a>
           <a
             class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent"

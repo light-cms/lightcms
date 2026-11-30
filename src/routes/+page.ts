@@ -22,7 +22,7 @@ export const load = (): { seo: PageSeoOverride } => ({
             name: "What is LightCMS?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "LightCMS is a lightweight, Git-backed headless content workspace designed for editing and publishing Markdown content directly to GitHub repositories.",
+              text: "LightCMS is a lightweight, Git based headless content workspace designed for editing and publishing Markdown content directly to GitHub repositories.",
             },
           },
           {
