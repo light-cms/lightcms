@@ -1,4 +1,4 @@
-import adapter from "@sveltejs/adapter-vercel";
+import adapter from "@sveltejs/adapter-auto";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
@@ -20,11 +20,8 @@ export default defineConfig({
           console.warn(`[prerender] ${message} at ${path} (linked from ${referrer})`);
         },
       },
-
-      experimental: {
-        remoteFunctions: true,
-        forkPreloads: true,
-      },
-    }),
-  ],
+      experimental: { remoteFunctions: true, forkPreloads: true },
+      compilerOptions: { experimental: { async: true } }
+    })
+  ]
 });

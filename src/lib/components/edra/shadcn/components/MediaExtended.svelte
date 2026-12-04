@@ -25,6 +25,7 @@ let {
 }: MediaExtendedProps = $props();
 
 let nodeRef = $state<HTMLElement | null>(null);
+let altTextInput = $state<HTMLInputElement | null>(null);
 let openedMore = $state(false);
 let altTextEditing = $state(false);
 let altTextValue = $state("");
@@ -63,10 +64,21 @@ function handleAltText() {
 		altTextValue = "";
 	}
 	altTextEditing = true;
+	requestAnimationFrame(() => {
+		altTextInput?.focus();
+	});
 }
 
 function handleAltTextChange() {
 	updateAttributes({ alt: altTextValue });
+}
+
+function handleAltTextKeydown(event: KeyboardEvent) {
+	if (event.key === "Enter" || event.key === "Escape") {
+		event.preventDefault();
+		handleAltTextChange();
+		altTextEditing = false;
+	}
 }
 </script>
 
@@ -82,7 +94,44 @@ function handleAltTextChange() {
 	style={`width: ${node.attrs.width}`}
 >
 	<div class="group relative flex flex-col rounded-md">
-		{@render children()}
+		<div class="relative">
+			{@render children()}
+			{#if editor.isEditable}
+				<Button
+					variant="ghost"
+					tabindex={0}
+					aria-label={strings.extension.media.resizeLeft}
+					class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-start p-2"
+					style="left: 0px"
+					onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'left')}
+					ontouchstart={(event: TouchEvent) => {
+						const touch = event.touches[0];
+						if (touch) resize.start(touch.clientX, 'left');
+					}}
+				>
+					<div
+						class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
+					></div>
+				</Button>
+
+				<Button
+					variant="ghost"
+					tabindex={0}
+					aria-label={strings.extension.media.resizeRight}
+					class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-end p-2"
+					style="right: 0px"
+					onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'right')}
+					ontouchstart={(event: TouchEvent) => {
+						const touch = event.touches[0];
+						if (touch) resize.start(touch.clientX, 'right');
+					}}
+				>
+					<div
+						class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
+					></div>
+				</Button>
+			{/if}
+		</div>
 		{#if node.attrs.title !== null && node.attrs.title.trim() !== ''}
 			<input
 				value={node.attrs.title}
@@ -93,40 +142,6 @@ function handleAltTextChange() {
 			/>
 		{/if}
 		{#if editor.isEditable}
-			<Button
-				variant="ghost"
-				tabindex={0}
-				aria-label={strings.extension.media.resizeLeft}
-				class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-start p-2"
-				style="left: 0px"
-				onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'left')}
-				ontouchstart={(event: TouchEvent) => {
-					const touch = event.touches[0];
-					if (touch) resize.start(touch.clientX, 'left');
-				}}
-			>
-				<div
-					class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
-				></div>
-			</Button>
-
-			<Button
-				variant="ghost"
-				tabindex={0}
-				aria-label={strings.extension.media.resizeRight}
-				class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-end p-2"
-				style="right: 0px"
-				onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'right')}
-				ontouchstart={(event: TouchEvent) => {
-					const touch = event.touches[0];
-					if (touch) resize.start(touch.clientX, 'right');
-				}}
-			>
-				<div
-					class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
-				></div>
-			</Button>
-
 			<MediaToolbar
 				align={node.attrs.align}
 				href={node.attrs.href}
@@ -146,10 +161,14 @@ function handleAltTextChange() {
 					<label class="label block space-y-1 text-xs font-semibold text-foreground">
 						<span class="label-text">{strings.extension.media.altText}</span>
 						<input
+							bind:this={altTextInput}
+							type="text"
 							class="input w-full text-sm font-normal"
 							bind:value={altTextValue}
 							placeholder={strings.extension.media.altTextPlaceholder}
+							oninput={handleAltTextChange}
 							onchange={handleAltTextChange}
+							onkeydown={handleAltTextKeydown}
 						/>
 					</label>
 					<p class="text-xs font-normal text-muted-foreground">

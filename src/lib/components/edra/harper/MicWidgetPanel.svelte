@@ -102,8 +102,8 @@ const handleProviderChange = (event: Event) => {
 			class="cursor-pointer rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
 			aria-label="Speech provider"
 		>
-			<option value={SPEECH_PROVIDERS.openaiCompatible}>OpenAI</option>
 			<option value={SPEECH_PROVIDERS.wit}>Wit.ai</option>
+			<option value={SPEECH_PROVIDERS.openaiCompatible}>OpenAI</option>
 		</select>
 		<button
 			type="button"

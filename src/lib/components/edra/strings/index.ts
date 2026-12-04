@@ -4,11 +4,11 @@ import {
   audioStrings,
   codeStrings,
   iframeStrings,
-  imageStrings,
   mediaStrings,
   tableStrings,
   videoStrings,
 } from "./extensions";
+import { imageStrings } from "./imageStrings";
 import { menuStrings, toolbarStrings } from "./menu-toolbar";
 
 const strings = {

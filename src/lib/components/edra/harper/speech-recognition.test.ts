@@ -3,6 +3,7 @@ import {
   getSupportedAudioMimeType,
   isSpeechRecognitionSupported,
   normalizeLanguageCode,
+  SPEECH_PROVIDERS,
 } from "./speech-recognition";
 
 const originalWindow = (globalThis as Record<string, unknown>).window;
@@ -267,6 +268,8 @@ describe("createSpeechRecognition", () => {
     const speech = createSpeechRecognition({
       onTranscript: vi.fn(),
     });
+
+    expect(speech.provider).toBe(SPEECH_PROVIDERS.wit);
 
     await speech.start();
 

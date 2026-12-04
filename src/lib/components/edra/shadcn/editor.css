@@ -644,6 +644,22 @@
   box-sizing: border-box;
 }
 
+/* Keep native caret and text selection visible in NodeView inputs when a ProseMirror node is selected */
+.ProseMirror-hideselection input,
+.ProseMirror-hideselection textarea {
+  caret-color: auto;
+}
+
+.ProseMirror-hideselection input::selection,
+.ProseMirror-hideselection textarea::selection {
+  background: color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.ProseMirror-hideselection input::-moz-selection,
+.ProseMirror-hideselection textarea::-moz-selection {
+  background: color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
 /* AI streaming indicator */
 @property --angle {
   syntax: "<angle>";

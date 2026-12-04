@@ -18,9 +18,11 @@ function getPostHogConfig(): { apiKey: string; host: string } {
 }
 
 const config = getPostHogConfig();
+const serverFetch = globalThis.fetch;
 
 export const posthog = new PostHog(config.apiKey, {
   host: config.host,
+  fetch: (url, options) => serverFetch(url, options),
 });
 
 export async function captureServerEvent(

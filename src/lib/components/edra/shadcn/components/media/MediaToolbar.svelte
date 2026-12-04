@@ -50,6 +50,19 @@ let {
 
 let linkPopoverOpen = $state(false);
 let linkInputValue = $state("");
+let suppressCloseAutoFocus = false;
+
+function handleAltTextSelect() {
+	suppressCloseAutoFocus = true;
+	onAltText();
+}
+
+function handleMenuCloseAutoFocus(event: Event) {
+	if (suppressCloseAutoFocus) {
+		event.preventDefault();
+		suppressCloseAutoFocus = false;
+	}
+}
 
 $effect(() => {
 	if (linkPopoverOpen) {
@@ -166,13 +179,17 @@ function handleRemoveLink() {
 		>
 			<EllipsisVertical />
 		</DropdownMenu.Trigger>
-		<DropdownMenu.Content align="start" class="mt-1 overflow-auto text-sm">
+		<DropdownMenu.Content
+			align="start"
+			class="mt-1 overflow-auto text-sm"
+			onCloseAutoFocus={handleMenuCloseAutoFocus}
+		>
 			<DropdownMenu.Item onclick={onCaption}>
 				<Captions />
 				{strings.extension.media.caption}
 			</DropdownMenu.Item>
 			{#if showAltText}
-				<DropdownMenu.Item onclick={onAltText}>
+				<DropdownMenu.Item onclick={handleAltTextSelect}>
 					<FileText />
 					{strings.extension.media.editAltText}
 				</DropdownMenu.Item>

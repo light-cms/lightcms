@@ -17,11 +17,12 @@ import { fetchTemplates, type TemplatesResult } from "#lib/templates";
 import type { Actions, PageServerLoad } from "./$types";
 
 const TEMPLATE_OWNER = "light-cms";
+const serverFetch = globalThis.fetch;
 
-async function loadTemplates(fetchFn: typeof fetch): Promise<TemplatesResult> {
+async function loadTemplates(): Promise<TemplatesResult> {
   try {
     const templates = await fetchTemplates(TEMPLATE_OWNER, {
-      fetch: fetchFn,
+      fetch: serverFetch,
       org: true,
     });
     return { templates, error: null };
@@ -34,11 +35,11 @@ async function loadTemplates(fetchFn: typeof fetch): Promise<TemplatesResult> {
   }
 }
 
-export const load: PageServerLoad = async ({ locals, url, fetch }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
   if (!locals.session) throw redirect(302, "/auth");
 
   // Not awaited: streamed to the client so a slow GitHub call never blocks the console.
-  const templates = loadTemplates(fetch);
+  const templates = loadTemplates();
 
   const { userId } = locals.session;
   const installations = await listGitHubInstallations(userId);

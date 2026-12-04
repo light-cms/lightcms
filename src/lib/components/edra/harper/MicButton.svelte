@@ -44,7 +44,7 @@ let {
 	onTranscript,
 	onInterim,
 	lang,
-	provider = SPEECH_PROVIDERS.openaiCompatible,
+	provider = SPEECH_PROVIDERS.wit,
 	class: className = "",
 	size = "icon",
 	variant = "ghost",

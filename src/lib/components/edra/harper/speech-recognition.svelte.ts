@@ -47,9 +47,7 @@ export function createSpeechRecognition(
   let isTranscribing = $state(false);
   let isSupported = $state(isSpeechRecognitionSupported());
   let interimTranscript = $state("");
-  let currentProvider = $state<SpeechProvider>(
-    options.provider ?? SPEECH_PROVIDERS.openaiCompatible,
-  );
+  let currentProvider = $state<SpeechProvider>(options.provider ?? SPEECH_PROVIDERS.wit);
 
   let audioStream: MediaStream | null = null;
   let audioContext: AudioContext | null = null;

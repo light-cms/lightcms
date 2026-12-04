@@ -37,25 +37,6 @@ export const iframeStrings = {
   embedLinkButton: "Insert",
 };
 
-export const imageStrings = {
-  enterURLPrompt: "Please enter the image URL",
-  insertPlaceholder: "Insert an image",
-  uploadProcessing: "Uploading Image File",
-  openButton: "Open",
-  openError: "Could not process image files.",
-  uploadTab: "Upload",
-  embedLinkTab: "Embed Link",
-  uploadButton: "Upload Image",
-  embedLinkButton: "Insert",
-  embedLinkPlaceholder: "Embed Image",
-  altTextLabel: "Alt text (optional)",
-  altTextPlaceholder: "Describe the image",
-  altTextHint: "Leave blank if the image is decorative.",
-  thumbnailAltTextLabel: "Thumbnail alt text (optional)",
-  thumbnailAltTextHint: "Describe the thumbnail for screen readers.",
-  videoTitleLabel: "Video title (optional)",
-};
-
 export const mediaStrings = {
   back: "Back",
   resizeLeft: "Resize Left",
