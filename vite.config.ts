@@ -21,7 +21,8 @@ export default defineConfig({
         },
       },
       experimental: { remoteFunctions: true, forkPreloads: true },
-      compilerOptions: { experimental: { async: true } }
-    })
-  ]
+      compilerOptions: { experimental: { async: true } },
+    }),
+  ],
+  devtools: { apply: "serve", clientAuth: true },
 });
