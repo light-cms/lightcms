@@ -1,15 +1,15 @@
 <script lang="ts">
-  import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
-  import Globe from "@lucide/svelte/icons/globe";
-  import Sparkles from "@lucide/svelte/icons/sparkles";
-  import Trophy from "@lucide/svelte/icons/trophy";
-  import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
+import ArrowRight from "@lucide/svelte/icons/arrow-right";
+import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
+import Globe from "@lucide/svelte/icons/globe";
+import Sparkles from "@lucide/svelte/icons/sparkles";
+import Trophy from "@lucide/svelte/icons/trophy";
+import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
 
-  let { data }: { data: { entries: HallOfFameEntry[] } } = $props();
+let { data }: { data: { entries: HallOfFameEntry[] } } = $props();
 
-  const entries = $derived(data.entries);
-  const entryCount = $derived(String(entries.length).padStart(2, "0"));
+const entries = $derived(data.entries);
+const entryCount = $derived(String(entries.length).padStart(2, "0"));
 </script>
 
 <svelte:head>

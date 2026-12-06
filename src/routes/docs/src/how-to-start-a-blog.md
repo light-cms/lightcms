@@ -18,14 +18,14 @@ Starting a blog in 2026 is cheap and fast. Use a template, a static site generat
 
 Pick a [LightCMS](https://github.com/light-cms) starter template and click "Use this template" on GitHub to create a repo in your account. Each template is a working blog with sample content.
 
-| Template                                                    | Generator         | Demo                                             | Run locally                  |
-| ----------------------------------------------------------- | ----------------- | ------------------------------------------------ | ---------------------------- |
+| Template                                                    | Generator         | Demo                                               | Run locally                                       |
+| ----------------------------------------------------------- | ----------------- | -------------------------------------------------- | ------------------------------------------------- |
 | [astro_blog](https://github.com/light-cms/astro_blog)       | Astro + Starlight | [Demo](https://light-cms.github.io/astro_blog/)    | `mise deps && mise run build && mise run preview` |
 | [eleventy_blog](https://github.com/light-cms/eleventy_blog) | Eleventy          | [Demo](https://light-cms.github.io/eleventy_blog/) | `mise deps && mise run build && mise run preview` |
-| [hugo_blog](https://github.com/light-cms/hugo_blog)         | Hugo              | [Demo](https://light-cms.github.io/hugo_blog/)     | `hugo server`                |
-| [jekyll_blog](https://github.com/light-cms/jekyll_blog)     | Jekyll            | [Demo](https://light-cms.github.io/jekyll_blog/)   | `bundle exec jekyll serve`   |
-| [zola_blog](https://github.com/light-cms/zola_blog)         | Zola              | [Demo](https://light-cms.github.io/zola_blog/)     | `zola serve`                 |
-| [zine_blog](https://github.com/light-cms/zine_blog)         | Zine              | [Demo](https://light-cms.github.io/zine_blog/)     | `zine`                       |
+| [hugo_blog](https://github.com/light-cms/hugo_blog)         | Hugo              | [Demo](https://light-cms.github.io/hugo_blog/)     | `hugo server`                                     |
+| [jekyll_blog](https://github.com/light-cms/jekyll_blog)     | Jekyll            | [Demo](https://light-cms.github.io/jekyll_blog/)   | `bundle exec jekyll serve`                        |
+| [zola_blog](https://github.com/light-cms/zola_blog)         | Zola              | [Demo](https://light-cms.github.io/zola_blog/)     | `zola serve`                                      |
+| [zine_blog](https://github.com/light-cms/zine_blog)         | Zine              | [Demo](https://light-cms.github.io/zine_blog/)     | `zine`                                            |
 
 Each template includes sample content and a basic CI configuration.
 

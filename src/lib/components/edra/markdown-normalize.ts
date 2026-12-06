@@ -51,10 +51,7 @@ function trimBoundaryNewlines(
     }
   }
 
-  if (
-    trimEnd &&
-    result.length > 0
-  ) {
+  if (trimEnd && result.length > 0) {
     const lastNode = result[result.length - 1];
     if (lastNode?.type === "text" && typeof lastNode.text === "string") {
       const trimmed = lastNode.text.replace(/\n+$/, "");

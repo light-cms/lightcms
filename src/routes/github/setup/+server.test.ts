@@ -53,9 +53,9 @@ import { GET } from "./+server";
 
 function createMockEvent(
   searchParams: Record<string, string> = { installation_id: "123" },
-  session: RequestEvent["locals"]["session"] = { userId: "user-123" } as NonNullable<
-    RequestEvent["locals"]["session"]
-  >,
+  session: RequestEvent["locals"]["session"] = {
+    userId: "user-123",
+  } as NonNullable<RequestEvent["locals"]["session"]>,
 ) {
   const cookies = {
     get: vi.fn(() => "signed-state"),
@@ -147,7 +147,10 @@ describe("GET /github/setup", () => {
   it("returns a forbidden error when the user cannot administer the installation", async () => {
     verifyGitHubInstallStateMock.mockReturnValue(false);
     canUserAdministerInstallationMock.mockResolvedValue(false);
-    const { event } = createMockEvent({ installation_id: "123", state: "invalid-state" });
+    const { event } = createMockEvent({
+      installation_id: "123",
+      state: "invalid-state",
+    });
 
     await expect(GET(event)).rejects.toMatchObject({
       code: "FORBIDDEN",

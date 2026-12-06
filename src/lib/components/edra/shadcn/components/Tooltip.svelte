@@ -3,9 +3,9 @@ import type { Snippet } from "svelte";
 import * as Tooltip from "#lib/components/ui/tooltip/index";
 
 interface Props {
-  tooltip: string;
-  children: Snippet<[]>;
-  shortCut?: string;
+	tooltip: string;
+	children: Snippet<[]>;
+	shortCut?: string;
 }
 const { tooltip, children, shortCut }: Props = $props();
 </script>

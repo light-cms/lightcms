@@ -7,7 +7,6 @@ import Hero from "#lib/components/Hero.svelte";
 import Supademo from "#lib/components/Supademo.svelte";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
-
 </script>
 
 <div class="space-y-16 py-6 lg:py-12">

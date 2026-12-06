@@ -22,7 +22,7 @@ If you want full control, you can run LightCMS yourself. LightCMS is a SvelteKit
 | --------------------- | --------------------------------------------------------- | :-----------------: |
 | PostgreSQL            | Stores users, sessions, passkeys and GitHub installations |         Yes         |
 | GitHub App            | Reads and writes repository content and handles OAuth     |         Yes         |
-| SMTP provider         | Sends magic link signins                                 | Yes for magic links |
+| SMTP provider         | Sends magic link signins                                  | Yes for magic links |
 | OpenAI compatible API | AI helper (optional)                                      |      Optional       |
 | Speech to text API    | Voice dictation (optional)                                |      Optional       |
 | Image CDN             | Hosts uploaded images (optional)                          |      Optional       |
