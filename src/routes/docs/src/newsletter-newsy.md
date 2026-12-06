@@ -11,17 +11,18 @@ tags:
   - smtp
 ---
 
-Sending a newsletter when you publish a post is one of the simplest ways to grow an audience. Newsy uses Git as the source of truth so you can automate that step without a separate newsletter platform.
+One of the simplest ways to build an audience is to send a newsletter whenever you publish an article. Newsy automates this process without a separate newsletter platform, using Git as the source of truth.
 
-## How Newsy works
+## How Newsy Works
 
-- Write and publish posts as Markdown in your repository.
-- Newsy watches repository events or a configured issues feed and detects new posts.
-- Newsy builds a newsletter from the github issues without any paid subscriptions, and deliverability headaches.
+Create and publish posts in your repository using Markdown. Newsy detects new entries by monitoring repository events or a predefined issues feed.
 
-Key points:
+By using GitHub issues to distribute your newsletter, Newsy eliminates the need for paid subscriptions and the hassle of managing email deliver ability.
 
-- Content stays in your repo, same as news letter.
-- You have no headaches of controlling the notification process email deliverability.
-- Newsy is open source. See the implementation and examples at [https://github.com/light-cms/newsy](https://github.com/light-cms/newsy)
-- Newsy link [newsy.lightcms.me](https://newsy.lightcms.me)
+## Key Benefits
+
+- Your newsletter content stays in your repository.
+- Email notifications are handled through GitHub, so you don’t have to manage delivery yourself.
+- Newsy is open source. Explore the [implementation and examples on GitHub](https://github.com/light-cms/newsy).
+
+Learn more about Newsy: [newsy.lightcms.me](https://newsy.lightcms.me).

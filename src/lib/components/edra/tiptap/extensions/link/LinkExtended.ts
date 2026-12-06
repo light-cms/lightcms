@@ -16,20 +16,9 @@ export const LinkExtended = Link.extend<LinkOptions>({
             imageAttrs.linkTitle = token.title;
           }
 
-          const existingMarks = node.marks ?? [];
           return {
             ...node,
             attrs: imageAttrs,
-            marks: [
-              ...existingMarks,
-              {
-                type: "link",
-                attrs: {
-                  href: token.href,
-                  title: token.title ?? null,
-                },
-              },
-            ],
           };
         }
 

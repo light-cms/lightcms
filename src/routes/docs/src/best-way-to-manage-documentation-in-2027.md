@@ -10,57 +10,57 @@ tags:
   - green-web
 ---
 
-Documentation matters, but teams use different systems and those systems shape what gets updated. Below are common approaches and what tends to work over time.
+"Documentation is vital, yet teams often work with different systems that influence what updates occur. Below are typical strategies and their long-term effectiveness.
 
-## Common approaches and tradeoffs
+## Common Strategies and Tradeoffs
 
 ### Wiki (GitHub or Confluence)
 
-Pros: quick to start. Cons: pages pile up and age. Search returns everything equally and ownership of pages is often unclear. GitHub wikis live in a separate repo and do not update alongside code changes.
+Pros: easy to initiate. Cons: pages accumulate over time and become outdated. Search results are often unfiltered, and page ownership can be ambiguous. GitHub wikis exist in a separate repository, meaning they don't update with code changes.
 
-### Notion and similar tools
+### Notion and Similar Platforms
 
-Pros: flexible editor and easy for non-technical contributors. Cons: content lives outside the code repository, so changes are not part of the PR workflow and are harder to keep in sync with code.
+Pros: versatile editor that accommodates nontechnical users. Cons: content resides outside the code repository, making it difficult to sync changes with the PR workflow.
 
-### Markdown driven docs
+### Markdown-Driven Documentation
 
-Pros: simple and constrained. Cons: hard to scale when the project grows; a single README becomes hard to read.
+Pros: straightforward and streamlined. Cons: challenging to expand as the project scales; a single README may become cluttered.
 
-### Docs as code (recommended for durability)
+### Docs as Code (Recommended for Sustainability)
 
-Keep Markdown files in the repository, build them with an SSG, and deploy them automatically. This approach scales because docs live next to code and updates can happen in the same PR as a code change.
+Maintain Markdown files within the repository, generate them using an SSG, and deploy them automatically. This method scales effectively because documentation resides alongside code, allowing updates to occur within the same PR as code modifications.
 
-Docs as code also preserves durability: Markdown files from years ago remain readable and easy to reuse as the codebase evolves.
+Docs as code enhances durability: Markdown files from years past remain accessible and easy to repurpose as the codebase changes.
 
-Markdown files are easy to read and write even by non technical users.
+Markdown is also user-friendly for nontechnical contributors.
 
-## Where a Git-backed CMS helps
+## The Advantage of a Git-Backed CMS
 
-A Git-backed CMS like LightCMS gives non-technical contributors a friendly editor while keeping the content in Git. That preserves the docs-as-code workflow and reduces friction.
+A Git-backed CMS like LightCMS provides a user-friendly editor for nontechnical contributors while ensuring content is stored in Git. This method supports the docs-as-code workflow and minimizes friction.
 
-## What works in 2027
+## What Will Work in 2027
 
-- Keep docs as Markdown alongside code.
-- Use an SSG to build and deploy the docs automatically.
-- Require documentation updates in the same PR that changes code.
-- Offer a Git-backed editor for contributors who are not comfortable with Git.
+- Keep documentation in Markdown alongside the code.
+- Utilize an SSG for automatic documentation building and deployment.
+- Mandate documentation updates in the same PR that modifies code.
+- Supply a Git-backed editor for contributors unfamiliar with Git.
 
-Tools matter less than exposing documentation to the same review and deployment workflow as code.
+The choice of tools is less important than integrating documentation with the same review and deployment processes as code.
 
 ## FAQs
 
-### What is docs-as-code?
+### What Is Documentation as Code?
 
-Docs-as-code means writing documentation with the same tools and workflows used for software: Markdown, Git, code review, and automated deployment.
+Documentation as code refers to crafting documentation using the same tools and workflows employed in software development: Markdown, Git, code review, and automated deployments.
 
-### Is Markdown enough?
+### Is Markdown Sufficient?
 
-Yes for most projects. Markdown covers headings, code blocks, tables, images, and links. An SSG adds navigation, search, and a reader experience.
+For most projects, yes. Markdown supports headings, code snippets, tables, images, and links. An SSG enhances navigation, search capabilities, and the overall reading experience.
 
-### How do non-technical writers contribute?
+### How Can Nontechnical Writers Contribute?
 
-A Git-backed editor commits Markdown on their behalf. They write in a normal editor and the CMS handles commits and formatting.
+A Git-backed editor automatically commits Markdown on their behalf. They write in a typical editor while the CMS manages commits and formatting.
 
-### Which SSG is best?
+### Which SSG Should I Choose?
 
-It depends on your needs. Astro Starlight and Docusaurus offer good search and structure. MkDocs with Material is a solid choice for Python projects. Pick the tool that integrates with your repo and team.
+It depends on your specific needs. Astro Starlight and Docusaurus are excellent for search capabilities and structure. MkDocs with Material is a reliable option for Python projects. Select a ssg that best integrates with your taste. Lightcms works with any SSG, so you can use any SSG you prefer.

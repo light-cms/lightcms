@@ -11,13 +11,18 @@ type GripCheckArgs = {
   from: number;
 };
 
-function findTableCellContainer(view: EditorView, from: number): HTMLElement | null {
-  const domNode = view.nodeDOM(from) ?? view.domAtPos(from).node;
-  if (!domNode) {
+/** Resolve a DOM node (including Text/non-Element nodes) to its enclosing table cell element. */
+function findClosestCell(node: Node | null | undefined): HTMLElement | null {
+  if (!node) {
     return null;
   }
-  const element = domNode instanceof HTMLElement ? domNode : domNode.parentElement;
-  return element?.closest("td, th") ?? null;
+  const element = node instanceof Element ? node : node.parentElement;
+  return element?.closest<HTMLElement>("td, th") ?? null;
+}
+
+function findTableCellContainer(view: EditorView, from: number): HTMLElement | null {
+  const domNode = view.nodeDOM(from) ?? view.domAtPos(from).node;
+  return findClosestCell(domNode);
 }
 
 export const isColumnGripSelected = (args: GripCheckArgs): boolean => {
@@ -68,12 +73,7 @@ function findRowFromContainer(container: HTMLElement | null): HTMLTableRowElemen
 /** Get the selection anchor cell's <tr> */
 function getAnchorRow(view: EditorView, state: EditorState): HTMLTableRowElement | null {
   const anchorDom = view.domAtPos(state.selection.$from.pos).node;
-  if (!anchorDom) {
-    return null;
-  }
-  const element = anchorDom instanceof HTMLElement ? anchorDom : anchorDom.parentElement;
-  const anchorCell = element?.closest("td, th") as HTMLElement | null;
-  return findRowFromContainer(anchorCell);
+  return findRowFromContainer(findClosestCell(anchorDom));
 }
 
 /** Get the column index of a cell within its row */
@@ -111,9 +111,7 @@ export const isColumnActiveFromSelection = (args: GripCheckArgs): boolean => {
   if (containerIndex < 0) return false;
 
   const anchorDom = view.domAtPos(state.selection.$from.pos).node;
-  if (!anchorDom) return false;
-  const element = anchorDom instanceof HTMLElement ? anchorDom : anchorDom.parentElement;
-  const anchorCell = element?.closest("td, th") as HTMLElement | null;
+  const anchorCell = findClosestCell(anchorDom);
   if (!anchorCell) return false;
 
   const anchorIndex = getColumnIndex(anchorCell);
@@ -121,8 +119,8 @@ export const isColumnActiveFromSelection = (args: GripCheckArgs): boolean => {
 };
 
 /** Whether the given DOM node sits inside a table with a selected row/column grip. */
-export function isTableGripSelected(node: HTMLElement): boolean {
-  const container = node.closest("td, th");
+export function isTableGripSelected(node: Node | null | undefined): boolean {
+  const container = findClosestCell(node);
   if (!container) return false;
 
   const gripColumn = container.querySelector("a.grip-column.selected");
