@@ -2,6 +2,7 @@
 export {
   createCollectionEntry,
   deleteCollectionEntry,
+  EntryNotFoundError,
   getCollectionEntry,
   listCollectionEntries,
   moveCollectionEntry,

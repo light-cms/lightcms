@@ -22,9 +22,9 @@ If you want full control, you can run LightCMS yourself. LightCMS is a SvelteKit
 | --------------------- | --------------------------------------------------------- | :-----------------: |
 | PostgreSQL            | Stores users, sessions, passkeys and GitHub installations |         Yes         |
 | GitHub App            | Reads and writes repository content and handles OAuth     |         Yes         |
-| SMTP provider         | Sends magic link sign-ins                                 | Yes for magic links |
-| OpenAI-compatible API | AI helper (optional)                                      |      Optional       |
-| Speech-to-text API    | Voice dictation (optional)                                |      Optional       |
+| SMTP provider         | Sends magic link signins                                  | Yes for magic links |
+| OpenAI compatible API | AI helper (optional)                                      |      Optional       |
+| Speech to text API    | Voice dictation (optional)                                |      Optional       |
 | Image CDN             | Hosts uploaded images (optional)                          |      Optional       |
 
 ## Prerequisites
@@ -36,7 +36,7 @@ If you want full control, you can run LightCMS yourself. LightCMS is a SvelteKit
 
 TLS is mandatory for database connections.
 
-## 1. Clone and install
+## 1. Clone and Install
 
 ```bash
 cd lightcms
@@ -103,9 +103,9 @@ OPEN_AI_APIKEY="sk-..."
 OPEN_AI_MODEL="gpt-4o-mini"
 ```
 
-### Optional: Speech-to-text
+### Optional: Speech to Text
 
-OpenAI-compatible transcription:
+OpenAI compatible transcription:
 
 ```bash
 SPEECH_API_KEY="<key>"
@@ -115,9 +115,9 @@ SPEECH_ENDPOINT="https://api.openai.com/v1"
 
 Or use Wit.ai with `WIT_AI_TOKEN="<token>"`.
 
-### Optional: Image uploads
+### Optional: Image Uploads
 
-Configure a Chevereto-compatible endpoint:
+Configure a Chevereto compatible endpoint:
 
 ```bash
 CDN_URL="https://freeimage.host/api/1/upload"
@@ -158,9 +158,9 @@ Use smee.io to forward webhooks. Set `WEBHOOK_PROXY_URL` in `.env`, then run the
 bun run bot:start
 ```
 
-## 6. Production deployment
+## 6. Production Deployment
 
-LightCMS is SvelteKit-based and works on Vercel, Netlify, or Cloudflare Workers. Steps:
+LightCMS is SvelteKit based and works on Vercel, Netlify, or Cloudflare Workers. Steps:
 
 1. Import the repository into your hosting provider.
 2. Add the required environment variables in project settings and set `BETTER_AUTH_URL` to your production URL.
@@ -202,4 +202,4 @@ CDN_URL=
 CDN_KEY=
 ```
 
-See the project README for platform-specific deployment tips.
+See the project README for platform specific deployment tips.

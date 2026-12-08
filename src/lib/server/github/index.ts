@@ -4,7 +4,12 @@ export type { CreateBranchOptions, RepositoryBranch } from "./branches";
 // Branch operations
 export { createBranch, listBranches } from "./branches";
 // Errors
-export { GitHubApiError, isGitHubStatus, RepositoryFileExistsError } from "./errors";
+export {
+  GitHubApiError,
+  isGitHubStatus,
+  isNotFoundError,
+  RepositoryFileExistsError,
+} from "./errors";
 // Helpers
 export { assertRepositoryPath, parseRepository } from "./helpers";
 // Read operations

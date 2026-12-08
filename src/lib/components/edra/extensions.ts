@@ -10,6 +10,7 @@ import Typography from "@tiptap/extension-typography";
 import { CharacterCount, Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
+import { normalizeParsedMarkdownDoc } from "./markdown-normalize.ts";
 import strings from "./strings.ts";
 import { InlineAutocomplete } from "./tiptap/extensions/autocomplete/index.ts";
 import {
@@ -22,6 +23,30 @@ import {
   TableHeader,
   TableRow,
 } from "./tiptap/index.ts";
+
+const MarkdownNormalized = Markdown.extend({
+  onBeforeCreate() {
+    this.parent?.();
+    const manager = this.editor.markdown;
+    if (!manager) {
+      return;
+    }
+
+    const schema = this.editor.schema;
+    const originalParse = manager.parse.bind(manager);
+    manager.parse = (markdown: string) =>
+      normalizeParsedMarkdownDoc(originalParse(markdown), schema);
+
+    if (
+      this.editor.options.content &&
+      typeof this.editor.options.content === "object" &&
+      !Array.isArray(this.editor.options.content) &&
+      this.editor.options.content.type === "doc"
+    ) {
+      this.editor.options.content = normalizeParsedMarkdownDoc(this.editor.options.content, schema);
+    }
+  },
+});
 
 export interface DefaultExtensionsOptions {
   undoRedo?: boolean;
@@ -93,7 +118,7 @@ export function getDefaultExtensions(options: DefaultExtensionsOptions = {}): Ex
     TableHeader,
     TableRow,
     TableCell,
-    Markdown,
+    MarkdownNormalized,
     Mathematics.configure({
       // Options for the KaTeX renderer. See here: https://katex.org/docs/options.html
       katexOptions: {

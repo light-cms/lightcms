@@ -12,12 +12,12 @@ import { toast } from "svelte-sonner";
 import { Button } from "#lib/components/ui/button";
 import { Input } from "#lib/components/ui/input";
 import { cn } from "#lib/utils";
-import strings from "../../strings";
 import {
 	extractYouTubeId,
 	getYouTubeThumbnailUrl,
 	getYouTubeWatchUrl,
 } from "#lib/utils/youtube";
+import strings from "../../strings";
 import { NodeViewWrapper } from "../../tiptap/index";
 
 const { editor, node, getPos }: NodeViewProps = $props();
@@ -309,7 +309,11 @@ function _handleInsertEmbed() {
 				})
 				.run();
 		} else {
-			editor.chain().focus().setImage({ src: trimmedUrl, alt: embedAltText.trim() }).run();
+			editor
+				.chain()
+				.focus()
+				.setImage({ src: trimmedUrl, alt: embedAltText.trim() })
+				.run();
 		}
 	}
 	toast.success("Embedded media successfully.");

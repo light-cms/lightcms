@@ -1,5 +1,5 @@
 ---
-title: "Why LightCMS Git-backed CMS for static sites"
+title: "Why LightCMS Git based CMS for static sites"
 description: Most cms platforms keep your content out of your soverignity LightCMS writes Markdown into your repo so you control the files and the workflow.
 serial: 2
 date: 2026-10-14T14:00:00Z
@@ -16,13 +16,13 @@ preview: /og-image.png
 
 Many hosted platforms store content behind their APIs. When the platform changes pricing or features, migrating content can be slow and error prone.
 
-LightCMS takes a different approach: it is an editor that commits Markdown to your repository. You keep the canonical files and the build pipeline.
+[LightCMS](https://lightcms.me) takes a different approach: it is an editor that commits Markdown to your repository. You keep the canonical files and the build pipeline.
 
-## Problems with hosted CMS platforms
+## Problems with Hosted CMS Platforms
 
 Hosted systems can lock content into proprietary formats. That makes operations like grep, diffs, and branch based review harder. When you need to move, exporting becomes work.
 
-## What Git-backed publishing gives you
+## What Git based publishing gives you
 
 - Portability: plain Markdown files work with any SSG or editor.
 - Versioning and review: edits are Git commits; use branches and pull requests for drafts and reviews.
@@ -31,13 +31,13 @@ Hosted systems can lock content into proprietary formats. That makes operations 
 
 ## The editor experience
 
-LightCMS hides the Git mechanics so writing feels like a normal editor session. It uses a TipTap editor to produce clean Markdown, supports optional voice dictation, and can connect to an OpenAI-style endpoint for editing suggestions.
+LightCMS hides the Git mechanics so writing feels like a normal editor session. It uses a TipTap editor to produce clean Markdown, supports optional voice dictation, and can connect to an OpenAI compatible endpoint for editing suggestions.
 
 When you press Publish, LightCMS writes the file and your pipeline takes over.
 
 ## Sustainability
 
-Static, cached pages use far less energy per page view than server-rendered pages because they avoid per-request rendering and large numbers of origin requests.
+Static, cached pages use far less energy per page view than server rendered pages because they avoid per-request rendering and large numbers of origin requests.
 
 ## Who it's for
 

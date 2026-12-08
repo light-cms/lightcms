@@ -8,6 +8,7 @@ import {
   buildFrontMatter,
   createCollectionEntry,
   deleteCollectionEntry,
+  EntryNotFoundError,
   type FrontMatter,
   getCollectionEntry,
   moveCollectionEntry,
@@ -177,7 +178,15 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     };
   }
 
-  const entry = await getCollectionEntry(collection, params.slug, ctx, folder);
+  let entry: Awaited<ReturnType<typeof getCollectionEntry>>;
+  try {
+    entry = await getCollectionEntry(collection, params.slug, ctx, folder);
+  } catch (cause) {
+    if (cause instanceof EntryNotFoundError) {
+      throw error(404, cause.message);
+    }
+    throw cause;
+  }
   if (!entry.frontMatter.slug) {
     entry.frontMatter.slug = entry.slug;
   }

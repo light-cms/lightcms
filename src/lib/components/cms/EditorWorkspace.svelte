@@ -38,9 +38,9 @@ import { Input } from "#lib/components/ui/input";
 import { Label } from "#lib/components/ui/label";
 import { Separator } from "#lib/components/ui/separator";
 import { Textarea } from "#lib/components/ui/textarea";
+import { isUnderscoreFile } from "#lib/schemas/entry";
 import { enhance } from "$app/forms";
 import { goto } from "$app/navigation";
-import { isUnderscoreFile } from "#lib/schemas/entry";
 
 interface EditorFile {
 	path: string;

@@ -1,7 +1,7 @@
 ---
-title: "Static Sites and Building a Greener Web"
-description: Why static sites are the best way to build a greener and more sustainable web.
-date: 2026-10-14T13:30:00Z
+title: "How Static Sites can help in building a greener Web"
+description: "Explore how static websites can reduce server side work and support a more sustainable web, plus the trade offs to consider when choosing a site architecture."
+date: null
 draft: false
 tags:
   - sustainability
@@ -11,39 +11,41 @@ tags:
   - ssg
 ---
 
-Pages use energy. Dynamic pages often consume CPU and database resources on every request. Static sites are built once and served from CDN caches. That design reduces energy per visit.
+## How Static Sites Contribute to a Greener Web
 
-## Why static sites reduce carbon
+Web pages require energy on every visit. Dynamic pages frequently consume CPU and database resources for each request. In contrast, static sites are created once and delivered from CDN caches. This approach significantly lowers energy consumption per visit.
 
-- Build once, serve many times: generate HTML at build time and distribute it to CDN edge nodes. Serving a cached file uses far less energy than rendering a page on every request.
-- No always on backend: Readers do not trigger a backend on every visit.
-- Smaller payloads: Markdown to HTML tends to produce compact pages with smaller JavaScript and CSS bundles.
-- Cache friendly: CDNs cut origin requests and lower latency.
+Why Static Sites Lessen Carbon Emissions
 
-A well-cached static page can emit far less CO2 per visit than a heavy dynamic page.
+- Built once, served multiple times: HTML is generated during the build process and sent to CDN edge nodes. Serving a cached file requires much less energy than rendering a page for each request.
+- Backend not always active: Users do not activate a backend with every visit.
+- Reduced file sizes: Converting Markdown to HTML usually results in smaller pages and minimized JavaScript and CSS bundles.
+- CDN compatibility: CDNs minimize origin requests and decrease latency.
 
-## Measure the impact
+A well-optimized static page can produce significantly lower CO2 emissions per visit compared to a resource-heavy dynamic page.
 
-Useful tools:
+Assessing the Impact
 
-- Website Carbon (https://www.websitecarbon.com/) — estimates grams of CO2 per page view.
-- GreenFrame — simulates user scenarios and estimates energy use.
-- WebPageTest — performance diagnostics with carbon estimates.
-- Green Web Checker — checks whether a host uses renewable energy.
+Helpful tools include:
 
-Track Core Web Vitals and bytes transferred. Those metrics correlate with energy use.
+- [Website Carbon](https://www.websitecarbon.com/) — estimates the grams of CO2 produced per page view.
+- [GreenFrame](https://www.greenframe.com/) — calculates energy consumption.
+- [WebPageTest](https://www.webpagetest.org/) — offers performance diagnostics with carbon emission estimates.
+- [Green Web Checker](https://www.thegreenwebfoundation.org/green-web-checker/) — evaluates if a host utilizes renewable energy sources.
 
-## Practical steps for a greener site
+Monitor Core Web Vitals and data transfer sizes, as these metrics are linked to energy consumption.
 
-1. Serve static content from a CDN.
-2. Minimize JavaScript and ship only what you need for interactivity.
-3. Optimize images and serve responsive sizes in modern formats like WebP.
-4. Set cache headers and enable compression.
+Actionable Steps for a Sustainable Site
 
-## How LightCMS fits
+1. Deliver static content via a CDN.
+2. Reduce JavaScript and include only essential interactive elements (island architecture).
+3. Optimize images and serve responsive versions in modern formats like WebP.
+4. Configure cache headers and enable compression.
 
-LightCMS commits Markdown to your repository. Your SSG builds static HTML and your hosting provider serves the files from a CDN. LightCMS is only active while someone edits content, so it does not affect runtime energy use for readers.
+How [LightCMS](https://www.lightcms.com/) Contributes
 
-## Hosting options
+[LightCMS](https://www.lightcms.com/) commits your Markdown into your repository. Your static site generator produces HTML, and your hosting provider distributes the files through a CDN. [LightCMS](https://www.lightcms.com/) is active only during content editing, so it doesn't affect readers’ runtime energy usage.
 
-Static hosting providers include GitHub Pages, Cloudflare Pages, Vercel, Netlify, Render, and S3 with a CDN. These options often cost less and have a smaller environmental footprint than always-on servers.
+Hosting Alternatives
+
+Static hosting options include GitHub Pages, Cloudflare Pages, Vercel, Netlify, Render, and S3 along with a CDN. These alternatives typically have lower costs and a reduced environmental footprint compared to traditional always-on
