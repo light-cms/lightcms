@@ -4,6 +4,7 @@ import {
   createOrUpdateFile,
   deleteFile,
   getFileContent,
+  isNotFoundError,
   listDir,
   moveFile,
 } from "#lib/server/github";
@@ -99,6 +100,14 @@ async function mapWithConcurrency<T, R>(
 
 const ENTRY_MARKDOWN_EXTENSIONS = [".md", ".mdx", ".markdown"];
 
+/** Error thrown when no markdown file matches the requested entry slug. */
+export class EntryNotFoundError extends Error {
+  constructor(slug: string) {
+    super(`Entry not found: ${slug}`);
+    this.name = "EntryNotFoundError";
+  }
+}
+
 function entryBasePath(collectionPath: string, folder: string): string {
   return joinPath(collectionPath, normalizeFolder(folder));
 }
@@ -120,11 +129,31 @@ async function findEntryFile(
     try {
       const source = await getFileContent(candidate, ctx.client, repo, ctx.branch);
       return { path: candidate, extension, source };
-    } catch {
+    } catch (cause) {
+      if (!isNotFoundError(cause)) {
+        throw cause;
+      }
       // Try the next supported markdown extension.
     }
   }
-  throw new Error(`Entry not found: ${slug}`);
+  throw new EntryNotFoundError(slug);
+}
+
+async function findEntryFileOrNull(
+  collection: LightCmsCollection,
+  folder: string,
+  slug: string,
+  ctx: CmsContext,
+  repo: ReturnType<typeof resolveRepository>,
+) {
+  try {
+    return await findEntryFile(collection, folder, slug, ctx, repo);
+  } catch (cause) {
+    if (cause instanceof EntryNotFoundError) {
+      return null;
+    }
+    throw cause;
+  }
 }
 
 export async function listCollectionEntries(
@@ -241,9 +270,7 @@ export async function updateCollectionEntry(
   assertSlug(currentSlug);
   const currentNormalizedFolder = normalizeFolder(folder);
   const targetNormalizedFolder = normalizeFolder(targetFolder);
-  const currentFound = await findEntryFile(collection, folder, currentSlug, ctx, repo).catch(
-    () => null,
-  );
+  const currentFound = await findEntryFileOrNull(collection, folder, currentSlug, ctx, repo);
   const currentPath =
     currentFound?.path ?? resolveEntryPath(collection.path, currentNormalizedFolder, currentSlug);
   const currentExtension = currentFound?.extension ?? ".md";
@@ -298,9 +325,7 @@ export async function moveCollectionEntry(
   assertSlug(currentSlug);
   assertSlug(newSlug);
 
-  const currentFound = await findEntryFile(collection, fromFolder, currentSlug, ctx, repo).catch(
-    () => null,
-  );
+  const currentFound = await findEntryFileOrNull(collection, fromFolder, currentSlug, ctx, repo);
   const currentExtension = currentFound?.extension ?? ".md";
   const fromPath =
     currentFound?.path ?? resolveEntryPath(collection.path, normalizedFrom, currentSlug);
@@ -328,7 +353,7 @@ export async function deleteCollectionEntry(
   folder = "",
 ) {
   const repo = resolveRepository(ctx);
-  const found = await findEntryFile(collection, folder, slug, ctx, repo).catch(() => null);
+  const found = await findEntryFileOrNull(collection, folder, slug, ctx, repo);
   const path = found?.path ?? resolveEntryPath(collection.path, normalizeFolder(folder), slug);
   const message = getEntryCommitMessage(collection, "delete", slug);
   await deleteFile(path, message, ctx.client, repo, ctx.branch);

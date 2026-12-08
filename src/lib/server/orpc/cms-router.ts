@@ -8,6 +8,7 @@ import {
   deleteCollectionEntry,
   deleteFolderAtPath,
   deleteRepoFile,
+  EntryNotFoundError,
   FolderNotFoundError,
   getCollectionEntry,
   getRepoFile,
@@ -86,11 +87,17 @@ const getEntry = authedProcedure
   .input(repoInput.extend({ slug: z.string().trim().min(1) }))
   .handler(async ({ input, context }) => {
     const { collection, ctx } = await resolveCollectionCtx(context.session.userId, input);
-    return orpcTry(
-      () => getCollectionEntry(collection, input.slug, ctx),
-      "NOT_FOUND",
-      `Entry not found: ${input.slug}`,
-    );
+    try {
+      return await getCollectionEntry(collection, input.slug, ctx);
+    } catch (cause) {
+      if (cause instanceof EntryNotFoundError) {
+        throw new ORPCError("NOT_FOUND", { message: cause.message });
+      }
+      console.error(cause);
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
+        message: "Could not load the entry.",
+      });
+    }
   });
 
 const createEntry = authedProcedure
