@@ -19,9 +19,12 @@ function describeError(error: unknown): string {
 
 export function init() {
   const key = "phc_AS2JXQsqEwNNreH5kra5Eefd5TijExE5eiLfwdzXLhPg";
-  const host = "https://us.i.posthog.com";
+  // Production goes through the same-origin rewrites in vercel.json so ad blockers don't drop events.
+  // The dev server has no such proxy, so it talks to PostHog directly.
+  const host = dev ? "https://us.i.posthog.com" : "/ingest";
   posthog.init(key, {
     api_host: host,
+    ui_host: "https://us.posthog.com",
     defaults: "2026-05-30",
     person_profiles: "always",
     tracing_headers: [window.location.hostname],

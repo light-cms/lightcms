@@ -27,7 +27,7 @@ export function initBrowserTracing({ posthogKey, posthogHost }: BrowserTracingCo
   }
 
   const exporter = new OTLPTraceExporter({
-    url: new URL("/i/v1/traces", posthogHost).toString(),
+    url: new URL(`${posthogHost}/i/v1/traces`, window.location.origin).toString(),
     headers: { Authorization: `Bearer ${posthogKey}` },
   });
 
