@@ -111,8 +111,8 @@ describe("GET /github/setup", () => {
       const { event } = createMockEvent(searchParams);
 
       await expect(GET(event)).rejects.toMatchObject({
-        code: "BAD_REQUEST",
-        message: "A valid GitHub installation ID is required.",
+        status: 400,
+        body: { message: "A valid GitHub installation ID is required." },
       });
       expect(canUserAdministerInstallationMock).not.toHaveBeenCalled();
       expect(getInstallationMock).not.toHaveBeenCalled();
@@ -153,7 +153,7 @@ describe("GET /github/setup", () => {
     });
 
     await expect(GET(event)).rejects.toMatchObject({
-      code: "FORBIDDEN",
+      status: 403,
     });
     expect(getInstallationMock).not.toHaveBeenCalled();
   });
@@ -174,9 +174,11 @@ describe("GET /github/setup", () => {
     const { event } = createMockEvent({ installation_id: "123" });
 
     await expect(GET(event)).rejects.toMatchObject({
-      code: "INTERNAL_SERVER_ERROR",
-      message:
-        "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
+      status: 500,
+      body: {
+        message:
+          "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
+      },
     });
   });
 });

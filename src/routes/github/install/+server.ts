@@ -4,7 +4,7 @@ import { createGitHubInstallState } from "#lib/server/github-install-state";
 import { captureServerEvent } from "#lib/server/posthog";
 import type { RequestHandler } from "$types";
 
-export const GET: RequestHandler = async ({ cookies, locals }) => {
+export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   if (!locals.session) {
     throw redirect(302, "/auth");
   }
@@ -15,7 +15,7 @@ export const GET: RequestHandler = async ({ cookies, locals }) => {
     path: "/github/setup",
     httpOnly: true,
     sameSite: "lax",
-    secure: true,
+    secure: url.protocol === "https:",
     maxAge: 600,
   });
 

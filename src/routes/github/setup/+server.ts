@@ -1,5 +1,4 @@
-import { ORPCError } from "@orpc/server";
-import { redirect } from "@sveltejs/kit";
+import { error, isHttpError, redirect } from "@sveltejs/kit";
 import { db } from "#lib/server/db";
 import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
@@ -37,19 +36,17 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
     !Number.isSafeInteger(installationId) ||
     installationId <= 0
   ) {
-    throw new ORPCError("BAD_REQUEST", {
-      message: "A valid GitHub installation ID is required.",
-    });
+    throw error(400, "A valid GitHub installation ID is required.");
   }
 
   const isAuthorized =
     isStateValid || (await canUserAdministerInstallation(locals.session.userId, installationId));
 
   if (!isAuthorized) {
-    throw new ORPCError("FORBIDDEN", {
-      message:
-        "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
-    });
+    throw error(
+      403,
+      "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
+    );
   }
 
   try {
@@ -58,9 +55,7 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
     });
     const accountLogin = getAccountLogin(response.data.account ?? {});
     if (!accountLogin) {
-      throw new ORPCError("INTERNAL_SERVER_ERROR", {
-        message: "The GitHub installation account could not be identified.",
-      });
+      throw error(500, "The GitHub installation account could not be identified.");
     }
 
     await db
@@ -74,13 +69,13 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
         target: [githubInstallation.userId, githubInstallation.installationId],
         set: { accountLogin },
       });
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    console.error("GitHub setup failed:", error);
-    throw new ORPCError("INTERNAL_SERVER_ERROR", {
-      message:
-        "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
-    });
+  } catch (cause) {
+    if (isHttpError(cause)) throw cause;
+    console.error("GitHub setup failed:", cause);
+    throw error(
+      500,
+      "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
+    );
   }
 
   await captureServerEvent(locals.session.userId, "github_installation_completed");

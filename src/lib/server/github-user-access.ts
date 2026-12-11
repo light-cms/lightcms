@@ -1,27 +1,89 @@
 import { and, eq } from "drizzle-orm";
 import { Octokit } from "octokit";
+import { getAuth } from "#lib/server/auth";
 import { db } from "#lib/server/db";
 import { account } from "#lib/server/db/auth.schema";
+import { githubInstallation } from "#lib/server/db/github.schema";
+import { getGitHubApp } from "#lib/server/github-app";
 
-type GitHubAccountRef = { login?: string; slug?: string } | null | undefined;
+type GitHubAccountRef = { id?: number; login?: string; slug?: string } | null | undefined;
 
-export function getAccountLogin(account: GitHubAccountRef): string {
-  if (!account) return "";
-  if (typeof account.login === "string" && account.login) return account.login;
-  if (typeof account.slug === "string" && account.slug) return account.slug;
+export function getAccountLogin(accountRef: GitHubAccountRef): string {
+  if (!accountRef) return "";
+  if (typeof accountRef.login === "string" && accountRef.login) return accountRef.login;
+  if (typeof accountRef.slug === "string" && accountRef.slug) return accountRef.slug;
   return "";
 }
 
+async function resolveGitHubAccessToken(
+  userId: string,
+  storedAccessToken: string | null,
+): Promise<string | null> {
+  try {
+    const tokenResult = await getAuth().api.getAccessToken({
+      body: {
+        providerId: "github",
+        userId,
+      },
+    });
+    if (tokenResult?.accessToken) {
+      return tokenResult.accessToken;
+    }
+  } catch {
+    // Fall back to the stored token when Better Auth refresh is unavailable.
+  }
+
+  return storedAccessToken;
+}
+
+async function isPersonalInstallationOwner(
+  githubAccountId: string,
+  installationId: number,
+): Promise<boolean> {
+  try {
+    const response = await getGitHubApp().octokit.rest.apps.getInstallation({
+      installation_id: installationId,
+    });
+    const installation = response.data;
+    if (installation.target_type !== "User") {
+      return false;
+    }
+    const accountId = installation.account?.id;
+    return typeof accountId === "number" && String(accountId) === githubAccountId;
+  } catch {
+    return false;
+  }
+}
+
 export async function canUserAdministerInstallation(userId: string, installationId: number) {
+  const existingInstallation = await db.query.githubInstallation.findFirst({
+    where: and(
+      eq(githubInstallation.userId, userId),
+      eq(githubInstallation.installationId, installationId),
+    ),
+    columns: { installationId: true },
+  });
+  if (existingInstallation) return true;
+
   const githubAccount = await db.query.account.findFirst({
     where: and(eq(account.userId, userId), eq(account.providerId, "github")),
-    columns: { accessToken: true },
+    columns: {
+      accountId: true,
+      accessToken: true,
+    },
   });
 
-  if (!githubAccount?.accessToken) return false;
+  if (!githubAccount) return false;
+
+  if (await isPersonalInstallationOwner(githubAccount.accountId, installationId)) {
+    return true;
+  }
+
+  const accessToken = await resolveGitHubAccessToken(userId, githubAccount.accessToken);
+  if (!accessToken) return false;
 
   try {
-    const client = new Octokit({ auth: githubAccount.accessToken });
+    const client = new Octokit({ auth: accessToken });
     const installations = await client.paginate(
       client.rest.apps.listInstallationsForAuthenticatedUser,
       { per_page: 100 },
