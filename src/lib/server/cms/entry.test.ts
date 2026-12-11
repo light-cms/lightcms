@@ -21,7 +21,9 @@ describe("getCollectionEntry", () => {
           content: Buffer.from("---\ntitle: Hello\n---\nBody", "utf8").toString("base64"),
         },
       });
-    const client = { rest: { repos: { getContent } } } as unknown as GitHubClient;
+    const client = {
+      rest: { repos: { getContent } },
+    } as unknown as GitHubClient;
 
     const entry = await getCollectionEntry(collection, "hello", {
       client,
@@ -35,20 +37,30 @@ describe("getCollectionEntry", () => {
 
   it("throws EntryNotFoundError when none of the candidate files exist", async () => {
     const getContent = vi.fn().mockRejectedValue(githubError(404, "Not Found"));
-    const client = { rest: { repos: { getContent } } } as unknown as GitHubClient;
+    const client = {
+      rest: { repos: { getContent } },
+    } as unknown as GitHubClient;
 
     await expect(
-      getCollectionEntry(collection, "missing-slug", { client, repository: "owner/repo" }),
+      getCollectionEntry(collection, "missing-slug", {
+        client,
+        repository: "owner/repo",
+      }),
     ).rejects.toBeInstanceOf(EntryNotFoundError);
     expect(getContent).toHaveBeenCalledTimes(3);
   });
 
   it("rethrows non-not-found GitHub errors instead of masking them as EntryNotFoundError", async () => {
     const getContent = vi.fn().mockRejectedValue(githubError(500, "GitHub Unavailable"));
-    const client = { rest: { repos: { getContent } } } as unknown as GitHubClient;
+    const client = {
+      rest: { repos: { getContent } },
+    } as unknown as GitHubClient;
 
     await expect(
-      getCollectionEntry(collection, "hello", { client, repository: "owner/repo" }),
+      getCollectionEntry(collection, "hello", {
+        client,
+        repository: "owner/repo",
+      }),
     ).rejects.toThrow("GitHub Unavailable");
     expect(getContent).toHaveBeenCalledTimes(1);
   });

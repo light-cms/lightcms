@@ -4,9 +4,9 @@ import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import { buttonVariants } from "#lib/components/ui/button/index";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
 import { cn } from "#lib/utils";
-import { getEditor, useEditorState } from "../../../tiptap/index";
 import { quickcolors } from "../../../utils.ts";
 import Tooltip from "../Tooltip.svelte";
+import { getEditor, useEditorState } from "../../../tiptap/index";
 
 let open = $state(false);
 const editor = getEditor();

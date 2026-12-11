@@ -2,7 +2,6 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import File from "@lucide/svelte/icons/file";
-
 import FileText from "@lucide/svelte/icons/file-text";
 import Folder from "@lucide/svelte/icons/folder";
 import FolderInput from "@lucide/svelte/icons/folder-input";
@@ -11,19 +10,11 @@ import GitBranch from "@lucide/svelte/icons/git-branch";
 import Home from "@lucide/svelte/icons/home";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
-import { collectionEntryUrl } from "#lib/cms-urls";
 import { Button } from "#lib/components/ui/button";
-import {
-	Dialog,
-	DialogClose,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "#lib/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#lib/components/ui/dialog";
 import { Input } from "#lib/components/ui/input";
 import { Label } from "#lib/components/ui/label";
+import { collectionEntryUrl } from "#lib/cms-urls";
 import type { PageData } from "./$types";
 
 let { data, form }: { data: PageData; form?: { error?: string } | null } =

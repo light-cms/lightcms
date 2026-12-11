@@ -1,12 +1,12 @@
 <script lang="ts">
-import type { NodeViewProps } from "@tiptap/core";
-import { onMount, type Snippet } from "svelte";
 import { Button } from "#lib/components/ui/button";
 import { cn } from "#lib/utils";
-import strings from "../../strings";
 import { NodeViewWrapper } from "../../tiptap";
 import { duplicateContent } from "../../utils";
 import MediaToolbar from "./media/MediaToolbar.svelte";
+import type { NodeViewProps } from "@tiptap/core";
+import { onMount, type Snippet } from "svelte";
+import strings from "../../strings";
 import { useMediaResize } from "./media/resize.svelte";
 
 interface MediaExtendedProps extends NodeViewProps {

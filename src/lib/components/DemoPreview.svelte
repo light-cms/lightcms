@@ -3,15 +3,13 @@ import Check from "@lucide/svelte/icons/check";
 import Code from "@lucide/svelte/icons/code";
 import GitBranch from "@lucide/svelte/icons/git-branch";
 import Heading2 from "@lucide/svelte/icons/heading-2";
-import Italic from "@lucide/svelte/icons/italic";
 import Link2 from "@lucide/svelte/icons/link-2";
 import List from "@lucide/svelte/icons/list";
 import LoaderCircle from "@lucide/svelte/icons/loader-circle";
 import Mic from "@lucide/svelte/icons/mic";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import TextQuote from "@lucide/svelte/icons/text-quote";
-import { onMount } from "svelte";
 import * as m from "#lib/i18n/messages";
+import { onMount } from "svelte";
 
 let isSynced = $state(false);
 
@@ -31,56 +29,56 @@ onMount(() => {
 </script>
 
 <div
-  class="group relative overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all duration-300 hover:border-primary/40 hover:shadow-primary/5"
+  class="group relative min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl transition-all duration-300 hover:border-primary/40 hover:shadow-primary/5"
 >
   <!-- Window Header -->
   <div
-    class="flex items-center justify-between border-b border-border bg-muted/40 px-3 sm:px-4 py-3 gap-2"
+    class="flex min-w-0 items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-3 sm:px-4"
   >
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="hidden shrink-0 items-center gap-1.5 sm:flex" aria-hidden="true">
       <span class="h-3 w-3 rounded-full bg-red-500/80"></span>
       <span class="h-3 w-3 rounded-full bg-yellow-500/80"></span>
       <span class="h-3 w-3 rounded-full bg-green-500/80"></span>
     </div>
 
     <div
-      class="flex min-w-0 items-center gap-2 rounded-md bg-background/80 px-2 sm:px-3 py-1 font-mono text-[11px] sm:text-xs text-muted-foreground shadow-xs"
+      class="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-background/80 px-2 py-1 font-mono text-[11px] text-muted-foreground shadow-xs sm:flex-initial sm:gap-2 sm:px-3 sm:text-xs"
     >
-      <GitBranch size={12} class="shrink-0 text-primary" />
+      <GitBranch size={12} class="shrink-0 text-primary" aria-hidden="true" />
       <span class="truncate">main: content/posts/hello-lightcms.md</span>
     </div>
     <div
-      class="flex shrink-0 items-center gap-1.5 rounded-full px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold transition-all duration-300 {_badgeThemeClass}"
+      class="flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold transition-all duration-300 sm:px-2.5 sm:text-[11px] {_badgeThemeClass}"
     >
       {#if isSynced}
-        <Check size={12} class="stroke-3" />
+        <Check size={12} class="stroke-3" aria-hidden="true" />
         <span>{m.hero_synced()}</span>
       {:else}
-        <LoaderCircle size={12} class="animate-spin" />
+        <LoaderCircle size={12} class="animate-spin" aria-hidden="true" />
         <span>{m.hero_saving()}</span>
       {/if}
     </div>
   </div>
 
   <!-- Frontmatter Preview Panel -->
-  <div class="border-b border-border bg-muted/15 p-3 sm:p-4 text-xs font-mono">
-    <div class="mb-2 flex items-center justify-between text-[11px] text-muted-foreground">
+  <div class="border-b border-border bg-muted/15 p-3 font-mono text-xs sm:p-4">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
       <span class="font-bold uppercase tracking-wider text-primary">Frontmatter (YAML)</span>
       <span class="rounded bg-muted px-1.5 py-0.5 text-[10px]">Schema valid</span>
     </div>
     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      <div class="rounded-md border border-border/60 bg-background/60 p-2">
+      <div class="min-w-0 break-words rounded-md border border-border/60 bg-background/60 p-2">
         <span class="text-muted-foreground">title:</span>
         <span class="ml-1 font-semibold text-foreground">"Hello, LightCMS"</span>
       </div>
-      <div class="rounded-md border border-border/60 bg-background/60 p-2">
+      <div class="min-w-0 break-words rounded-md border border-border/60 bg-background/60 p-2">
         <span class="text-muted-foreground">author:</span>
         <span class="ml-1 font-semibold text-foreground">"LightCMS Team"</span>
       </div>
     </div>
-    <div class="mt-2 flex items-center gap-2">
+    <div class="mt-2 flex flex-wrap items-center gap-2">
       <span class="text-muted-foreground">tags:</span>
-      <div class="flex items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5">
         <span class="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">demo</span>
         <span class="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">editor</span>
         <span class="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">hugo</span>
@@ -89,8 +87,8 @@ onMount(() => {
   </div>
 
   <!-- Formatting Toolbar -->
-  <div class="flex items-center justify-between border-b border-border/60 bg-muted/30 px-3 sm:px-4 py-2 text-xs">
-    <div class="flex items-center gap-0.5 sm:gap-1 text-muted-foreground">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-muted/30 px-3 py-2 text-xs sm:px-4">
+    <div class="flex items-center gap-0.5 text-muted-foreground sm:gap-1" aria-hidden="true">
       <span class="rounded p-1 font-bold hover:bg-muted hover:text-foreground">B</span>
       <span class="rounded p-1 italic hover:bg-muted hover:text-foreground">I</span>
       <span class="rounded p-1 hover:bg-muted hover:text-foreground"><Heading2 size={13} /></span>
@@ -102,7 +100,7 @@ onMount(() => {
 
     <div class="flex items-center gap-2">
       <div class="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-        <Mic size={11} class="animate-pulse" />
+        <Mic size={11} aria-hidden="true" />
         <span class="hidden sm:inline">Harper spellcheck: on</span>
         <span class="sm:hidden">Harper</span>
       </div>
@@ -110,7 +108,7 @@ onMount(() => {
   </div>
 
   <!-- Content Workspace Body -->
-  <div class="relative space-y-4 p-5 text-left text-foreground sm:p-6">
+  <div class="relative space-y-4 p-4 text-left text-foreground sm:p-6">
     <!-- Floating formatting bubble menu mockup -->
     <div class="pointer-events-none absolute right-6 top-8 hidden rounded-lg border border-border bg-popover/95 p-1 text-xs text-popover-foreground shadow-lg backdrop-blur-xs sm:flex items-center gap-1.5">
       <span class="rounded bg-accent px-1.5 py-0.5 font-bold">B</span>
@@ -127,7 +125,7 @@ onMount(() => {
         A live, editable preview
       </h2>
       <p class="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-        This is the exact editor experience you get inside LightCMS, loaded with a sample post. Type, format, and explore — the demo is all yours.
+        This is the exact editor experience you get inside LightCMS, loaded with a sample post. Type, format, and explore; the demo is all yours.
       </p>
     </div>
 
@@ -160,7 +158,7 @@ onMount(() => {
   </div>
 
   <!-- Editor Footer status -->
-  <div class="flex items-center justify-between border-t border-border bg-muted/20 px-4 py-2.5 text-[11px] text-muted-foreground">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/20 px-4 py-1.5 text-[11px] text-muted-foreground">
     <div class="flex items-center gap-3 font-mono">
       <span>sha: d3a0c0f</span>
       <span class="hidden sm:inline">•</span>
@@ -168,7 +166,7 @@ onMount(() => {
     </div>
     <a
       href="/demo"
-      class="inline-flex items-center gap-1 font-semibold text-primary transition-colors hover:underline"
+      class="inline-flex min-h-11 items-center gap-1 font-semibold text-primary transition-colors hover:underline"
     >
       <span>Open full interactive demo</span>
       <span aria-hidden="true">&rarr;</span>

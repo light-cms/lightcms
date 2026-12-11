@@ -1,8 +1,9 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
 import { getContext } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
-import { cn, type WithElementRef } from "#lib/utils";
+import { type WithElementRef } from "#lib/utils";
 
 import { AVATAR_CONTEXT_KEY, type MeltAvatar } from "./context";
 
@@ -24,7 +25,7 @@ let {
 
 const avatar = getContext<MeltAvatar>(AVATAR_CONTEXT_KEY);
 
-const imageProps = $derived({ ...avatar.image, src: src ?? avatar.image.src });
+const _imageProps = $derived({ ...avatar.image, src: src ?? avatar.image.src });
 </script>
 
 <img

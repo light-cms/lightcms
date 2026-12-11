@@ -6,15 +6,15 @@ import Mail from "@lucide/svelte/icons/mail";
 import Pencil from "@lucide/svelte/icons/pencil";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
+import { Button } from "#lib/components/ui/button";
+import { Input } from "#lib/components/ui/input";
+import { page } from "$app/state";
 import { untrack } from "svelte";
 import { superForm } from "sveltekit-superforms";
 import { authClient, signIn, signOut } from "#lib/auth-client";
-import { Button } from "#lib/components/ui/button";
-import { Input } from "#lib/components/ui/input";
 import * as m from "#lib/i18n/messages";
 import { getAuthenticatorName } from "#lib/passkey";
 import { goto } from "$app/navigation";
-import { page } from "$app/state";
 import type { PageData } from "./$types";
 
 type PasskeySummary = {

@@ -1,14 +1,11 @@
 <script lang="ts">
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
-import BookOpen from "@lucide/svelte/icons/book-open";
-import Check from "@lucide/svelte/icons/check";
 import Copy from "@lucide/svelte/icons/copy";
-import { onMount } from "svelte";
 import { DocsBlogBanner } from "#lib/components/custom";
-import { DocBreadcrumbLlm, DocCardsGrid } from "#lib/components/docs";
-import { Button } from "#lib/components/ui/button";
+import { DocBreadcrumbLlm } from "#lib/components/docs";
 import { Separator } from "#lib/components/ui/separator";
+import { onMount } from "svelte";
 import * as m from "#lib/i18n/messages";
 
 interface DocLink {
@@ -32,7 +29,7 @@ let {
 	};
 } = $props();
 
-const isIntroPage = $derived(
+const _isIntroPage = $derived(
 	data.slug === "getting-started-with-lightcms" || data.slug === "introduction",
 );
 
@@ -50,7 +47,7 @@ onMount(() => {
 		button.innerHTML = "<Copy size={14} />";
 		button.addEventListener("click", async () => {
 			const codeEl = pre.querySelector("code");
-			const textToCopy = codeEl ? codeEl.innerText : pre.innerText;
+			const textToCopy = codeEl ? codeEl.textContent : pre.textContent;
 			try {
 				await navigator.clipboard.writeText(textToCopy);
 				button.innerHTML = "<SquareCheckBig />";

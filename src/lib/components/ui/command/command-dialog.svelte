@@ -1,12 +1,13 @@
 <script lang="ts">
+import * as Dialog from "#lib/components/ui/dialog/index";
+import { cn } from "#lib/utils";
+import Command from "./command.svelte";
 import type {
 	Command as CommandPrimitive,
 	Dialog as DialogPrimitive,
 } from "bits-ui";
 import type { Snippet } from "svelte";
-import * as Dialog from "#lib/components/ui/dialog/index";
-import { cn, type WithoutChildrenOrChild } from "#lib/utils";
-import Command from "./command.svelte";
+import { type WithoutChildrenOrChild } from "#lib/utils";
 
 let {
 	open = $bindable(false),

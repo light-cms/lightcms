@@ -1,7 +1,8 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
 import { Popover as PopoverPrimitive } from "bits-ui";
 import type { ComponentProps } from "svelte";
-import { cn, type WithoutChildrenOrChild } from "#lib/utils";
+import { type WithoutChildrenOrChild } from "#lib/utils";
 import PopoverPortal from "./popover-portal.svelte";
 
 let {

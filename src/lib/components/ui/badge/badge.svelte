@@ -1,7 +1,9 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
+import { badgeVariants } from "./badge";
 import type { HTMLAnchorAttributes } from "svelte/elements";
-import { cn, type WithElementRef } from "#lib/utils";
-import { type BadgeVariant, badgeVariants } from "./badge";
+import { type WithElementRef } from "#lib/utils";
+import { type BadgeVariant } from "./badge";
 
 let {
 	ref = $bindable(null),

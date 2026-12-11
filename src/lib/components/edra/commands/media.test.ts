@@ -17,7 +17,7 @@ describe("mediaCommands", () => {
   it("triggers insertMediaPlaceholder with video mediaType when video command is clicked", () => {
     const videoCmd = mediaCommands.find((cmd) => cmd.name === "video-placeholder");
     expect(videoCmd).toBeDefined();
-    if (!videoCmd || !videoCmd.onClick) {
+    if (!videoCmd?.onClick) {
       throw new Error("video-placeholder command or onClick not found");
     }
 
@@ -43,7 +43,7 @@ describe("mediaCommands", () => {
   it("triggers insertMediaPlaceholder with youtube mediaType when youtube command is clicked", () => {
     const ytCmd = mediaCommands.find((cmd) => cmd.name === "youtube-placeholder");
     expect(ytCmd).toBeDefined();
-    if (!ytCmd || !ytCmd.onClick) {
+    if (!ytCmd?.onClick) {
       throw new Error("youtube-placeholder command or onClick not found");
     }
 

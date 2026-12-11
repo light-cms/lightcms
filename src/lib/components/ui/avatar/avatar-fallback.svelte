@@ -1,9 +1,10 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
 import type { Snippet } from "svelte";
 import { getContext } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
-import { cn, type WithElementRef } from "#lib/utils";
+import { type WithElementRef } from "#lib/utils";
 
 import { AVATAR_CONTEXT_KEY, type MeltAvatar } from "./context.ts";
 
@@ -23,7 +24,7 @@ let {
 
 const avatar = getContext<MeltAvatar>(AVATAR_CONTEXT_KEY);
 
-const fallbackProps = $derived(avatar.fallback);
+const _fallbackProps = $derived(avatar.fallback);
 </script>
 
 <span

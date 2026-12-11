@@ -1,6 +1,7 @@
 <script lang="ts">
 import { cn } from "#lib/utils";
-import { type ButtonProps, buttonVariants } from "./button";
+import { buttonVariants } from "./button";
+import { type ButtonProps } from "./button";
 
 let {
 	class: className,

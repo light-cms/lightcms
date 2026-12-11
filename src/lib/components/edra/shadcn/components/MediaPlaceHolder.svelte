@@ -7,18 +7,18 @@ import Loader2 from "@lucide/svelte/icons/loader-2";
 import Play from "@lucide/svelte/icons/play";
 import StickyNotePlus from "@lucide/svelte/icons/sticky-note-plus";
 import Video from "@lucide/svelte/icons/video";
-import type { NodeViewProps } from "@tiptap/core";
-import { toast } from "svelte-sonner";
 import { Button } from "#lib/components/ui/button";
 import { Input } from "#lib/components/ui/input";
 import { cn } from "#lib/utils";
+import strings from "../../strings";
+import { NodeViewWrapper } from "../../tiptap/index";
+import type { NodeViewProps } from "@tiptap/core";
+import { toast } from "svelte-sonner";
 import {
 	extractYouTubeId,
 	getYouTubeThumbnailUrl,
 	getYouTubeWatchUrl,
 } from "#lib/utils/youtube";
-import strings from "../../strings";
-import { NodeViewWrapper } from "../../tiptap/index";
 
 const { editor, node, getPos }: NodeViewProps = $props();
 

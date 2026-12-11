@@ -1,10 +1,10 @@
 <script lang="ts">
-import { onMount } from "svelte";
 import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
+import { uploadFile } from "#lib/utils/upload-file";
+import { onMount } from "svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { isUnderscoreFile } from "#lib/schemas/entry";
 import { buildPayloadQuery } from "#lib/utils/cms-url";
-import { uploadFile } from "#lib/utils/upload-file";
 import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();

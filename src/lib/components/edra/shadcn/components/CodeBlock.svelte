@@ -1,14 +1,6 @@
 <script lang="ts">
 import { Button, buttonVariants } from "#lib/components/ui/button";
-import {
-	NodeViewContent,
-	type NodeViewProps,
-	NodeViewWrapper,
-} from "../../tiptap";
-
-const { editor, node, updateAttributes, extension, getPos }: NodeViewProps =
-	$props();
-
+import { NodeViewContent, NodeViewWrapper } from "../../tiptap";
 import Check from "@lucide/svelte/icons/check";
 import Copy from "@lucide/svelte/icons/copy";
 import Sparkle from "@lucide/svelte/icons/sparkle";
@@ -17,6 +9,10 @@ import * as Popover from "#lib/components/ui/popover";
 import { cn } from "#lib/utils";
 import strings from "../../strings";
 import Tooltip from "./Tooltip.svelte";
+import { type NodeViewProps } from "../../tiptap";
+
+const { editor, node, updateAttributes, extension, getPos }: NodeViewProps =
+	$props();
 
 let preRef = $state<HTMLPreElement>();
 let isCopying = $state(false);
@@ -33,7 +29,7 @@ const changeLanguage = (language: string) => {
 function copyCode() {
 	if (!preRef) return;
 	isCopying = true;
-	navigator.clipboard.writeText(preRef.innerText);
+	navigator.clipboard.writeText(preRef.textContent);
 	setTimeout(() => {
 		isCopying = false;
 	}, 1000);

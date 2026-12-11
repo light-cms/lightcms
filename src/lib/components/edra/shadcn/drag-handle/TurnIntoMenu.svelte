@@ -1,7 +1,7 @@
 <script lang="ts">
 import Command from "@lucide/svelte/icons/command";
-import type { Node } from "@tiptap/pm/model";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
+import type { Node } from "@tiptap/pm/model";
 import type { EdraCommand } from "../../commands/index";
 import type { Editor } from "../../tiptap/index";
 

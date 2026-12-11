@@ -58,7 +58,9 @@ describe("cms collection entry load", () => {
     expect(isHttpError(thrown, 404)).toBe(true);
     expect(thrown).toMatchObject({
       status: 404,
-      body: { message: "Entry not found: publish-an-app-on-httpsportable-linux-apps" },
+      body: {
+        message: "Entry not found: publish-an-app-on-httpsportable-linux-apps",
+      },
     });
   });
 

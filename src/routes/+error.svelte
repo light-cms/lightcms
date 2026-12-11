@@ -2,8 +2,8 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import CircleAlert from "@lucide/svelte/icons/circle-alert";
 import { localizeHref } from "#lib/i18n";
-import * as m from "#lib/i18n/messages";
 import { SITE } from "#lib/seo";
+import * as m from "#lib/i18n/messages";
 import { page } from "$app/state";
 
 const status = $derived(page.status);

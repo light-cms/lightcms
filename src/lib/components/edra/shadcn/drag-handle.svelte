@@ -1,31 +1,25 @@
 <script lang="ts">
-import { autoPlacement } from "@floating-ui/dom";
 import Duplicate from "@lucide/svelte/icons/copy";
 import GripVertical from "@lucide/svelte/icons/grip-vertical";
 import Plus from "@lucide/svelte/icons/plus";
 import RemoveFormatting from "@lucide/svelte/icons/remove-formatting";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import Delete from "@lucide/svelte/icons/trash-2";
-import type { Editor } from "@tiptap/core";
-import { DragHandlePlugin } from "@tiptap/extension-drag-handle";
-import type { Node } from "@tiptap/pm/model";
-import { onMount } from "svelte";
 import { Button } from "#lib/components/ui/button/index";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
 import { cn } from "#lib/utils";
-import { commands, type EdraCommand } from "../commands/index.ts";
-import { getEditor } from "../tiptap/index.ts";
 import AlignmentSubmenu from "./drag-handle/AlignmentSubmenu.svelte";
 import ColorsSubmenu from "./drag-handle/ColorsSubmenu.svelte";
 import CopyAsSubmenu from "./drag-handle/CopyAsSubmenu.svelte";
 import TurnIntoMenu from "./drag-handle/TurnIntoMenu.svelte";
-import {
-	handleAIHighlight,
-	handleDelete,
-	handleDuplicate,
-	handleRemoveFormatting,
-	insertNode,
-} from "./drag-handle-actions";
+import { handleAIHighlight, handleDelete, handleDuplicate, handleRemoveFormatting, insertNode } from "./drag-handle-actions";
+import { autoPlacement } from "@floating-ui/dom";
+import type { Editor } from "@tiptap/core";
+import { DragHandlePlugin } from "@tiptap/extension-drag-handle";
+import type { Node } from "@tiptap/pm/model";
+import { onMount } from "svelte";
+import { commands, type EdraCommand } from "../commands/index.ts";
+import { getEditor } from "../tiptap/index.ts";
 import { useAiEnabled } from "./hooks/useAiEnabled.svelte";
 
 interface Props {

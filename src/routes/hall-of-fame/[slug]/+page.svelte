@@ -2,7 +2,6 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
 
 type ShowcaseEntry = HallOfFameEntry & { content: string };

@@ -14,7 +14,7 @@ const modules = import.meta.glob<Record<string, string>>("../../../messages/*.js
 
 for (const [path, content] of Object.entries(modules)) {
   const match = /\/messages\/([a-zA-Z0-9-]+)\.json$/.exec(path);
-  if (match && match[1]) {
+  if (match?.[1]) {
     translations[match[1]] = content;
   }
 }

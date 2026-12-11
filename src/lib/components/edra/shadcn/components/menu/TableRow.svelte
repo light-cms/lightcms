@@ -6,15 +6,11 @@ import ArrowUpFromLine from "@lucide/svelte/icons/arrow-up-from-line";
 import Sheet from "@lucide/svelte/icons/sheet";
 import Trash from "@lucide/svelte/icons/trash";
 import { Button } from "#lib/components/ui/button";
-
 import { Separator } from "#lib/components/ui/separator";
 import strings from "../../../strings";
-import { BubbleMenu, getEditor } from "../../../tiptap";
-import {
-	isRowGripSelected,
-	moveRowDown,
-	moveRowUp,
-} from "../../../tiptap/extensions/table/utils";
+import { BubbleMenu } from "../../../tiptap";
+import { isRowGripSelected, moveRowDown, moveRowUp } from "../../../tiptap/extensions/table/utils";
+import { getEditor } from "../../../tiptap";
 
 const editor = getEditor();
 </script>
