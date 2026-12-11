@@ -24,7 +24,7 @@ let {
 
 const avatar = getContext<MeltAvatar>(AVATAR_CONTEXT_KEY);
 
-const _fallbackProps = $derived(avatar.fallback);
+const fallbackProps = $derived(avatar.fallback);
 </script>
 
 <span

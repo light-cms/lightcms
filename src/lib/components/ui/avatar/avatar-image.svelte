@@ -25,7 +25,7 @@ let {
 
 const avatar = getContext<MeltAvatar>(AVATAR_CONTEXT_KEY);
 
-const _imageProps = $derived({ ...avatar.image, src: src ?? avatar.image.src });
+const imageProps = $derived({ ...avatar.image, src: src ?? avatar.image.src });
 </script>
 
 <img
