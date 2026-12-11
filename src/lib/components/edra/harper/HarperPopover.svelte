@@ -1,9 +1,9 @@
 <script lang="ts">
-import { autoUpdate } from "@floating-ui/dom";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import X from "@lucide/svelte/icons/x";
-import { onMount } from "svelte";
 import { cn } from "#lib/utils";
+import { autoUpdate } from "@floating-ui/dom";
+import { onMount } from "svelte";
 import { getEditor } from "../tiptap/components/editorContext";
 import { createHarperHoverController } from "./harper-hover.svelte.ts";
 

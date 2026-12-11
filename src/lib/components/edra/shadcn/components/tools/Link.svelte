@@ -6,8 +6,8 @@ import { Button, buttonVariants } from "#lib/components/ui/button/index";
 import { Input } from "#lib/components/ui/input/index";
 import * as Popover from "#lib/components/ui/popover/index";
 import { cn } from "#lib/utils";
-import { getEditor, useEditorTransaction } from "../../../tiptap/index";
 import Tooltip from "../Tooltip.svelte";
+import { getEditor, useEditorTransaction } from "../../../tiptap/index";
 
 let open = $state(false);
 

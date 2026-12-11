@@ -1,6 +1,7 @@
 <script lang="ts">
-import { Command as CommandPrimitive, useId } from "bits-ui";
+import { useId } from "bits-ui";
 import { cn } from "#lib/utils";
+import { Command as CommandPrimitive } from "bits-ui";
 
 let {
 	ref = $bindable(null),

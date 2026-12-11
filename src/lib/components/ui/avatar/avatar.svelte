@@ -1,11 +1,12 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
 import type { ComponentProps } from "melt";
 import { type AvatarProps, Avatar as MeltAvatar } from "melt/builders";
 import type { Snippet } from "svelte";
 import { setContext } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
 
-import { cn, type WithElementRef } from "#lib/utils";
+import { type WithElementRef } from "#lib/utils";
 
 import { AVATAR_CONTEXT_KEY } from "./context";
 

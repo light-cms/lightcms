@@ -20,7 +20,7 @@ export function extractYouTubeId(url: string | null | undefined): string | null 
   }
 
   const match = trimmed.match(YOUTUBE_REGEX);
-  if (match && match[1]) {
+  if (match?.[1]) {
     return match[1];
   }
 

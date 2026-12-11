@@ -1,16 +1,10 @@
 <script lang="ts">
 import TiptapContent from "../tiptap/components/TiptapContent.svelte";
+import { cn } from "#lib/utils";
+import { Link, MathBlock, MathInline, TableColMenu, TableRowMenu } from "./components/menu/index";
 import "./editor.css";
 import mermaid from "mermaid";
 import { mode } from "mode-watcher";
-import { cn } from "#lib/utils";
-import {
-	Link,
-	MathBlock,
-	MathInline,
-	TableColMenu,
-	TableRowMenu,
-} from "./components/menu/index";
 
 interface Props {
 	class?: string;

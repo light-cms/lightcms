@@ -1,7 +1,7 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
-import { Command as CommandPrimitive } from "bits-ui";
 import { cn } from "#lib/utils";
+import { Command as CommandPrimitive } from "bits-ui";
 
 let {
 	ref = $bindable(null),

@@ -34,7 +34,6 @@ import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
 import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
 import Featured from "#lib/components/Featured.svelte";
 import { Avatar } from "#lib/components/ui/avatar";
-import { Button } from "#lib/components/ui/button";
 import { Toaster } from "#lib/components/ui/sonner";
 import {
 	DEFAULT_THEME_ID,
@@ -66,12 +65,12 @@ const containerMaxWidthClass = $derived(
 const mainContainerClass = $derived(
 	isDocs
 		? "max-w-[1536px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6"
-		: "max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8",
+		: "max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-12",
 );
 
 function getNavLinkClass(isActive: boolean): string {
 	const base =
-		"inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-xl transition-all duration-200";
+		"inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200";
 	if (isActive) {
 		return `${base} bg-primary/10 text-primary`;
 	}
@@ -91,6 +90,14 @@ let posthogClient: typeof import("posthog-js").default | undefined;
 let identifiedUserId: string | undefined;
 let starDialogOpen = $state(false);
 let mobileMenuOpen = $state(false);
+let mobileMenuTrigger: HTMLButtonElement | undefined = $state();
+
+function handleWindowKeydown(event: KeyboardEvent): void {
+	if (event.key === "Escape" && mobileMenuOpen) {
+		mobileMenuOpen = false;
+		mobileMenuTrigger?.focus();
+	}
+}
 
 $effect(() => {
 	if (page.url.pathname) {
@@ -135,11 +142,13 @@ $effect(() => {
 	identifyCurrentUser();
 });
 
-function dismissStarDialog() {
+function _dismissStarDialog() {
 	localStorage.setItem("lightcms-star-dialog-dismissed", "true");
 	starDialogOpen = false;
 }
 </script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
 
 <ModeWatcher defaultTheme={DEFAULT_THEME_ID} modeStorageKey={MODE_STORAGE_KEY} themeStorageKey={THEME_STORAGE_KEY} />
 <Toaster />
@@ -149,22 +158,22 @@ function dismissStarDialog() {
 
 <div class="min-h-screen bg-background text-foreground transition-colors duration-300">
   <a
-    class="fixed left-4 top-2 z-50 -translate-y-20 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-xl transition-transform focus:translate-y-0"
+    class="fixed left-4 top-2 z-50 inline-flex min-h-11 -translate-y-20 items-center rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-xl transition-transform focus:translate-y-0"
     href="#main-content">{m.skip_to_content()}</a
   >
   <header
     class="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md transition-colors"
   >
     <div
-      class="mx-auto flex h-16 {containerMaxWidthClass} items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
+      class="mx-auto flex h-16 {containerMaxWidthClass} items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8"
     >
       <a
-        class="group flex items-center gap-2.5 rounded-lg p-1.5 focus-visible:outline-2 focus-visible:outline-primary"
+        class="group flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-primary sm:gap-2.5"
         href={localizeHref("/")}
         aria-label={m.nav_home_label()}
       >
         <span
-          class="grid size-9 place-items-center overflow-hidden rounded-xl border border-border/50 bg-card p-1 shadow-xs transition-transform group-hover:scale-105 group-hover:rotate-3"
+          class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/50 bg-card p-1 shadow-xs transition-transform group-hover:scale-105 group-hover:rotate-3"
         >
           <img
             src="/logo-mark.png"
@@ -175,45 +184,48 @@ function dismissStarDialog() {
           />
         </span>
         <span
-          class="hidden text-sm font-black tracking-wider uppercase text-foreground sm:inline"
+          class="hidden text-xs font-black tracking-wider uppercase text-foreground min-[380px]:inline sm:text-sm"
           >LightCMS</span
         >
       </a>
 
-      <!-- Mobile actions (< 640px): Logo, Open workspace button, and mobile menu toggle -->
-      <div class="flex items-center gap-2 sm:hidden">
+      <!-- Mobile & tablet actions (< 1024px): Open workspace button and mobile menu toggle -->
+      <div class="flex shrink-0 items-center gap-2 lg:hidden">
         <a
-          class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-xs transition-transform active:scale-[0.98]"
+          class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-transform active:scale-[0.98]"
           href={workspaceHref}
         >
           <span>{m.hero_cta_workspace()}</span>
-          <GitBranch size={13} />
+          <GitBranch size={13} aria-hidden="true" />
         </a>
 
         <button
+          bind:this={mobileMenuTrigger}
           type="button"
-          class="grid size-9 place-items-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-accent"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-foreground transition-colors hover:bg-accent"
           onclick={() => mobileMenuOpen = !mobileMenuOpen}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-nav-menu"
         >
           {#if mobileMenuOpen}
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           {:else}
-            <Menu size={18} />
+            <Menu size={18} aria-hidden="true" />
           {/if}
+          <span class="hidden text-xs font-semibold sm:inline">Menu</span>
         </button>
       </div>
 
-      <!-- Desktop nav (>= 640px) -->
-      <nav class="hidden sm:flex items-center gap-2" aria-label={m.nav_primary_label()}>
+      <!-- Desktop nav (>= 1024px) -->
+      <nav class="hidden items-center gap-1.5 lg:flex xl:gap-2" aria-label={m.nav_primary_label()}>
         <a
           class={getNavLinkClass(isCmsActive)}
           href={workspaceHref}
           aria-label={m.nav_cms_label()}
           aria-current={isCmsActive ? "page" : undefined}
         >
-          <Blocks size={15} />
+          <Blocks size={15} aria-hidden="true" />
           <span>{m.nav_cms()}</span>
         </a>
         <a
@@ -222,7 +234,7 @@ function dismissStarDialog() {
           aria-label={m.nav_docs_label()}
           aria-current={isDocs ? "page" : undefined}
         >
-          <BookOpen size={15} />
+          <BookOpen size={15} aria-hidden="true" />
           <span>{m.nav_docs()}</span>
         </a>
         <a
@@ -231,7 +243,7 @@ function dismissStarDialog() {
           aria-label="Hall of Fame"
           aria-current={isHallOfFameActive ? "page" : undefined}
         >
-          <Trophy size={15} />
+          <Trophy size={15} aria-hidden="true" />
           <span>Hall of Fame</span>
         </a>
         <a
@@ -240,25 +252,25 @@ function dismissStarDialog() {
           aria-label={m.nav_about_label()}
           aria-current={isAboutActive ? "page" : undefined}
         >
-          <Info size={15} />
+          <Info size={15} aria-hidden="true" />
           <span>{m.nav_about()}</span>
         </a>
 
         <span class="mx-1 h-5 w-px bg-border/60" aria-hidden="true"></span>
 
         <a
-          class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-xl shadow-xs hover:opacity-90 active:scale-[0.98] transition-all duration-200"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
           href="/auth"
           aria-label={m.auth_title()}
         >
           {#if session}
-            <Avatar.Root class="size-5 shrink-0 border border-primary-foreground/20 rounded-full overflow-hidden">
-              <Avatar.Fallback class="text-xs font-black bg-primary-foreground text-primary flex items-center justify-center size-full"
+            <Avatar.Root class="size-5 shrink-0 overflow-hidden rounded-full border border-primary-foreground/20">
+              <Avatar.Fallback class="flex size-full items-center justify-center bg-primary-foreground text-xs font-black text-primary"
                 >{userInitial}</Avatar.Fallback
               >
             </Avatar.Root>
           {:else}
-            <LogIn size={15} />
+            <LogIn size={15} aria-hidden="true" />
           {/if}
         </a>
 
@@ -267,62 +279,69 @@ function dismissStarDialog() {
       </nav>
     </div>
 
-    <!-- Mobile dropdown panel -->
+    <!-- Mobile & tablet dropdown panel -->
     {#if mobileMenuOpen}
-      <div class="border-t border-border/60 bg-background/95 backdrop-blur-md px-4 py-4 sm:hidden">
-        <div class="flex flex-col space-y-3">
+      <nav
+        id="mobile-nav-menu"
+        aria-label={m.nav_primary_label()}
+        class="border-t border-border/60 bg-background/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:hidden"
+      >
+        <div class="flex flex-col space-y-1.5">
           <a
-            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+            class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isCmsActive ? "bg-primary/10 text-primary" : ""}`}
             href={workspaceHref}
+            aria-current={isCmsActive ? "page" : undefined}
           >
-            <Blocks size={16} class="text-primary" />
+            <Blocks size={16} class="text-primary" aria-hidden="true" />
             <span>{m.nav_cms()}</span>
           </a>
           <a
-            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+            class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isDocs ? "bg-primary/10 text-primary" : ""}`}
             href={localizeHref("/docs/getting-started-with-lightcms")}
+            aria-current={isDocs ? "page" : undefined}
           >
-            <BookOpen size={16} class="text-primary" />
+            <BookOpen size={16} class="text-primary" aria-hidden="true" />
             <span>{m.nav_docs()}</span>
           </a>
           <a
-            class={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isHallOfFameActive ? "bg-primary/10 text-primary" : ""}`}
+            class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isHallOfFameActive ? "bg-primary/10 text-primary" : ""}`}
             href={localizeHref("/hall-of-fame")}
             aria-label="Hall of Fame"
             aria-current={isHallOfFameActive ? "page" : undefined}
           >
-            <Trophy size={16} class="text-primary" />
+            <Trophy size={16} class="text-primary" aria-hidden="true" />
             <span>Hall of Fame</span>
           </a>
           <a
-            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+            class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isAboutActive ? "bg-primary/10 text-primary" : ""}`}
             href={localizeHref("/about")}
+            aria-current={isAboutActive ? "page" : undefined}
           >
-            <Info size={16} class="text-primary" />
+            <Info size={16} class="text-primary" aria-hidden="true" />
             <span>{m.nav_about()}</span>
           </a>
-          <div class="flex items-center justify-between border-t border-border/40 pt-3">
-            <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+            <div class="flex flex-wrap items-center gap-2">
               <LanguageSwitcher />
               <ToggleMode />
             </div>
             <a
-              class="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-accent"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-xs font-semibold hover:bg-accent"
               href="/auth"
             >
               {#if session}
                 <span>{m.auth_title()}</span>
               {:else}
-                <LogIn size={14} />
+                <LogIn size={14} aria-hidden="true" />
                 <span>{m.error_sign_in()}</span>
               {/if}
             </a>
           </div>
         </div>
-      </div>
+      </nav>
     {/if}
   </header>
-  <div class="relative overflow-hidden">
+  <div class="relative">
     <main
       id="main-content"
       class="mx-auto w-full {mainContainerClass} relative z-10"
@@ -330,21 +349,21 @@ function dismissStarDialog() {
       {@render children()}
     </main>
   </div>
-  <footer class="border-t border-border/50 py-8 text-center text-xs text-muted-foreground bg-muted/20">
-    <div class="mx-auto {containerMaxWidthClass} px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <footer class="border-t border-border/50 bg-muted/20 py-8 text-center text-xs text-muted-foreground">
+    <div class="mx-auto flex {containerMaxWidthClass} flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:flex-row lg:px-8">
       <div class="flex items-center gap-1.5 font-bold text-foreground">
-        <Sparkles size={14} class="text-primary" />
+        <Sparkles size={14} class="text-primary" aria-hidden="true" />
         <span>LightCMS</span>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-medium">
-        <a href={localizeHref("/docs/getting-started-with-lightcms")} class="hover:text-foreground transition-colors">{m.nav_docs()}</a>
-        <a href={localizeHref("/about")} class="hover:text-foreground transition-colors">{m.nav_about()}</a>
-        <a href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">GitHub</a>
-        <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">{m.footer_contact()}</a>
+      <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3">
+        <a href={localizeHref("/docs/getting-started-with-lightcms")} class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.nav_docs()}</a>
+        <a href={localizeHref("/about")} class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.nav_about()}</a>
+        <a href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">GitHub</a>
+        <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.footer_contact()}</a>
       </div>
 
-      <div class="flex items-center gap-3"><Featured /> <Carbonbadge /></div>
+      <div class="flex flex-wrap items-center justify-center gap-3"><Featured /> <Carbonbadge /></div>
     </div>
   </footer>
 </div>

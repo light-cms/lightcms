@@ -5,11 +5,11 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Copy from "@lucide/svelte/icons/copy";
 import FileCode from "@lucide/svelte/icons/file-code";
 import Link from "@lucide/svelte/icons/link";
-import { toast } from "svelte-sonner";
 import { buttonVariants } from "#lib/components/ui/button";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu";
-import * as m from "#lib/i18n/messages";
 import { cn } from "#lib/utils";
+import { toast } from "svelte-sonner";
+import * as m from "#lib/i18n/messages";
 
 let {
 	section = "Get Started",

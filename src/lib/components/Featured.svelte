@@ -3,18 +3,18 @@ import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte";
 import FeaturedPop from "#lib/components/FeaturedPop.svelte";
 
-let _open = $state(false);
+let open = $state(false);
 </script>
 
 <button
   type="button"
-  class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-xs transition-transform hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
-  onclick={() => (_open = true)}
+  class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground shadow-xs transition-transform hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
+  onclick={() => (open = true)}
 >
   Featured on
 </button>
 
-<Dialog open={_open} onOpenChange={(details) => (_open = details.open)}>
+<Dialog open={open} onOpenChange={(details) => (open = details.open)}>
   <Portal>
     <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
     <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">

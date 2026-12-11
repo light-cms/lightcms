@@ -8,8 +8,9 @@ import { slide } from "svelte/transition";
 import { Button } from "#lib/components/ui/button/index";
 import { Input } from "#lib/components/ui/input/index";
 import strings from "../../../strings";
-import { BubbleMenu, getEditor, useEditorState } from "../../../tiptap/index";
+import { BubbleMenu } from "../../../tiptap/index";
 import Tooltip from "../Tooltip.svelte";
+import { getEditor, useEditorState } from "../../../tiptap/index";
 
 const editor = getEditor();
 

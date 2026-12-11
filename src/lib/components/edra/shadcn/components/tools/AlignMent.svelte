@@ -1,12 +1,12 @@
 <script lang="ts">
-import AlignLeft from "@lucide/svelte/icons/align-left";
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import { buttonVariants } from "#lib/components/ui/button/index";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
 import { cn } from "#lib/utils";
+import Tooltip from "../Tooltip.svelte";
+import AlignLeft from "@lucide/svelte/icons/align-left";
 import { commands } from "../../../commands/index";
 import { getEditor, useEditorTransaction } from "../../../tiptap/index";
-import Tooltip from "../Tooltip.svelte";
 
 const alignments = commands.alignment;
 

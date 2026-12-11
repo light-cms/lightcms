@@ -3,6 +3,7 @@ import Check from "@lucide/svelte/icons/check";
 import Languages from "@lucide/svelte/icons/languages";
 import { buttonVariants } from "#lib/components/ui/button/button";
 import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
+import { cn } from "#lib/utils";
 import {
 	getLocale,
 	type Locale,
@@ -12,7 +13,6 @@ import {
 	setLocale,
 } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
-import { cn } from "#lib/utils";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
 
@@ -74,7 +74,7 @@ const triggerAriaLabel = $derived(
 		title={m.language_switcher_label()}
 		class={cn(
 			buttonVariants({ variant: 'ghost', size: 'sm' }),
-			'flex items-center gap-1.5 rounded-lg text-xs font-semibold'
+			'flex min-h-11 min-w-11 items-center gap-1.5 rounded-lg text-xs font-semibold'
 		)}
 	>
 		<Languages size={15} />

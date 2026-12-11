@@ -3,11 +3,8 @@ import { buttonVariants } from "#lib/components/ui/button/button";
 import { Input } from "#lib/components/ui/input";
 import * as Popover from "#lib/components/ui/popover";
 import { cn } from "#lib/utils";
-import {
-	NodeViewContent,
-	type NodeViewProps,
-	NodeViewWrapper,
-} from "../../tiptap";
+import { NodeViewContent, NodeViewWrapper } from "../../tiptap";
+import { type NodeViewProps } from "../../tiptap";
 
 const { node, updateAttributes }: NodeViewProps = $props();
 

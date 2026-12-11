@@ -10,13 +10,9 @@ import Layers from "@lucide/svelte/icons/layers";
 import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 import Settings from "@lucide/svelte/icons/settings";
 import Sparkles from "@lucide/svelte/icons/sparkles";
-import { toast } from "svelte-sonner";
-import {
-	CreateBranchDialog,
-	CreateFolderDialog,
-	TemplateDrawer,
-} from "#lib/components/custom";
+import { CreateBranchDialog, CreateFolderDialog, TemplateDrawer } from "#lib/components/custom";
 import { Button } from "#lib/components/ui/button";
+import { toast } from "svelte-sonner";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
@@ -36,13 +32,13 @@ const _repositoryWarnings = $derived(data.repositoryWarnings);
 const _collectionCount = $derived(_collections.length);
 const _repositoryCount = $derived(repositories.length);
 const _installationCount = $derived(_installations.length);
-const _query = $derived(data.query ?? "");
+const query = $derived(data.query ?? "");
 const _createCollectionAction = $derived(
-	`?/createCollection${_query ? `&${_query}` : ""}`,
+	`?/createCollection${query ? `&${query}` : ""}`,
 );
-const _branches = $derived(data.branches ?? []);
-const _defaultBranch = $derived(data.defaultBranch ?? "");
-const _activeBranch = $derived(data.selection?.branch ?? _defaultBranch);
+const branches = $derived(data.branches ?? []);
+const defaultBranch = $derived(data.defaultBranch ?? "");
+const activeBranch = $derived(data.selection?.branch ?? defaultBranch);
 
 function _selectRepository(event: Event) {
 	const select = event.currentTarget as HTMLSelectElement;
@@ -126,7 +122,7 @@ async function _onBranchCreated(branchName: string) {
     <div class="flex items-center gap-3">
       {#if data.selection}
         <a
-          href={`/cms/tree?${_query}`}
+          href={`/cms/tree?${query}`}
           class="inline-flex items-center gap-1.5 text-xs font-semibold rounded-full border bg-card px-3.5 py-2 text-foreground hover:bg-muted transition-all shadow-xs"
         >
           <FolderOpen size={14} class="text-primary-500" /> Repository Files
@@ -197,14 +193,14 @@ async function _onBranchCreated(branchName: string) {
             <select
               class="select w-full font-mono text-xs font-semibold bg-background border border-border rounded-lg pl-2 pr-7 py-1.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all appearance-none"
               onchange={_selectBranch}
-              disabled={_selectingBranch || _branches.length === 0}
+              disabled={_selectingBranch || branches.length === 0}
               aria-busy={_selectingBranch}
-              value={_activeBranch}
+              value={activeBranch}
             >
-              {#if _branches.length === 0}
-                <option value={_activeBranch}>{_activeBranch || "default branch"}</option>
+              {#if branches.length === 0}
+                <option value={activeBranch}>{activeBranch || "default branch"}</option>
               {:else}
-                {#each _branches as branch (branch.name)}
+                {#each branches as branch (branch.name)}
                   <option value={branch.name}>
                     {branch.name}{branch.isDefault ? " (default)" : ""}
                   </option>
@@ -228,7 +224,7 @@ async function _onBranchCreated(branchName: string) {
           </Button>
         </div>
         <a
-          href={`/cms/tree?${_query}`}
+          href={`/cms/tree?${query}`}
           class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all shrink-0"
         >
           <FolderOpen size={14} /> Browse Repository Tree &rarr;
@@ -341,9 +337,9 @@ async function _onBranchCreated(branchName: string) {
     bind:open={_createBranchOpen}
     installationId={data.selection.installationId}
     repository={data.selection.repository}
-    branches={_branches}
-    activeBranch={_activeBranch}
-    defaultBranch={_defaultBranch}
+    branches={branches}
+    activeBranch={activeBranch}
+    defaultBranch={defaultBranch}
     onCreated={_onBranchCreated}
   />
 {/if}

@@ -2,18 +2,11 @@
 import FolderPlus from "@lucide/svelte/icons/folder-plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import { Button } from "#lib/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "#lib/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#lib/components/ui/dialog";
 import { Input } from "#lib/components/ui/input";
 import { Label } from "#lib/components/ui/label";
-import * as m from "#lib/i18n/messages";
 import { enhance } from "$app/forms";
+import * as m from "#lib/i18n/messages";
 
 interface Props {
 	open?: boolean;

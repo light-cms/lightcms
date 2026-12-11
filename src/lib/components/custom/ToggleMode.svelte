@@ -3,6 +3,11 @@ import Check from "@lucide/svelte/icons/check";
 import Monitor from "@lucide/svelte/icons/monitor";
 import Moon from "@lucide/svelte/icons/moon";
 import Sun from "@lucide/svelte/icons/sun";
+import { buttonVariants } from "#lib/components/ui/button/button";
+import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
+import * as m from "#lib/i18n/messages";
+import { APP_THEMES } from "#lib/themes";
+import { cn } from "#lib/utils";
 import {
 	mode,
 	resetMode,
@@ -11,17 +16,12 @@ import {
 	theme,
 	userPrefersMode,
 } from "mode-watcher";
-import { buttonVariants } from "#lib/components/ui/button/button";
-import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
-import * as m from "#lib/i18n/messages";
 import type { ModePreference } from "#lib/themes";
 import {
-	APP_THEMES,
 	getThemeById,
 	normalizeModePreference,
 	normalizeThemeId,
 } from "#lib/themes";
-import { cn } from "#lib/utils";
 
 const resolvedMode = $derived(mode.current ?? "light");
 const preferredMode = $derived(
@@ -64,7 +64,7 @@ const triggerLabel = $derived(
 		title="Change appearance"
 		class={cn(
 			buttonVariants({ variant: 'ghost', size: 'sm' }),
-			'flex items-center gap-2 rounded-lg text-xs font-semibold'
+			'flex min-h-11 min-w-11 items-center gap-2 rounded-lg text-xs font-semibold'
 		)}
 	>
 		<span class="relative flex size-4 items-center justify-center" aria-hidden="true">

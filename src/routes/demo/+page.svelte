@@ -33,7 +33,7 @@ const callAI = async (prompt: string, onChunk: (chunk: string) => void) => {
 		const words = sample.split(" ");
 		for (const word of words) {
 			await new Promise((resolve) => setTimeout(resolve, 40));
-			onChunk(word + " ");
+			onChunk(`${word} `);
 		}
 	}
 };

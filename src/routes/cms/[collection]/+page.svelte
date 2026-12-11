@@ -13,17 +13,11 @@ import Plus from "@lucide/svelte/icons/plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-import { toast } from "svelte-sonner";
 import { CreateFolderDialog } from "#lib/components/custom";
 import { Button } from "#lib/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "#lib/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#lib/components/ui/dialog";
+import { enhance } from "$app/forms";
+import { toast } from "svelte-sonner";
 import { createLightCmsClient } from "#lib/orpc-client";
 import {
 	buildEntryUrl,
@@ -31,7 +25,6 @@ import {
 	buildPayloadQuery,
 	withFolder,
 } from "#lib/utils/cms-url";
-import { enhance } from "$app/forms";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 

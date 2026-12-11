@@ -4,22 +4,16 @@ import Mic from "@lucide/svelte/icons/mic";
 import MicAudioLines from "@lucide/svelte/icons/mic-audio-lines";
 import MicOff from "@lucide/svelte/icons/mic-off";
 import { Portal } from "bits-ui";
-import { untrack } from "svelte";
-import { toast } from "svelte-sonner";
-import {
-	type ButtonSize,
-	type ButtonVariant,
-	buttonVariants,
-} from "#lib/components/ui/button";
+import { buttonVariants } from "#lib/components/ui/button";
 import { cn } from "#lib/utils";
 import Tooltip from "../shadcn/components/Tooltip.svelte";
-import {
-	DICTATION_SHORTCUT_LABEL,
-	isDictationShortcut,
-	isEditableTarget,
-} from "./dictation-shortcut";
-import { createDraggableWidget } from "./draggable-widget.svelte";
+import { DICTATION_SHORTCUT_LABEL } from "./dictation-shortcut";
 import MicWidgetPanel from "./MicWidgetPanel.svelte";
+import { untrack } from "svelte";
+import { toast } from "svelte-sonner";
+import { type ButtonSize, type ButtonVariant } from "#lib/components/ui/button";
+import { isDictationShortcut, isEditableTarget } from "./dictation-shortcut";
+import { createDraggableWidget } from "./draggable-widget.svelte";
 import { SPEECH_PROVIDERS, type SpeechProvider } from "./speech-recognition";
 import { createSpeechRecognition } from "./speech-recognition.svelte";
 
@@ -102,7 +96,7 @@ $effect(() => {
 	}
 });
 
-const _activeLang = $derived(
+const activeLang = $derived(
 	lang ??
 		(typeof navigator !== "undefined" && navigator.language
 			? navigator.language
@@ -223,7 +217,7 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
 			bind:element={panelEl}
 			{speech}
 			{widget}
-			activeLang={_activeLang}
+			activeLang={activeLang}
 			selectedProvider={selectedProvider}
 			onProviderChange={_handleProviderChange}
 			onStop={_handleStop}

@@ -1,8 +1,8 @@
 <script lang="ts">
 import Play from "@lucide/svelte/icons/play";
+import MediaExtended from "./MediaExtended.svelte";
 import type { NodeViewProps } from "@tiptap/core";
 import { isYouTubeUrl } from "#lib/utils/youtube";
-import MediaExtended from "./MediaExtended.svelte";
 
 const { ...rest }: NodeViewProps = $props();
 

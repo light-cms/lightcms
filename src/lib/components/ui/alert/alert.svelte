@@ -1,7 +1,9 @@
 <script lang="ts">
+import { cn } from "#lib/utils";
+import { alertVariants } from "./alert";
 import type { HTMLAttributes } from "svelte/elements";
-import { cn, type WithElementRef } from "#lib/utils";
-import { type AlertVariant, alertVariants } from "./alert";
+import { type WithElementRef } from "#lib/utils";
+import { type AlertVariant } from "./alert";
 
 let {
 	ref = $bindable(null),

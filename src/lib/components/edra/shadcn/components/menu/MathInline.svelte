@@ -3,7 +3,8 @@ import CornerDownLeft from "@lucide/svelte/icons/corner-down-left";
 import { Button } from "#lib/components/ui/button/index";
 import { Input } from "#lib/components/ui/input/index";
 import strings from "../../../strings";
-import { BubbleMenu, getEditor, useEditorState } from "../../../tiptap/index";
+import { BubbleMenu } from "../../../tiptap/index";
+import { getEditor, useEditorState } from "../../../tiptap/index";
 
 const editor = getEditor();
 const editorState = useEditorState({
