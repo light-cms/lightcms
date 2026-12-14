@@ -6,7 +6,6 @@ import GitBranch from "@lucide/svelte/icons/git-branch";
 import Info from "@lucide/svelte/icons/info";
 import LogIn from "@lucide/svelte/icons/log-in";
 import Menu from "@lucide/svelte/icons/menu";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import Trophy from "@lucide/svelte/icons/trophy";
 import X from "@lucide/svelte/icons/x";
 import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit-next";
@@ -25,7 +24,7 @@ import { resolve } from "$app/paths";
 import type { Path } from "$app/types";
 import "./layout.css";
 
-import { onMount } from "svelte";
+import { onMount, tick } from "svelte";
 import { injectAnalytics } from "#lib/client/vercel-analytics.svelte";
 import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
 import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
@@ -91,11 +90,31 @@ let identifiedUserId: string | undefined;
 let starDialogOpen = $state(false);
 let mobileMenuOpen = $state(false);
 let mobileMenuTrigger: HTMLButtonElement | undefined = $state();
+let headerElement: HTMLElement | undefined = $state();
+let firstMobileNavLink: HTMLAnchorElement | undefined = $state();
+
+async function toggleMobileMenu(): Promise<void> {
+	mobileMenuOpen = !mobileMenuOpen;
+	if (mobileMenuOpen) {
+		await tick();
+		firstMobileNavLink?.focus();
+	}
+}
 
 function handleWindowKeydown(event: KeyboardEvent): void {
 	if (event.key === "Escape" && mobileMenuOpen) {
 		mobileMenuOpen = false;
 		mobileMenuTrigger?.focus();
+	}
+}
+
+function handleWindowPointerdown(event: PointerEvent): void {
+	if (!mobileMenuOpen || !headerElement) {
+		return;
+	}
+	const target = event.target;
+	if (target instanceof Node && !headerElement.contains(target)) {
+		mobileMenuOpen = false;
 	}
 }
 
@@ -148,7 +167,7 @@ function _dismissStarDialog() {
 }
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} />
+<svelte:window onkeydown={handleWindowKeydown} onpointerdown={handleWindowPointerdown} />
 
 <ModeWatcher defaultTheme={DEFAULT_THEME_ID} modeStorageKey={MODE_STORAGE_KEY} themeStorageKey={THEME_STORAGE_KEY} />
 <Toaster />
@@ -162,7 +181,8 @@ function _dismissStarDialog() {
     href="#main-content">{m.skip_to_content()}</a
   >
   <header
-    class="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md transition-colors"
+    bind:this={headerElement}
+    class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md transition-colors"
   >
     <div
       class="mx-auto flex h-16 {containerMaxWidthClass} items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8"
@@ -173,7 +193,7 @@ function _dismissStarDialog() {
         aria-label={m.nav_home_label()}
       >
         <span
-          class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/50 bg-card p-1 shadow-xs transition-transform group-hover:scale-105 group-hover:rotate-3"
+          class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-card p-1"
         >
           <img
             src="/logo-mark.png"
@@ -184,7 +204,7 @@ function _dismissStarDialog() {
           />
         </span>
         <span
-          class="hidden text-xs font-black tracking-wider uppercase text-foreground min-[380px]:inline sm:text-sm"
+          class="text-xs font-black tracking-wide uppercase text-foreground sm:text-sm"
           >LightCMS</span
         >
       </a>
@@ -192,7 +212,7 @@ function _dismissStarDialog() {
       <!-- Mobile & tablet actions (< 1024px): Open workspace button and mobile menu toggle -->
       <div class="flex shrink-0 items-center gap-2 lg:hidden">
         <a
-          class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-transform active:scale-[0.98]"
+          class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
           href={workspaceHref}
         >
           <span>{m.hero_cta_workspace()}</span>
@@ -202,8 +222,8 @@ function _dismissStarDialog() {
         <button
           bind:this={mobileMenuTrigger}
           type="button"
-          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-foreground transition-colors hover:bg-accent"
-          onclick={() => mobileMenuOpen = !mobileMenuOpen}
+          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2.5 text-foreground transition-colors hover:bg-accent"
+          onclick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav-menu"
@@ -256,10 +276,10 @@ function _dismissStarDialog() {
           <span>{m.nav_about()}</span>
         </a>
 
-        <span class="mx-1 h-5 w-px bg-border/60" aria-hidden="true"></span>
+        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
 
         <a
-          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground shadow-xs transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
           href="/auth"
           aria-label={m.auth_title()}
         >
@@ -269,8 +289,10 @@ function _dismissStarDialog() {
                 >{userInitial}</Avatar.Fallback
               >
             </Avatar.Root>
+            <span>{m.auth_title()}</span>
           {:else}
             <LogIn size={15} aria-hidden="true" />
+            <span>{m.error_sign_in()}</span>
           {/if}
         </a>
 
@@ -284,10 +306,11 @@ function _dismissStarDialog() {
       <nav
         id="mobile-nav-menu"
         aria-label={m.nav_primary_label()}
-        class="border-t border-border/60 bg-background/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:hidden"
+        class="border-t border-border bg-background px-4 py-3 sm:px-6 lg:hidden"
       >
         <div class="flex flex-col space-y-1.5">
           <a
+            bind:this={firstMobileNavLink}
             class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isCmsActive ? "bg-primary/10 text-primary" : ""}`}
             href={workspaceHref}
             aria-current={isCmsActive ? "page" : undefined}
@@ -326,7 +349,7 @@ function _dismissStarDialog() {
               <ToggleMode />
             </div>
             <a
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3.5 py-2 text-xs font-semibold hover:bg-accent"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input px-3.5 py-2 text-xs font-semibold hover:bg-accent"
               href="/auth"
             >
               {#if session}
@@ -349,10 +372,16 @@ function _dismissStarDialog() {
       {@render children()}
     </main>
   </div>
-  <footer class="border-t border-border/50 bg-muted/20 py-8 text-center text-xs text-muted-foreground">
+  <footer class="border-t border-border bg-muted/20 py-8 text-center text-xs text-muted-foreground">
     <div class="mx-auto flex {containerMaxWidthClass} flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:flex-row lg:px-8">
-      <div class="flex items-center gap-1.5 font-bold text-foreground">
-        <Sparkles size={14} class="text-primary" aria-hidden="true" />
+      <div class="flex items-center gap-2 font-bold text-foreground">
+        <img
+          src="/logo-mark.png"
+          alt=""
+          width="20"
+          height="20"
+          class="size-5 rounded-sm object-contain"
+        />
         <span>LightCMS</span>
       </div>
 

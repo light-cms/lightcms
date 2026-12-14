@@ -104,6 +104,8 @@ const handleProviderChange = (event: Event) => {
 			aria-label="Speech provider"
 		>
 			<option value={SPEECH_PROVIDERS.wit}>Wit.ai</option>
+			<option value={SPEECH_PROVIDERS.deepgram}>Deepgram</option>
+			<option value={SPEECH_PROVIDERS.assemblyai}>AssemblyAI</option>
 			<option value={SPEECH_PROVIDERS.openaiCompatible}>OpenAI</option>
 		</select>
 		<button

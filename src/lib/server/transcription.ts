@@ -1,5 +1,12 @@
 import { SPEECH_PROVIDERS, type SpeechProvider } from "#lib/speech-providers";
-import { isAiSdkSpeechConfigured, transcribeWithAiSdk } from "./speech-ai-sdk";
+import {
+  isAiSdkSpeechConfigured,
+  isAssemblyAiEndpoint,
+  isDeepgramEndpoint,
+  resolveAiSdkSpeechProvider,
+  resolveSpeechConfig,
+  transcribeWithAiSdk,
+} from "./speech-ai-sdk";
 import { isWitAiConfigured, transcribeAudioWithWitAi } from "./wit-ai";
 
 export type { SpeechProvider };
@@ -33,36 +40,70 @@ const NOT_CONFIGURED_MESSAGE =
   "No speech transcription provider is configured. Please set SPEECH_API_KEY and SPEECH_MODEL (OpenAI-compatible), or WIT_AI_TOKEN (Wit.ai).";
 
 export function isSpeechProviderConfigured(provider: SpeechProvider): boolean {
-  return provider === SPEECH_PROVIDERS.wit ? isWitAiConfigured() : isAiSdkSpeechConfigured();
+  if (provider === SPEECH_PROVIDERS.wit) {
+    return isWitAiConfigured();
+  }
+  return isAiSdkSpeechConfigured();
 }
 
 /**
  * Wit.ai is chosen by default when configured, falling back to the
  * OpenAI-compatible backend when both its API key and speech model are set.
  */
+const DEFAULT_SPEECH_PROVIDER_PRIORITY = "wit,openai-compatible";
+
 export function getDefaultSpeechProvider(): SpeechProvider | null {
+  const priority = (process.env.SPEECH_PROVIDER_PRIORITY ?? DEFAULT_SPEECH_PROVIDER_PRIORITY)
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter((entry) => entry.length > 0);
+
+  for (const preferred of priority) {
+    if (preferred === SPEECH_PROVIDERS.wit && isWitAiConfigured()) {
+      return SPEECH_PROVIDERS.wit;
+    }
+    if (
+      (preferred === SPEECH_PROVIDERS.openaiCompatible ||
+        preferred === SPEECH_PROVIDERS.deepgram ||
+        preferred === SPEECH_PROVIDERS.assemblyai ||
+        preferred === "deepgram" ||
+        preferred === "assemblyai" ||
+        preferred === "openai") &&
+      isAiSdkSpeechConfigured()
+    ) {
+      const config = resolveSpeechConfig();
+      return resolveAiSdkSpeechProvider(config?.baseURL);
+    }
+  }
+
   if (isWitAiConfigured()) return SPEECH_PROVIDERS.wit;
-  if (isAiSdkSpeechConfigured()) return SPEECH_PROVIDERS.openaiCompatible;
+  if (isAiSdkSpeechConfigured()) {
+    const config = resolveSpeechConfig();
+    return resolveAiSdkSpeechProvider(config?.baseURL);
+  }
   return null;
 }
 
 export function isSpeechTranscriptionConfigured(): {
   configured: boolean;
   openaiCompatible: boolean;
+  deepgram: boolean;
+  assemblyai: boolean;
   wit: boolean;
   defaultProvider: SpeechProvider | null;
 } {
   const wit = isWitAiConfigured();
   const openaiCompatible = isAiSdkSpeechConfigured();
-  const defaultProvider = wit
-    ? SPEECH_PROVIDERS.wit
-    : openaiCompatible
-      ? SPEECH_PROVIDERS.openaiCompatible
-      : null;
+  const config = openaiCompatible ? resolveSpeechConfig() : null;
+  const deepgram = config?.baseURL ? isDeepgramEndpoint(config.baseURL) : false;
+  const assemblyai = config?.baseURL ? isAssemblyAiEndpoint(config.baseURL) : false;
+  const defaultProvider = getDefaultSpeechProvider();
 
   return {
     configured: defaultProvider !== null,
     openaiCompatible,
+    deepgram,
+    assemblyai,
     wit,
     defaultProvider,
   };
@@ -102,9 +143,12 @@ export async function transcribeAudio(
     observability: toAiSdkObservability(options.observability),
   });
 
+  const resolvedConfig = resolveSpeechConfig(options);
+  const resolvedProvider = resolveAiSdkSpeechProvider(resolvedConfig?.baseURL ?? options.endpoint);
+
   return {
     text,
-    provider: SPEECH_PROVIDERS.openaiCompatible,
+    provider: resolvedProvider,
     model,
     isFinal,
     language,
@@ -118,8 +162,13 @@ function selectProvider(
   aiSdkConfigured: boolean,
 ): SpeechProvider | null {
   if (requested === SPEECH_PROVIDERS.wit && witConfigured) return SPEECH_PROVIDERS.wit;
-  if (requested === SPEECH_PROVIDERS.openaiCompatible && aiSdkConfigured) {
-    return SPEECH_PROVIDERS.openaiCompatible;
+  if (
+    (requested === SPEECH_PROVIDERS.openaiCompatible ||
+      requested === SPEECH_PROVIDERS.deepgram ||
+      requested === SPEECH_PROVIDERS.assemblyai) &&
+    aiSdkConfigured
+  ) {
+    return requested;
   }
   if (witConfigured) return SPEECH_PROVIDERS.wit;
   if (aiSdkConfigured) return SPEECH_PROVIDERS.openaiCompatible;

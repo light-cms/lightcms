@@ -1,9 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
 @import "../app.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  font-family: "Inter Variable", sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
   color-scheme: light dark;
 }
@@ -15,7 +16,7 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  font-family: "Inter Variable", sans-serif;
+  font-family: var(--font-sans);
   color: var(--foreground);
   background-color: var(--background);
 }
@@ -52,6 +53,11 @@ a {
   textarea:disabled,
   [aria-disabled="true"] {
     cursor: not-allowed;
+  }
+
+  :where(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
@@ -91,12 +97,12 @@ a {
   opacity: 1;
 }
 
-.input:focus,
-.textarea:focus,
-.select:focus {
-  outline: none;
+.input:focus-visible,
+.textarea:focus-visible,
+.select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
   border-color: var(--ring);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 30%, transparent);
 }
 
 .eyebrow {

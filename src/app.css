@@ -47,19 +47,19 @@
   --card-foreground: var(--color-surface-950);
   --popover: var(--color-surface-100);
   --popover-foreground: var(--color-surface-950);
-  --primary: var(--color-primary-500);
-  --primary-foreground: var(--color-primary-contrast-500);
+  --primary: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
+  --primary-foreground: #ffffff;
   --secondary: var(--color-secondary-500);
   --secondary-foreground: var(--color-secondary-contrast-500);
   --muted: var(--color-surface-200);
-  --muted-foreground: var(--color-surface-700);
-  --accent: var(--color-tertiary-500);
-  --accent-foreground: var(--color-tertiary-contrast-500);
-  --destructive: var(--color-error-500);
-  --destructive-foreground: var(--color-error-contrast-500);
-  --border: var(--color-surface-200);
-  --input: var(--color-surface-300);
-  --ring: var(--color-primary-500);
+  --muted-foreground: var(--color-surface-800);
+  --accent: var(--color-surface-200);
+  --accent-foreground: var(--color-surface-950);
+  --destructive: var(--color-error-700);
+  --destructive-foreground: #ffffff;
+  --border: var(--color-surface-400);
+  --input: var(--color-surface-700);
+  --ring: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
   --chart-1: var(--color-primary-500);
   --chart-2: var(--color-secondary-500);
   --chart-3: var(--color-tertiary-500);
@@ -68,12 +68,12 @@
   --radius: 0.625rem;
   --sidebar: var(--color-surface-100);
   --sidebar-foreground: var(--color-surface-950);
-  --sidebar-primary: var(--color-primary-500);
-  --sidebar-primary-foreground: var(--color-primary-contrast-500);
+  --sidebar-primary: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
+  --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: var(--color-surface-200);
   --sidebar-accent-foreground: var(--color-surface-950);
-  --sidebar-border: var(--color-surface-200);
-  --sidebar-ring: var(--color-primary-500);
+  --sidebar-border: var(--color-surface-300);
+  --sidebar-ring: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
 }
 
 .dark {
@@ -84,19 +84,19 @@
   --card-foreground: var(--color-surface-50);
   --popover: var(--color-surface-900);
   --popover-foreground: var(--color-surface-50);
-  --primary: var(--color-primary-500);
-  --primary-foreground: var(--color-primary-contrast-500);
+  --primary: color-mix(in oklab, var(--color-primary-400) 65%, var(--color-surface-50));
+  --primary-foreground: var(--color-surface-950);
   --secondary: var(--color-secondary-500);
   --secondary-foreground: var(--color-secondary-contrast-500);
   --muted: var(--color-surface-800);
   --muted-foreground: var(--color-surface-300);
-  --accent: var(--color-tertiary-500);
-  --accent-foreground: var(--color-tertiary-contrast-500);
-  --destructive: var(--color-error-500);
-  --destructive-foreground: var(--color-error-contrast-500);
-  --border: var(--color-surface-800);
-  --input: var(--color-surface-700);
-  --ring: var(--color-primary-500);
+  --accent: var(--color-surface-800);
+  --accent-foreground: var(--color-surface-50);
+  --destructive: var(--color-error-400);
+  --destructive-foreground: var(--color-surface-950);
+  --border: var(--color-surface-600);
+  --input: var(--color-surface-500);
+  --ring: color-mix(in oklab, var(--color-primary-400) 65%, var(--color-surface-50));
   --chart-1: var(--color-primary-400);
   --chart-2: var(--color-secondary-400);
   --chart-3: var(--color-tertiary-400);
@@ -104,18 +104,20 @@
   --chart-5: var(--color-warning-400);
   --sidebar: var(--color-surface-900);
   --sidebar-foreground: var(--color-surface-50);
-  --sidebar-primary: var(--color-primary-500);
-  --sidebar-primary-foreground: var(--color-primary-contrast-500);
+  --sidebar-primary: color-mix(in oklab, var(--color-primary-400) 65%, var(--color-surface-50));
+  --sidebar-primary-foreground: var(--color-surface-950);
   --sidebar-accent: var(--color-surface-800);
   --sidebar-accent-foreground: var(--color-surface-50);
-  --sidebar-border: var(--color-surface-800);
-  --sidebar-ring: var(--color-primary-500);
+  --sidebar-border: var(--color-surface-700);
+  --sidebar-ring: color-mix(in oklab, var(--color-primary-400) 65%, var(--color-surface-50));
 }
 
 /* Register shadcn tokens in @theme inline so Tailwind v4 generates all
    color, radius, variant (hover:, dark:, focus-visible:, ...), and opacity
    modifier (/10, /50, /80, ...) utilities referencing the active theme. */
 @theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -173,8 +175,6 @@ dialog::backdrop {
   }
 
   html {
-    font-family:
-      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol", "Noto Color Emoji";
+    font-family: var(--font-sans);
   }
 }

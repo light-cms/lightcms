@@ -1,6 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { transcribe } from "ai";
 import { flushAiObservability } from "#lib/server/ai-observability";
+import { SPEECH_PROVIDERS, type SpeechProvider } from "#lib/speech-providers";
 
 export interface TranscribeAiSdkOptions {
   endpoint?: string;
@@ -47,6 +48,8 @@ export function resolveSpeechConfig(options?: TranscribeAiSdkOptions): ResolvedS
     options?.apiKey,
     process.env.SPEECH_API_KEY,
     process.env.OPEN_AI_APIKEY,
+    process.env.ASSEMBLY_AI_API,
+    process.env.DEEPGRAM_API_KEY,
   );
   if (!apiKey) {
     return null;
@@ -61,6 +64,8 @@ export function resolveSpeechConfig(options?: TranscribeAiSdkOptions): ResolvedS
     options?.endpoint,
     process.env.SPEECH_ENDPOINT,
     process.env.OPEN_AI_ENDPOINT,
+    process.env.ASSEMBLY_AI_ENDPOINT,
+    process.env.DEEPGRAM_ENDPOINT,
   );
   if (baseURL) {
     baseURL = baseURL.replace(/\/audio\/transcriptions\/?$/i, "").replace(/\/+$/, "");
@@ -108,6 +113,26 @@ interface DeepgramListenResponse {
   };
 }
 
+interface AssemblyAiUploadResponse {
+  upload_url?: string;
+}
+
+interface AssemblyAiWord {
+  text?: string;
+  start?: number;
+  end?: number;
+}
+
+interface AssemblyAiTranscriptResponse {
+  id?: string;
+  status?: "queued" | "processing" | "completed" | "error";
+  text?: string | null;
+  error?: string | null;
+  language_code?: string | null;
+  audio_duration?: number | null;
+  words?: AssemblyAiWord[] | null;
+}
+
 function parseHostname(baseURL: string): string | null {
   try {
     return new URL(baseURL).hostname.toLowerCase();
@@ -120,20 +145,29 @@ function isHostOrSubdomain(hostname: string, domain: string): boolean {
   return hostname === domain || hostname.endsWith(`.${domain}`);
 }
 
-function getUnsupportedSpeechEndpointMessage(baseURL: string): string | null {
+export function isAssemblyAiEndpoint(baseURL: string): boolean {
   const hostname = parseHostname(baseURL);
   if (!hostname) {
-    return null;
+    return false;
+  }
+  return isHostOrSubdomain(hostname, "assemblyai.com");
+}
+
+/**
+ * Normalizes an AssemblyAI base URL (e.g. `https://api.assemblyai.com` or
+ * `https://api.eu.assemblyai.com/v2`) to its `/v2` API root without a trailing slash.
+ */
+export function resolveAssemblyAiBaseUrl(baseURL: string): string {
+  const url = new URL(baseURL);
+  const trimmedPath = url.pathname.replace(/\/+$/, "").replace(/\/(upload|transcript)$/i, "");
+
+  if (trimmedPath.length === 0) {
+    url.pathname = "/v2";
+  } else {
+    url.pathname = trimmedPath;
   }
 
-  if (isHostOrSubdomain(hostname, "assemblyai.com")) {
-    return (
-      "AssemblyAI is not compatible with the OpenAI-compatible speech provider. " +
-      "Configure an OpenAI-compatible transcription endpoint, or use Wit.ai by setting WIT_AI_TOKEN."
-    );
-  }
-
-  return null;
+  return url.toString().replace(/\/+$/, "");
 }
 
 export function isDeepgramEndpoint(baseURL: string): boolean {
@@ -177,6 +211,16 @@ export function resolveDeepgramListenUrl(
   return url.toString();
 }
 
+export function resolveAiSdkSpeechProvider(baseURL?: string): SpeechProvider {
+  if (baseURL && isDeepgramEndpoint(baseURL)) {
+    return SPEECH_PROVIDERS.deepgram;
+  }
+  if (baseURL && isAssemblyAiEndpoint(baseURL)) {
+    return SPEECH_PROVIDERS.assemblyai;
+  }
+  return SPEECH_PROVIDERS.openaiCompatible;
+}
+
 function cleanMediaType(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
@@ -201,12 +245,12 @@ function toAudioBytes(audio: Uint8Array | string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-async function readDeepgramErrorMessage(response: Response): Promise<string> {
+async function readSpeechErrorMessage(response: Response, providerLabel: string): Promise<string> {
   const rawBody = await response.text().catch(() => "");
   const trimmedBody = rawBody.trim();
 
   if (trimmedBody.length === 0) {
-    return `Deepgram transcription failed with HTTP ${response.status}`;
+    return `${providerLabel} transcription failed with HTTP ${response.status}`;
   }
 
   try {
@@ -221,13 +265,13 @@ async function readDeepgramErrorMessage(response: Response): Promise<string> {
       typeof parsed.error === "string" ? parsed.error : undefined,
     );
     if (detail) {
-      return `Deepgram transcription failed (${response.status}): ${detail}`;
+      return `${providerLabel} transcription failed (${response.status}): ${detail}`;
     }
   } catch {
-    return `Deepgram transcription failed (${response.status}): ${trimmedBody}`;
+    return `${providerLabel} transcription failed (${response.status}): ${trimmedBody}`;
   }
 
-  return `Deepgram transcription failed (${response.status}): ${trimmedBody}`;
+  return `${providerLabel} transcription failed (${response.status}): ${trimmedBody}`;
 }
 
 function parseDeepgramListenResponse(
@@ -329,12 +373,220 @@ export function createDeepgramTranscriptionModel(config: {
 
       const responseHeaders = Object.fromEntries(response.headers.entries());
       if (!response.ok) {
-        const errorMessage = await readDeepgramErrorMessage(response);
+        const errorMessage = await readSpeechErrorMessage(response, "Deepgram");
         throw new Error(errorMessage);
       }
 
       const payload = (await response.json()) as DeepgramListenResponse;
       return parseDeepgramListenResponse(payload, {
+        modelId: config.model,
+        headers: responseHeaders,
+        fallbackLanguage: config.language,
+      });
+    },
+  };
+}
+
+function parseAssemblyAiModels(model: string): string[] {
+  return model
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0);
+}
+
+function parseAssemblyAiTranscriptResponse(
+  payload: AssemblyAiTranscriptResponse,
+  context: {
+    modelId: string;
+    headers: Record<string, string>;
+    fallbackLanguage?: string;
+  },
+) {
+  const text = typeof payload.text === "string" ? payload.text : "";
+  const language =
+    typeof payload.language_code === "string" && payload.language_code.length > 0
+      ? payload.language_code
+      : context.fallbackLanguage;
+  const durationInSeconds =
+    typeof payload.audio_duration === "number" ? payload.audio_duration : undefined;
+
+  const words = Array.isArray(payload.words)
+    ? payload.words.flatMap((entry) => {
+        if (
+          typeof entry.start !== "number" ||
+          typeof entry.end !== "number" ||
+          typeof entry.text !== "string"
+        ) {
+          return [];
+        }
+        return [
+          {
+            text: entry.text,
+            startSecond: entry.start / 1000,
+            endSecond: entry.end / 1000,
+          },
+        ];
+      })
+    : undefined;
+
+  return {
+    text,
+    segments: [],
+    ...(words !== undefined ? { words } : {}),
+    language,
+    durationInSeconds,
+    warnings: [],
+    response: {
+      timestamp: new Date(),
+      modelId: context.modelId,
+      headers: context.headers,
+      body: payload,
+    },
+  };
+}
+
+async function waitForPollDelay(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) {
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new Error("Transcription aborted"));
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+
+    function onAbort() {
+      clearTimeout(timer);
+      reject(signal?.reason ?? new Error("Transcription aborted"));
+    }
+
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * Creates a `TranscriptionModelV4` adapter targeting AssemblyAI's `/v2/upload`
+ * and `/v2/transcript` pre-recorded transcription endpoints.
+ */
+export function createAssemblyAiTranscriptionModel(config: {
+  apiKey: string;
+  baseURL: string;
+  model: string;
+  language?: string;
+  contentType?: string;
+  pollIntervalMs?: number;
+  maxPollAttempts?: number;
+}): SdkTranscriptionModel {
+  const pollIntervalMs = config.pollIntervalMs ?? 500;
+  const maxPollAttempts = config.maxPollAttempts ?? 120;
+
+  return {
+    specificationVersion: "v4",
+    provider: "assemblyai",
+    modelId: config.model,
+    async doGenerate(options) {
+      const v2BaseUrl = resolveAssemblyAiBaseUrl(config.baseURL);
+      const mediaType =
+        cleanMediaType(config.contentType) ??
+        cleanMediaType(options.mediaType) ??
+        "application/octet-stream";
+      const audioBytes = toAudioBytes(options.audio);
+
+      const uploadResponse = await fetch(`${v2BaseUrl}/upload`, {
+        method: "POST",
+        headers: {
+          Authorization: config.apiKey,
+          "Content-Type": mediaType,
+        },
+        body: audioBytes,
+        signal: options.abortSignal,
+      });
+
+      if (!uploadResponse.ok) {
+        const errorMessage = await readSpeechErrorMessage(uploadResponse, "AssemblyAI upload");
+        throw new Error(errorMessage);
+      }
+
+      const uploadData = (await uploadResponse.json()) as AssemblyAiUploadResponse;
+      if (!uploadData.upload_url) {
+        throw new Error("AssemblyAI upload succeeded without returning upload_url.");
+      }
+
+      const transcriptRequest: Record<string, unknown> = {
+        audio_url: uploadData.upload_url,
+      };
+      const speechModels = parseAssemblyAiModels(config.model);
+      if (speechModels.length > 0) {
+        transcriptRequest.speech_models = speechModels;
+      }
+      if (config.language) {
+        if (config.language.toLowerCase() === "auto") {
+          transcriptRequest.language_detection = true;
+        } else {
+          transcriptRequest.language_code = config.language;
+        }
+      }
+
+      const createResponse = await fetch(`${v2BaseUrl}/transcript`, {
+        method: "POST",
+        headers: {
+          Authorization: config.apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(transcriptRequest),
+        signal: options.abortSignal,
+      });
+
+      if (!createResponse.ok) {
+        const errorMessage = await readSpeechErrorMessage(createResponse, "AssemblyAI");
+        throw new Error(errorMessage);
+      }
+
+      let transcript = (await createResponse.json()) as AssemblyAiTranscriptResponse;
+      let responseHeaders = Object.fromEntries(createResponse.headers.entries());
+
+      if (!transcript.id) {
+        throw new Error("AssemblyAI transcript creation failed without returning an id.");
+      }
+
+      for (
+        let attempt = 0;
+        attempt < maxPollAttempts &&
+        transcript.status !== "completed" &&
+        transcript.status !== "error";
+        attempt += 1
+      ) {
+        await waitForPollDelay(pollIntervalMs, options.abortSignal);
+        const pollResponse = await fetch(`${v2BaseUrl}/transcript/${transcript.id}`, {
+          method: "GET",
+          headers: {
+            Authorization: config.apiKey,
+          },
+          signal: options.abortSignal,
+        });
+
+        responseHeaders = Object.fromEntries(pollResponse.headers.entries());
+        if (!pollResponse.ok) {
+          const errorMessage = await readSpeechErrorMessage(pollResponse, "AssemblyAI");
+          throw new Error(errorMessage);
+        }
+        transcript = (await pollResponse.json()) as AssemblyAiTranscriptResponse;
+      }
+
+      if (transcript.status === "error") {
+        throw new Error(`AssemblyAI transcription failed: ${transcript.error ?? "unknown error"}`);
+      }
+
+      if (transcript.status !== "completed") {
+        throw new Error("AssemblyAI transcription timed out before completing.");
+      }
+
+      return parseAssemblyAiTranscriptResponse(transcript, {
         modelId: config.model,
         headers: responseHeaders,
         fallbackLanguage: config.language,
@@ -354,13 +606,6 @@ export async function transcribeWithAiSdk(
     );
   }
 
-  if (config.baseURL) {
-    const unsupportedMessage = getUnsupportedSpeechEndpointMessage(config.baseURL);
-    if (unsupportedMessage) {
-      throw new Error(unsupportedMessage);
-    }
-  }
-
   const byteLength = audio instanceof ArrayBuffer ? audio.byteLength : audio.length;
   if (byteLength === 0) {
     return {
@@ -371,6 +616,7 @@ export async function transcribeWithAiSdk(
   }
 
   const useDeepgram = config.baseURL !== undefined && isDeepgramEndpoint(config.baseURL);
+  const useAssemblyAi = config.baseURL !== undefined && isAssemblyAiEndpoint(config.baseURL);
   const audioPayload = audio instanceof ArrayBuffer ? new Uint8Array(audio) : audio;
 
   let transcriptionModel: Parameters<typeof transcribe>[0]["model"];
@@ -378,6 +624,14 @@ export async function transcribeWithAiSdk(
 
   if (useDeepgram && config.baseURL) {
     transcriptionModel = createDeepgramTranscriptionModel({
+      apiKey: config.apiKey,
+      baseURL: config.baseURL,
+      model: config.model,
+      language: options?.language,
+      contentType: options?.contentType,
+    });
+  } else if (useAssemblyAi && config.baseURL) {
+    transcriptionModel = createAssemblyAiTranscriptionModel({
       apiKey: config.apiKey,
       baseURL: config.baseURL,
       model: config.model,

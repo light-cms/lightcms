@@ -86,11 +86,13 @@ const triggerAriaLabel = $derived(
 			<span class="font-mono text-[10px] uppercase text-muted-foreground">{currentMeta.code}</span>
 		</DropdownMenu.Label>
 		<div class="px-2 py-1">
+			<label for="language-search-input" class="visually-hidden">Search languages</label>
 			<input
+				id="language-search-input"
 				type="text"
 				placeholder="Search languages..."
 				bind:value={searchQuery}
-				class="w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+				class="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary"
 			/>
 		</div>
 		<DropdownMenu.Separator />

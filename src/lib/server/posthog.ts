@@ -42,7 +42,7 @@ export async function captureServerEvent(
 }
 
 export function recordWitAiRequestMetrics(
-  status: "network_error" | "http_error" | "success" | string,
+  status: "network_error" | "http_error" | "success",
   durationMs: number,
 ): void {
   try {

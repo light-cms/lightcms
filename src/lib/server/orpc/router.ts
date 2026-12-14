@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createOpenAI } from "@ai-sdk/openai";
 import { ORPCError, os, type } from "@orpc/server";
 import { streamText } from "ai";
+import { resolveAiConfig } from "#lib/server/ai";
 import { emitPostHogLog, flushAiObservability } from "#lib/server/ai-observability";
 import {
   isSpeechTranscriptionConfigured,
@@ -21,14 +22,19 @@ const generateContent = publicProcedure
       });
     }
 
-    const apiKey = process.env.OPEN_AI_APIKEY!;
-    const baseURL = process.env.OPEN_AI_ENDPOINT!;
-    const modelName = process.env.OPEN_AI_MODEL!;
+    const aiConfig = resolveAiConfig();
+    if (!aiConfig) {
+      throw new ORPCError("BAD_REQUEST", {
+        message:
+          "AI provider is not configured. Set AI_API_KEY and AI_MODEL (or OPEN_AI_APIKEY and OPEN_AI_MODEL).",
+      });
+    }
 
     const openai = createOpenAI({
-      apiKey,
-      ...(baseURL ? { baseURL } : {}),
+      apiKey: aiConfig.apiKey,
+      ...(aiConfig.baseURL ? { baseURL: aiConfig.baseURL } : {}),
     });
+    const modelName = aiConfig.model;
 
     const result = streamText({
       model: openai(modelName),

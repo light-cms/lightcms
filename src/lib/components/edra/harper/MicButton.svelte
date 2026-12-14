@@ -107,6 +107,10 @@ const providerDisplayName = $derived.by(() => {
 	switch (selectedProvider) {
 		case SPEECH_PROVIDERS.wit:
 			return "Wit.ai";
+		case SPEECH_PROVIDERS.deepgram:
+			return "Deepgram";
+		case SPEECH_PROVIDERS.assemblyai:
+			return "AssemblyAI";
 		default:
 			return "OpenAI-compatible";
 	}

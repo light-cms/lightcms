@@ -1,4 +1,5 @@
 <script lang="ts">
+import { localizeHref } from "#lib/i18n";
 import { onMount } from "svelte";
 import { browser } from "$app/env";
 
@@ -9,6 +10,7 @@ interface Props {
 let { dark = undefined }: Props = $props();
 
 let isDark = $state<boolean>(false);
+let badgeState = $state<"loading" | "ready" | "error">("loading");
 
 onMount(() => {
 	let mediaQuery: MediaQueryList | null = null;
@@ -34,16 +36,14 @@ onMount(() => {
 	};
 });
 
-let scriptLoaded = $state(false);
-
 function loadBadgeScript(): void {
-	if (!browser || scriptLoaded) return;
+	if (!browser || badgeState === "ready") return;
 
-	const existingScript = document.querySelector(
+	const existingScript = document.querySelector<HTMLScriptElement>(
 		'script[src*="website-carbon-badges"]',
 	);
 	if (existingScript) {
-		scriptLoaded = true;
+		badgeState = "ready";
 		return;
 	}
 
@@ -52,7 +52,10 @@ function loadBadgeScript(): void {
 		"https://cdn.jsdelivr.net/npm/website-carbon-badges@1.1.3/b.min.js";
 	script.defer = true;
 	script.onload = () => {
-		scriptLoaded = true;
+		badgeState = "ready";
+	};
+	script.onerror = () => {
+		badgeState = "error";
 	};
 	document.head.appendChild(script);
 }
@@ -62,4 +65,13 @@ $effect(() => {
 });
 </script>
 
-<div id="wcb" class="carbonbadge" class:wcb-d={isDark}></div>
+{#if badgeState === "error"}
+  <a
+    href={localizeHref("/docs/building-a-greener-web")}
+    class="inline-flex min-h-11 items-center rounded-lg border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
+  >
+    Static site carbon guide
+  </a>
+{:else}
+  <div id="wcb" class="carbonbadge min-h-11" class:wcb-d={isDark}></div>
+{/if}
