@@ -1,7 +1,6 @@
 <script lang="ts">
-import { cn } from "#lib/utils";
 import type { HTMLTextareaAttributes } from "svelte/elements";
-import { type WithElementRef, type WithoutChildren } from "#lib/utils";
+import { cn, type WithElementRef, type WithoutChildren } from "#lib/utils";
 
 let {
 	ref = $bindable(null),

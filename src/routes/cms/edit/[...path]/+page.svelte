@@ -1,8 +1,8 @@
 <script lang="ts">
-import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
-import { uploadFile } from "#lib/utils/upload-file";
 import { onMount } from "svelte";
+import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
+import { uploadFile } from "#lib/utils/upload-file";
 import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();
@@ -22,6 +22,11 @@ const callAI = async (prompt: string, onChunk: (chunk: string) => void) => {
 		onChunk(chunk);
 	}
 };
+
+const handleFileUpload = (uploadedFile: File) =>
+	uploadFile(uploadedFile, {
+		selection: data.selection,
+	});
 
 function getBackUrl(): string {
 	if (!data.parentPath) {
@@ -44,5 +49,5 @@ function getBackUrl(): string {
   deleteUrl={`?/delete${query ? `&${query}` : ""}`}
   moveUrl={`?/move${query ? `&${query}` : ""}`}
   {callAI}
-  onFileUpload={uploadFile}
+  onFileUpload={handleFileUpload}
 />

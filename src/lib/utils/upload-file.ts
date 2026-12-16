@@ -1,11 +1,66 @@
 import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
 
-interface UploadOptions {
+export interface UploadSelection {
+  installationId: number;
+  repository: string;
+  branch?: string | null;
+}
+
+export interface UploadOptions {
   maxFileSize?: number;
   allowedFileTypes?: string[];
   endpoint?: string;
   fieldName?: string;
+  selection?: UploadSelection;
+}
+
+function buildUploadEndpoint(endpoint: string, selection?: UploadSelection): string {
+  if (!selection) {
+    return endpoint;
+  }
+  const params = new URLSearchParams({
+    installation: String(selection.installationId),
+    repository: selection.repository,
+  });
+  const branch = selection.branch?.trim();
+  if (branch && branch.length > 0) {
+    params.set("branch", branch);
+  }
+  const separator = endpoint.includes("?") ? "&" : "?";
+  return `${endpoint}${separator}${params.toString()}`;
+}
+
+function extractUploadErrorMessage(err: unknown, response?: unknown): string {
+  if (typeof response === "object" && response !== null) {
+    const typedResponse = response as {
+      body?: { error?: string };
+      responseText?: string;
+    };
+    if (typeof typedResponse.body?.error === "string" && typedResponse.body.error.length > 0) {
+      return typedResponse.body.error;
+    }
+    if (typeof typedResponse.responseText === "string") {
+      try {
+        const parsed = JSON.parse(typedResponse.responseText) as {
+          error?: string;
+        };
+        if (typeof parsed.error === "string" && parsed.error.length > 0) {
+          return parsed.error;
+        }
+      } catch {
+        /* ignore malformed JSON error body */
+      }
+    }
+  }
+  if (err instanceof Error && err.message.length > 0) {
+    return err.message;
+  }
+  const text = String(err);
+  if (text.length > 0) {
+    return text;
+  }
+  return "Upload failed";
 }
 
 export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string> {
@@ -14,14 +69,17 @@ export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string
     allowedFileTypes = ["image/*", "video/*", "audio/*"],
     endpoint = "/api/image-upload",
     fieldName = "source",
+    selection,
   } = opts;
+
+  const targetEndpoint = buildUploadEndpoint(endpoint, selection);
 
   return new Promise((resolve, reject) => {
     const uppy = new Uppy({
       autoProceed: false,
       restrictions: { maxFileSize, allowedFileTypes },
     }).use(XHRUpload, {
-      endpoint,
+      endpoint: targetEndpoint,
       fieldName,
       formData: true,
       bundle: false,
@@ -76,10 +134,10 @@ export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string
       destroySafely();
     };
 
-    const onError = (addedFile: unknown, err: unknown) => {
+    const onError = (addedFile: unknown, err: unknown, response?: unknown) => {
       const typedFile = addedFile as { id: string } | undefined;
       if (typedFile && typedFile.id !== id) return;
-      reject(err instanceof Error ? err : new Error(String(err) || "Upload failed"));
+      reject(new Error(extractUploadErrorMessage(err, response)));
       destroySafely();
     };
 

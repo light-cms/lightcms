@@ -1,10 +1,4 @@
 <script lang="ts">
-import { BubbleMenu } from "../../../tiptap/index";
-import AiActionBar from "./ai/AiActionBar.svelte";
-import AiPromptForm from "./ai/AiPromptForm.svelte";
-import AiQuickActions from "./ai/AiQuickActions.svelte";
-import AiStreamingIndicator from "./ai/AiStreamingIndicator.svelte";
-import { type QuickAction } from "./ai/quick-actions";
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
 import {
@@ -20,14 +14,20 @@ import {
 	SUMMARIZE_PROMPT,
 } from "../../../commands/index";
 import {
+	BubbleMenu,
 	getEditor,
 	removeAIHighlight,
 	useEditorTransaction,
 } from "../../../tiptap/index";
+import AiActionBar from "./ai/AiActionBar.svelte";
+import AiPromptForm from "./ai/AiPromptForm.svelte";
+import AiQuickActions from "./ai/AiQuickActions.svelte";
+import AiStreamingIndicator from "./ai/AiStreamingIndicator.svelte";
 import { resolveAiKeydown } from "./ai/keyboard";
 import {
 	type AiActionId,
 	EMPTY_QUICK_ACTIONS,
+	type QuickAction,
 	SELECTION_QUICK_ACTIONS,
 } from "./ai/quick-actions";
 import { createAIContentManager } from "./ai-content-manager";

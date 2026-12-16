@@ -1,7 +1,7 @@
 import { Avatar as MeltAvatar } from "melt/builders";
 import { createRawSnippet } from "svelte";
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { AVATAR_CONTEXT_KEY } from "./context";
 import { Avatar } from "./index";
 

@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { createOpenAI } from "@ai-sdk/openai";
 import { ORPCError, os, type } from "@orpc/server";
 import { streamText } from "ai";
@@ -127,7 +126,7 @@ const transcribeSpeech = publicProcedure
           ? {
               distinctId: context.session.userId,
               sessionId: context.session.id,
-              traceId: randomUUID(),
+              traceId: crypto.randomUUID(),
             }
           : undefined,
       });

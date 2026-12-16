@@ -566,8 +566,7 @@ function flattenFrontMatter(
         try {
           result[field.name] = JSON.stringify(value, null, 2);
         } catch {
-          // eslint-disable-next-line @typescript-eslint/no-base-to-string
-          result[field.name] = String(value);
+          result[field.name] = value;
         }
       }
       continue;

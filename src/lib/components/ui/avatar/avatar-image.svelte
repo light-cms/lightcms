@@ -1,9 +1,7 @@
 <script lang="ts">
-import { cn } from "#lib/utils";
 import { getContext } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-
-import { type WithElementRef } from "#lib/utils";
+import { cn, type WithElementRef } from "#lib/utils";
 
 import { AVATAR_CONTEXT_KEY, type MeltAvatar } from "./context";
 

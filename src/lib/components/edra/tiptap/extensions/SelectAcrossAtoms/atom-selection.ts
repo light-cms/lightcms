@@ -72,7 +72,6 @@ export function entrySideFromSelection(
   const to = Math.max(sel.anchor, sel.head);
   if (to <= nodeStart) return "above";
   if (from >= nodeEnd) return "below";
-  // Already spanning the node: use the side where the anchor is
   if (sel.anchor <= nodeStart) return "above";
   if (sel.anchor >= nodeEnd) return "below";
   return null;

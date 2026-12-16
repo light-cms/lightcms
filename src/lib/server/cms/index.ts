@@ -53,4 +53,13 @@ export type {
   FrontMatter,
   FrontMatterFormat,
 } from "./types";
+export {
+  buildRawGithackUrl,
+  isImageFile,
+  pickUniqueImageFilename,
+  REPO_IMAGE_DIRECTORY,
+  sanitizeImageFilename,
+  uploadRepoImage,
+} from "./images";
+export type { RepoImageInput, UploadedRepoImage } from "./images";
 export { resolveRepository } from "./types";

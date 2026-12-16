@@ -2,10 +2,13 @@
 import Braces from "@lucide/svelte/icons/braces";
 import Clipboard from "@lucide/svelte/icons/clipboard";
 import Command from "@lucide/svelte/icons/command";
-import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
-import { handleCopyContentAs, handleCopyToClipboard } from "../drag-handle-actions";
 import type { Node } from "@tiptap/pm/model";
+import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
 import type { Editor } from "../../tiptap/index";
+import {
+	handleCopyContentAs,
+	handleCopyToClipboard,
+} from "../drag-handle-actions";
 
 interface Props {
 	editor: Editor;

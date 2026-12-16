@@ -25,8 +25,8 @@ import {
 } from "./tiptap/index.ts";
 
 const MarkdownNormalized = Markdown.extend({
-  onBeforeCreate() {
-    this.parent?.();
+  onBeforeCreate(event) {
+    this.parent?.(event);
     const manager = this.editor.markdown;
     if (!manager) {
       return;

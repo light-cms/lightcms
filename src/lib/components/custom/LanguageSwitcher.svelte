@@ -1,9 +1,7 @@
 <script lang="ts">
 import Check from "@lucide/svelte/icons/check";
 import Languages from "@lucide/svelte/icons/languages";
-import { buttonVariants } from "#lib/components/ui/button/button";
-import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index";
-import { cn } from "#lib/utils";
+import { Popover, Portal } from "@skeletonlabs/skeleton-svelte";
 import {
 	getLocale,
 	type Locale,
@@ -13,6 +11,7 @@ import {
 	setLocale,
 } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
+import { cn } from "#lib/utils";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
 
@@ -61,66 +60,72 @@ const triggerAriaLabel = $derived(
 );
 </script>
 
-<DropdownMenu.Root
-	bind:open
-	onOpenChange={(isOpen) => {
-		if (!isOpen) {
+<Popover
+	{open}
+	positioning={{ placement: "bottom-end" }}
+	onOpenChange={(details) => {
+		open = details.open;
+		if (!details.open) {
 			searchQuery = "";
 		}
 	}}
 >
-	<DropdownMenu.Trigger
+	<Popover.Trigger
 		aria-label={triggerAriaLabel}
 		title={m.language_switcher_label()}
-		class={cn(
-			buttonVariants({ variant: 'ghost', size: 'sm' }),
-			'flex min-h-11 min-w-11 items-center gap-1.5 rounded-lg text-xs font-semibold'
-		)}
+		class="btn btn-sm min-h-11 min-w-11 gap-1.5 text-xs font-semibold hover:preset-tonal"
 	>
 		<Languages size={15} />
 		<span class="max-w-16 truncate font-mono uppercase">{currentMeta.code}</span>
-	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="end" class="max-h-80 w-64 overflow-y-auto">
-		<DropdownMenu.Label class="flex items-center justify-between pb-1.5 text-xs">
-			<span>{m.language_label()}</span>
-			<span class="font-mono text-[10px] uppercase text-muted-foreground">{currentMeta.code}</span>
-		</DropdownMenu.Label>
-		<div class="px-2 py-1">
-			<label for="language-search-input" class="visually-hidden">Search languages</label>
-			<input
-				id="language-search-input"
-				type="text"
-				placeholder="Search languages..."
-				bind:value={searchQuery}
-				class="w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-primary"
-			/>
-		</div>
-		<DropdownMenu.Separator />
-		<DropdownMenu.Group>
-			{#each visibleLocales as loc (loc)}
-				{@const meta = localeMetadata[loc]}
-				{@const isActive = currentLocale === loc}
-				<DropdownMenu.Item
-					onclick={() => switchLocale(loc)}
-					class={cn(
-						"flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors",
-						isActive ? "bg-primary/10 font-bold text-primary" : "text-foreground hover:bg-muted"
-					)}
-				>
-					<div class="flex min-w-0 items-center gap-2 truncate">
-						<span class="w-10 shrink-0 font-mono text-[11px] font-bold uppercase text-muted-foreground">
-							{meta.code}
-						</span>
-						<span class="truncate">{meta.nativeLabel}</span>
-						{#if meta.label !== meta.nativeLabel}
-							<span class="truncate text-[11px] text-muted-foreground">({meta.label})</span>
-						{/if}
-					</div>
-					{#if isActive}
-						<Check size={14} class="ml-1 shrink-0 text-primary" />
-					{/if}
-				</DropdownMenu.Item>
-			{/each}
-		</DropdownMenu.Group>
-	</DropdownMenu.Content>
-</DropdownMenu.Root>
+	</Popover.Trigger>
+	<Portal>
+		<Popover.Positioner class="z-50">
+			<Popover.Content
+				class="card bg-surface-50-950 border border-surface-200-800 max-h-80 w-64 space-y-1.5 overflow-y-auto p-2 shadow-xl"
+			>
+				<div class="flex items-center justify-between px-2 py-1 text-xs font-semibold">
+					<Popover.Title>{m.language_label()}</Popover.Title>
+					<span class="font-mono text-[10px] uppercase opacity-70">{currentMeta.code}</span>
+				</div>
+				<div class="px-1">
+					<label for="language-search-input" class="visually-hidden">Search languages</label>
+					<input
+						id="language-search-input"
+						type="text"
+						placeholder="Search languages..."
+						bind:value={searchQuery}
+						class="input field-xs"
+					/>
+				</div>
+				<hr class="hr" />
+				<div class="flex flex-col gap-0.5">
+					{#each visibleLocales as loc (loc)}
+						{@const meta = localeMetadata[loc]}
+						{@const isActive = currentLocale === loc}
+						<button
+							type="button"
+							onclick={() => switchLocale(loc)}
+							class={cn(
+								"btn btn-sm w-full justify-between gap-2 px-2.5 text-xs font-normal",
+								isActive ? "preset-tonal-primary font-bold text-primary" : "hover:preset-tonal",
+							)}
+						>
+							<span class="flex min-w-0 items-center gap-2 truncate">
+								<span class="w-10 shrink-0 text-left font-mono text-[11px] font-bold uppercase opacity-70">
+									{meta.code}
+								</span>
+								<span class="truncate">{meta.nativeLabel}</span>
+								{#if meta.label !== meta.nativeLabel}
+									<span class="truncate text-[11px] opacity-70">({meta.label})</span>
+								{/if}
+							</span>
+							{#if isActive}
+								<Check size={14} class="ml-1 shrink-0 text-primary" />
+							{/if}
+						</button>
+					{/each}
+				</div>
+			</Popover.Content>
+		</Popover.Positioner>
+	</Portal>
+</Popover>

@@ -15,17 +15,17 @@ function firstNonEmptyValue(...values: Array<string | undefined>): string | unde
 }
 
 export function resolveAiConfig(): ResolvedAiConfig | null {
-  const apiKey = firstNonEmptyValue(process.env.AI_API_KEY, process.env.OPEN_AI_APIKEY);
+  const apiKey = firstNonEmptyValue(process.env.OPEN_AI_APIKEY!);
   if (!apiKey) {
     return null;
   }
 
-  const model = firstNonEmptyValue(process.env.AI_MODEL, process.env.OPEN_AI_MODEL);
+  const model = firstNonEmptyValue(process.env.OPEN_AI_MODEL!);
   if (!model) {
     return null;
   }
 
-  let baseURL = firstNonEmptyValue(process.env.AI_ENDPOINT, process.env.OPEN_AI_ENDPOINT);
+  let baseURL = firstNonEmptyValue(process.env.OPEN_AI_ENDPOINT!);
   if (baseURL) {
     baseURL = baseURL.replace(/\/+$/, "");
     if (baseURL.length === 0) {

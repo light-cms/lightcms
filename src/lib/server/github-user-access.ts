@@ -6,7 +6,7 @@ import { account } from "#lib/server/db/auth.schema";
 import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
 
-type GitHubAccountRef = { id?: number; login?: string; slug?: string } | null | undefined;
+type GitHubAccountRef = { id?: number | bigint; login?: string; slug?: string } | null | undefined;
 
 export function getAccountLogin(accountRef: GitHubAccountRef): string {
   if (!accountRef) return "";
@@ -17,12 +17,13 @@ export function getAccountLogin(accountRef: GitHubAccountRef): string {
 
 async function resolveGitHubAccessToken(
   userId: string,
+  betterAuthAccountId: string,
   storedAccessToken: string | null,
 ): Promise<string | null> {
   try {
     const tokenResult = await getAuth().api.getAccessToken({
       body: {
-        providerId: "github",
+        accountId: betterAuthAccountId,
         userId,
       },
     });
@@ -68,6 +69,7 @@ export async function canUserAdministerInstallation(userId: string, installation
   const githubAccount = await db.query.account.findFirst({
     where: and(eq(account.userId, userId), eq(account.providerId, "github")),
     columns: {
+      id: true,
       accountId: true,
       accessToken: true,
     },
@@ -79,7 +81,11 @@ export async function canUserAdministerInstallation(userId: string, installation
     return true;
   }
 
-  const accessToken = await resolveGitHubAccessToken(userId, githubAccount.accessToken);
+  const accessToken = await resolveGitHubAccessToken(
+    userId,
+    githubAccount.id,
+    githubAccount.accessToken,
+  );
   if (!accessToken) return false;
 
   try {
@@ -90,9 +96,9 @@ export async function canUserAdministerInstallation(userId: string, installation
     );
     const installation = installations.find((candidate) => candidate.id === installationId);
     if (!installation) return false;
+
     const accountLogin = getAccountLogin(installation.account);
     if (!accountLogin) return false;
-
     if (installation.target_type === "User") {
       const viewer = await client.rest.users.getAuthenticated();
       return viewer.data.login === accountLogin;

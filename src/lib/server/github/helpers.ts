@@ -24,8 +24,11 @@ export function assertRepositoryPath(path: string, options?: { allowEmpty?: bool
   }
 }
 
-export function encodeContent(content: string): string {
-  return Buffer.from(content, "utf8").toString("base64");
+export function encodeContent(content: string | Uint8Array): string {
+  if (typeof content === "string") {
+    return Buffer.from(content, "utf8").toString("base64");
+  }
+  return Buffer.from(content).toString("base64");
 }
 
 export function decodeContent(content: string): string {

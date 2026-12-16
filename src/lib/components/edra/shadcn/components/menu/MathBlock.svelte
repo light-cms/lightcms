@@ -1,8 +1,7 @@
 <script lang="ts">
 import { Textarea } from "#lib/components/ui/textarea";
 import strings from "../../../strings";
-import { BubbleMenu } from "../../../tiptap/index";
-import { getEditor, useEditorState } from "../../../tiptap/index";
+import { BubbleMenu, getEditor, useEditorState } from "../../../tiptap/index";
 
 const editor = getEditor();
 const editorState = useEditorState({

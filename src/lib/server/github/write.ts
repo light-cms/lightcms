@@ -10,7 +10,7 @@ import type { GitHubClient, Repository } from "./types";
 
 async function createOrUpdateContents(
   path: string,
-  content: string,
+  content: string | Uint8Array,
   message: string,
   client: GitHubClient,
   repository: Repository,
@@ -34,7 +34,7 @@ async function createOrUpdateContents(
  */
 async function createOrUpdateWithBranchFallback(
   path: string,
-  content: string,
+  content: string | Uint8Array,
   message: string,
   client: GitHubClient,
   repository: Repository,
@@ -52,8 +52,9 @@ async function createOrUpdateWithBranchFallback(
       existingSha,
     );
     return {
-      commitSha: response.data.commit.sha,
+      commitSha: response.data.commit.sha ?? "",
       path: response.data.content?.path ?? path,
+      usedDefaultBranch: !branch,
     };
   } catch (error) {
     // If the branch is invalid or missing, retry without specifying a branch (uses default).
@@ -71,8 +72,9 @@ async function createOrUpdateWithBranchFallback(
         existingSha,
       );
       return {
-        commitSha: response.data.commit.sha,
+        commitSha: response.data.commit.sha ?? "",
         path: response.data.content?.path ?? path,
+        usedDefaultBranch: true,
       };
     }
     wrapGitHubError(`create or update file: ${path}`, error);
@@ -84,7 +86,7 @@ async function createOrUpdateWithBranchFallback(
  */
 export async function createOrUpdateFile(
   path: string,
-  content: string,
+  content: string | Uint8Array,
   message: string,
   client: GitHubClient,
   repository: Repository,
@@ -115,7 +117,7 @@ export async function createOrUpdateFile(
  */
 export async function createFile(
   path: string,
-  content: string,
+  content: string | Uint8Array,
   message: string,
   client: GitHubClient,
   repository: Repository,

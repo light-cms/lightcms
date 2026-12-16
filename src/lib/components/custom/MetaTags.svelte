@@ -3,12 +3,15 @@ import type { PageSeoOverride } from "#lib/seo";
 import {
 	absoluteUrl,
 	buildBreadcrumbsSchema,
+	buildHreflangAlternates,
 	canonicalPathname,
 	isNoindexPath,
+	ogLocaleFor,
 	ORGANIZATION_SCHEMA,
 	resolvePageSeo,
 	SITE,
 } from "#lib/seo";
+import { resolveLocaleFromPathname, stripLocaleFromPathname } from "#lib/i18n";
 import { page } from "$app/state";
 
 // `page.data` merges the active route's load output, so a page contributes SEO
@@ -16,8 +19,10 @@ import { page } from "$app/state";
 const pageSeo = $derived<PageSeoOverride>(
 	(page.data as { seo?: PageSeoOverride }).seo ?? {},
 );
-const resolved = $derived(resolvePageSeo(page.url.pathname, pageSeo));
+const locale = $derived(resolveLocaleFromPathname(page.url.pathname));
+const resolved = $derived(resolvePageSeo(stripLocaleFromPathname(page.url.pathname), pageSeo));
 const canonical = $derived(absoluteUrl(canonicalPathname(page.url)));
+const alternates = $derived(buildHreflangAlternates(page.url.pathname));
 const imageUrl = $derived(absoluteUrl(resolved.image));
 const blocked = $derived(isNoindexPath(page.url.pathname));
 
@@ -61,10 +66,13 @@ const structuredData = $derived.by((): string | undefined => {
 	{:else}
 		<meta name="description" content={resolved.description} />
 		<link rel="canonical" href={canonical} />
+		{#each alternates as alternate (alternate.hreflang)}
+			<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+		{/each}
 
 		<meta property="og:type" content={resolved.type} />
 		<meta property="og:site_name" content={SITE.name} />
-		<meta property="og:locale" content={SITE.locale} />
+		<meta property="og:locale" content={ogLocaleFor(locale)} />
 		<meta property="og:title" content={resolved.title} />
 		<meta property="og:description" content={resolved.description} />
 		<meta property="og:url" content={canonical} />

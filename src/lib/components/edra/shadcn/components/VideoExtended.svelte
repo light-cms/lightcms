@@ -1,6 +1,6 @@
 <script lang="ts">
-import MediaExtended from "./MediaExtended.svelte";
 import type { NodeViewProps } from "@tiptap/core";
+import MediaExtended from "./MediaExtended.svelte";
 
 const { ...rest }: NodeViewProps = $props();
 

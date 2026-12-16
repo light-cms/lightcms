@@ -1,23 +1,10 @@
 import { PostHog } from "posthog-node";
+import { resolvePostHogConfig } from "#lib/posthog-config";
 
-function getPostHogConfig(): { apiKey: string; host: string } {
-  let apiKey = "phc_AS2JXQsqEwNNreH5kra5Eefd5TijExE5eiLfwdzXLhPg";
-  let host = "https://us.i.posthog.com";
+const FLUSH_TIMEOUT_MS = 2000;
+const SHUTDOWN_HOOK_SYMBOL = Symbol.for("lightcms.posthog.shutdownHookRegistered");
 
-  const envKey = process.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
-  if (typeof envKey === "string" && envKey.trim().length > 0) {
-    apiKey = envKey.trim();
-  }
-
-  const envHost = process.env.PUBLIC_POSTHOG_HOST;
-  if (typeof envHost === "string" && envHost.trim().length > 0) {
-    host = envHost.trim();
-  }
-
-  return { apiKey, host };
-}
-
-const config = getPostHogConfig();
+const config = resolvePostHogConfig(process.env);
 const serverFetch = globalThis.fetch;
 
 export const posthog = new PostHog(config.apiKey, {
@@ -25,17 +12,58 @@ export const posthog = new PostHog(config.apiKey, {
   fetch: (url, options) => serverFetch(url, options),
 });
 
+export function getServerPostHogConfig() {
+  return config;
+}
+
+async function withTimeout(promise: Promise<unknown>, timeoutMs: number): Promise<void> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      promise.catch(() => {}),
+      new Promise<void>((resolve) => {
+        timeout = setTimeout(resolve, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+  }
+}
+
+export async function flushPostHog(timeoutMs = FLUSH_TIMEOUT_MS): Promise<void> {
+  await withTimeout(posthog.flush(), timeoutMs);
+}
+
+export async function shutdownPostHog(): Promise<void> {
+  await withTimeout(posthog.shutdown(), FLUSH_TIMEOUT_MS);
+}
+
+const globalState = globalThis as Record<symbol, boolean | undefined>;
+if (typeof process !== "undefined" && !globalState[SHUTDOWN_HOOK_SYMBOL]) {
+  globalState[SHUTDOWN_HOOK_SYMBOL] = true;
+  const handleProcessExit = () => {
+    void shutdownPostHog();
+  };
+  process.once("SIGTERM", handleProcessExit);
+  process.once("SIGINT", handleProcessExit);
+}
+
 export async function captureServerEvent(
   distinctId: string,
   event: string,
   properties?: Record<string, unknown>,
 ): Promise<void> {
   try {
-    posthog.capture({
-      distinctId,
-      event,
-      properties,
-    });
+    await withTimeout(
+      posthog.captureImmediate({
+        distinctId,
+        event,
+        properties,
+      }),
+      FLUSH_TIMEOUT_MS,
+    );
   } catch (error) {
     console.error("Failed to capture PostHog server event:", error);
   }
@@ -44,9 +72,11 @@ export async function captureServerEvent(
 export function recordWitAiRequestMetrics(
   status: "network_error" | "http_error" | "success",
   durationMs: number,
+  distinctId?: string,
 ): void {
   try {
     posthog.capture({
+      ...(distinctId ? { distinctId } : {}),
       event: "wit_ai_request",
       properties: {
         status,

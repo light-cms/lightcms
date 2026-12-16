@@ -11,11 +11,7 @@ import Settings2 from "@lucide/svelte/icons/settings-2";
 import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
-import { Dialog as DialogPrimitive } from "bits-ui";
-import { Badge } from "#lib/components/ui/badge";
-import { Button } from "#lib/components/ui/button";
-import { Input } from "#lib/components/ui/input";
-import { Textarea } from "#lib/components/ui/textarea";
+import { Dialog, Portal, Tabs } from "@skeletonlabs/skeleton-svelte";
 import { toast } from "svelte-sonner";
 import type { FrontmatterEntry } from "./frontmatter-drawer.types.ts";
 
@@ -46,6 +42,11 @@ let newFieldKey = $state("");
 let newFieldValue = $state("");
 let viewMode = $state<"fields" | "yaml">("fields");
 let hasCopiedYaml = $state(false);
+
+const animBackdrop =
+	"transition transition-discrete opacity-0 starting:data-[state=open]:opacity-0 data-[state=open]:opacity-100";
+const animDrawer =
+	"transition transition-discrete opacity-0 translate-x-full starting:data-[state=open]:opacity-0 starting:data-[state=open]:translate-x-full data-[state=open]:opacity-100 data-[state=open]:translate-x-0";
 
 const COMMON_SUGGESTIONS = [
 	"title",
@@ -160,8 +161,10 @@ function moveField(index: number, direction: "up" | "down") {
 	const currentPosition = visibleIndexes.indexOf(index);
 	if (currentPosition === -1) return;
 
-	const targetPosition =
-		direction === "up" ? currentPosition - 1 : currentPosition + 1;
+	let targetPosition = currentPosition + 1;
+	if (direction === "up") {
+		targetPosition = currentPosition - 1;
+	}
 	const targetIndex = visibleIndexes[targetPosition];
 	if (targetIndex === undefined) return;
 
@@ -254,344 +257,315 @@ async function copyYaml() {
 }
 </script>
 
-<DialogPrimitive.Root bind:open>
-  <DialogPrimitive.Portal>
-    <DialogPrimitive.Overlay
-      class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity duration-300 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0"
-    />
+<Dialog {open} onOpenChange={(details) => (open = details.open)}>
+	<Portal>
+		<Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 backdrop-blur-xs {animBackdrop}" />
+		<Dialog.Positioner class="fixed inset-0 z-50 flex justify-end">
+			<Dialog.Content
+				class="card bg-surface-50-950 border-l border-surface-200-800 flex h-dvh w-full max-w-lg flex-col rounded-none shadow-2xl outline-none sm:max-w-xl {animDrawer}"
+			>
+				<!-- Header -->
+				<header class="flex items-center justify-between border-b border-surface-200-800 px-6 py-4">
+					<div class="space-y-1">
+						<div class="flex items-center gap-2">
+							<Settings2 size={18} class="text-primary" />
+							<Dialog.Title class="text-base font-bold text-foreground">
+								Additional Fields
+							</Dialog.Title>
+							<span class="badge preset-tonal font-mono text-[10px]">
+								{visibleEntries.length}
+								{visibleEntries.length === 1 ? "field" : "fields"}
+							</span>
+						</div>
+						<Dialog.Description class="text-xs opacity-75">
+							Extra YAML metadata beyond the inline fields
+						</Dialog.Description>
+					</div>
 
-    <DialogPrimitive.Content
-      class="fixed inset-y-0 right-0 z-50 flex h-full w-full max-w-lg flex-col border-l border-border bg-card shadow-2xl transition ease-in-out duration-300 data-open:animate-in data-open:slide-in-from-right data-closed:animate-out data-closed:slide-out-to-right outline-none sm:max-w-xl"
-    >
-      <!-- Header -->
-      <header class="flex items-center justify-between border-b border-border/60 px-6 py-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <Settings2 size={18} class="text-primary" />
-            <DialogPrimitive.Title class="text-base font-bold text-foreground">
-              Additional Fields
-            </DialogPrimitive.Title>
-            <Badge variant="secondary" class="font-mono text-[10px] px-1.5 py-0.5">
-              {visibleEntries.length}
-              {visibleEntries.length === 1 ? "field" : "fields"}
-            </Badge>
-          </div>
-          <DialogPrimitive.Description class="text-xs text-muted-foreground">
-            Extra YAML metadata beyond the inline fields
-          </DialogPrimitive.Description>
-        </div>
+					<div class="flex items-center gap-2">
+						<Tabs
+							value={viewMode}
+							onValueChange={(details) => {
+								if (details.value === "fields" || details.value === "yaml") {
+									viewMode = details.value;
+								}
+							}}
+						>
+							<Tabs.List class="mb-0">
+								<Tabs.Trigger value="fields" class="gap-1 text-xs">
+									<SlidersHorizontal size={12} />
+									Fields
+								</Tabs.Trigger>
+								<Tabs.Trigger value="yaml" class="gap-1 text-xs">
+									<Code2 size={12} />
+									YAML
+								</Tabs.Trigger>
+								<Tabs.Indicator />
+							</Tabs.List>
+						</Tabs>
 
-        <div class="flex items-center gap-2">
-          <!-- View toggle -->
-          <div class="flex rounded-lg border bg-muted/60 p-0.5 text-xs">
-            <button
-              type="button"
-              class="rounded-md px-2.5 py-1 font-medium transition-all {viewMode === 'fields' ? 'bg-card text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'}"
-              onclick={() => (viewMode = "fields")}
-              title="Field editor"
-            >
-              <SlidersHorizontal size={12} class="inline mr-1" />
-              Fields
-            </button>
-            <button
-              type="button"
-              class="rounded-md px-2.5 py-1 font-medium transition-all {viewMode === 'yaml' ? 'bg-card text-foreground shadow-xs font-semibold' : 'text-muted-foreground hover:text-foreground'}"
-              onclick={() => (viewMode = "yaml")}
-              title="YAML code preview"
-            >
-              <Code2 size={12} class="inline mr-1" />
-              YAML
-            </button>
-          </div>
+						<Dialog.CloseTrigger
+							class="btn-icon btn-icon-sm hover:preset-tonal"
+							aria-label="Close frontmatter drawer"
+						>
+							<X size={16} />
+						</Dialog.CloseTrigger>
+					</div>
+				</header>
 
-          <!-- Close button -->
-          <DialogPrimitive.Close>
-            {#snippet child({ props })}
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                class="rounded-lg text-muted-foreground hover:text-foreground"
-                aria-label="Close frontmatter drawer"
-                {...props}
-              >
-                <X size={16} />
-                <span class="sr-only">Close</span>
-              </Button>
-            {/snippet}
-          </DialogPrimitive.Close>
-        </div>
-      </header>
+				{#if viewMode === "fields" && visibleEntries.length >= 4}
+					<div class="border-b border-surface-200-800 px-6 py-2.5">
+						<div class="relative">
+							<Search size={14} class="absolute left-2.5 top-1/2 -translate-y-1/2 opacity-60" />
+							<input
+								bind:value={searchQuery}
+								placeholder="Filter fields by key or value..."
+								class="input field-xs pl-8 font-mono"
+							/>
+						</div>
+					</div>
+				{/if}
 
-      {#if viewMode === "fields" && visibleEntries.length >= 4}
-        <div class="border-b border-border/40 px-6 py-2.5 bg-muted/20">
-          <div class="relative">
-            <Search size={14} class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              bind:value={searchQuery}
-              placeholder="Filter fields by key or value..."
-              class="h-8 pl-8 text-xs font-mono bg-background"
-            />
-          </div>
-        </div>
-      {/if}
+				<!-- Drawer Body -->
+				<div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+					{#if viewMode === "fields"}
+						<!-- Suggested Fields Chips -->
+						{#if unusedSuggestions.length > 0}
+							<div class="space-y-2">
+								<span class="text-[11px] font-semibold uppercase tracking-wider opacity-70">
+									Suggested Additional Fields
+								</span>
+								<div class="flex flex-wrap gap-1.5">
+									{#each unusedSuggestions as suggestion}
+										<button
+											type="button"
+											class="chip preset-outlined-surface-200-800 hover:preset-tonal-primary font-mono text-xs"
+											onclick={() => addField(suggestion)}
+										>
+											<Plus size={11} />
+											{suggestion}
+										</button>
+									{/each}
+								</div>
+							</div>
+						{/if}
 
-      <!-- Drawer Body -->
-      <div class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-        {#if viewMode === "fields"}
-          <!-- Suggested Fields Chips -->
-          {#if unusedSuggestions.length > 0}
-            <div class="space-y-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Suggested Additional Fields
-              </span>
-              <div class="flex flex-wrap gap-1.5">
-                {#each unusedSuggestions as suggestion}
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded-md border border-border/80 bg-muted/40 hover:bg-primary/10 hover:border-primary/40 px-2 py-0.5 text-xs font-mono text-muted-foreground hover:text-primary transition-all"
-                    onclick={() => addField(suggestion)}
-                  >
-                    <Plus size={11} />
-                    {suggestion}
-                  </button>
-                {/each}
-              </div>
-            </div>
-          {/if}
+						<!-- Fields List -->
+						<div class="space-y-3">
+							{#if filteredEntries.length === 0}
+								<div class="card border border-dashed border-surface-300-700 p-6 text-center text-xs opacity-70">
+									{#if searchQuery.trim().length > 0}
+										No fields match "{searchQuery}"
+									{:else}
+										No additional fields yet. Add one below.
+									{/if}
+								</div>
+							{:else}
+								{#each filteredEntries as { entry, index }, position (index)}
+									{@const valType = detectValueType(entry.value)}
+									<div class="card preset-outlined-surface-200-800 p-3.5 space-y-2.5">
+										<!-- Row 1: Key, Type Pill, Actions -->
+										<div class="flex items-center justify-between gap-2">
+											<div class="flex items-center gap-2 flex-1 min-w-0">
+												<input
+													value={entry.key}
+													placeholder="Key name"
+													class="input field-xs font-mono font-semibold max-w-50"
+													oninput={(event) => {
+														const nextKey = event.currentTarget.value;
+														const normalizedKey = nextKey.trim().toLowerCase();
+														const isDuplicate = entries.some(
+															(other, otherIndex) =>
+																otherIndex !== index &&
+																other.key.trim().toLowerCase() === normalizedKey,
+														);
 
-          <!-- Fields List -->
-          <div class="space-y-3">
-            {#if filteredEntries.length === 0}
-              <div class="rounded-xl border border-dashed p-6 text-center text-xs text-muted-foreground">
-                {#if searchQuery.trim().length > 0}
-                  No fields match "{searchQuery}"
-                {:else}
-                  No additional fields yet. Add one below.
-                {/if}
-              </div>
-            {:else}
-              {#each filteredEntries as { entry, index }, position (index)}
-                {@const valType = detectValueType(entry.value)}
-                <div class="group rounded-xl border border-border bg-card/60 p-3.5 space-y-2.5 shadow-2xs hover:border-primary/40 transition-colors">
-                  <!-- Row 1: Key, Type Pill, Actions -->
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 flex-1 min-w-0">
-                      <Input
-                        value={entry.key}
-                        placeholder="Key name"
-                        class="h-8 font-mono text-xs font-semibold max-w-[200px]"
-                        oninput={(event) => {
-                          const nextKey = event.currentTarget.value;
-                          const normalizedKey = nextKey.trim().toLowerCase();
-                          const isDuplicate = entries.some(
-                            (other, otherIndex) =>
-                              otherIndex !== index &&
-                              other.key.trim().toLowerCase() === normalizedKey,
-                          );
+														if (isHiddenKey(nextKey) || isDuplicate) {
+															event.currentTarget.value = entry.key;
+															toast.info(
+																isHiddenKey(nextKey)
+																	? "That field is edited inline in the editor."
+																	: `"${nextKey}" already exists.`,
+															);
+															return;
+														}
 
-                          if (isHiddenKey(nextKey) || isDuplicate) {
-                            event.currentTarget.value = entry.key;
-                            toast.info(
-                              isHiddenKey(nextKey)
-                                ? "That field is edited inline in the editor."
-                                : `"${nextKey}" already exists.`,
-                            );
-                            return;
-                          }
+														entry.key = nextKey;
+														onchange?.();
+													}}
+												/>
+												<span class="badge preset-outlined-surface-200-800 text-[10px] font-mono uppercase shrink-0">
+													{valType}
+												</span>
+											</div>
 
-                          entry.key = nextKey;
-                          onchange?.();
-                        }}
-                      />
-                      <Badge
-                        variant="outline"
-                        class="text-[10px] font-mono uppercase px-1.5 py-0 shrink-0 text-muted-foreground"
-                      >
-                        {valType}
-                      </Badge>
-                    </div>
+											<div class="flex items-center gap-1 shrink-0">
+												<button
+													type="button"
+													class="btn-icon btn-icon-xs hover:preset-tonal"
+													disabled={position === 0}
+													onclick={() => moveField(index, "up")}
+													title="Move up"
+												>
+													<ArrowUp size={12} />
+												</button>
+												<button
+													type="button"
+													class="btn-icon btn-icon-xs hover:preset-tonal"
+													disabled={position === filteredEntries.length - 1}
+													onclick={() => moveField(index, "down")}
+													title="Move down"
+												>
+													<ArrowDown size={12} />
+												</button>
+												<button
+													type="button"
+													class="btn-icon btn-icon-xs hover:preset-tonal-error text-error-500"
+													onclick={() => removeField(index)}
+													title="Remove field"
+												>
+													<Trash2 size={12} />
+												</button>
+											</div>
+										</div>
 
-                    <div class="flex items-center gap-1 shrink-0">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        class="h-7 w-7 text-muted-foreground hover:text-foreground"
-                        disabled={position === 0}
-                        onclick={() => moveField(index, "up")}
-                        title="Move up"
-                      >
-                        <ArrowUp size={12} />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        class="h-7 w-7 text-muted-foreground hover:text-foreground"
-                        disabled={position === filteredEntries.length - 1}
-                        onclick={() => moveField(index, "down")}
-                        title="Move down"
-                      >
-                        <ArrowDown size={12} />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        class="h-7 w-7 text-destructive hover:bg-destructive/10"
-                        onclick={() => removeField(index)}
-                        title="Remove field"
-                      >
-                        <Trash2 size={12} />
-                      </Button>
-                    </div>
-                  </div>
+										<!-- Row 2: Value Input with Type Helpers -->
+										<div class="space-y-1.5">
+											{#if valType === "boolean"}
+												<div class="flex items-center gap-2">
+													<button
+														type="button"
+														class="btn btn-sm font-mono font-bold shrink-0 {entry.value.trim().toLowerCase() === 'true'
+															? 'preset-filled'
+															: 'preset-tonal'}"
+														onclick={() => toggleBoolean(index)}
+													>
+														{entry.value.trim().toLowerCase() === "true" ? "true" : "false"}
+													</button>
+													<input
+														bind:value={entry.value}
+														placeholder="true or false"
+														class="input field-xs font-mono flex-1"
+														oninput={onchange}
+													/>
+												</div>
+											{:else if valType === "date"}
+												<div class="flex items-center gap-2">
+													<input
+														bind:value={entry.value}
+														placeholder="YYYY-MM-DDTHH:mm:ssZ"
+														class="input field-xs font-mono flex-1"
+														oninput={onchange}
+													/>
+													<button
+														type="button"
+														class="btn btn-xs preset-outlined-surface-200-800 gap-1 shrink-0"
+														onclick={() => setDateNow(index)}
+														title="Set to current date and time"
+													>
+														<Calendar size={12} />
+														Now
+													</button>
+												</div>
+											{:else if entry.value.length > 70 || entry.value.includes("\n")}
+												<textarea
+													bind:value={entry.value}
+													placeholder="Value..."
+													rows={3}
+													class="textarea field-xs font-mono resize-y"
+													oninput={onchange}
+												></textarea>
+											{:else}
+												<input
+													bind:value={entry.value}
+													placeholder="Value..."
+													class="input field-xs font-mono"
+													oninput={onchange}
+												/>
+											{/if}
+										</div>
+									</div>
+								{/each}
+							{/if}
+						</div>
 
-                  <!-- Row 2: Value Input with Type Helpers -->
-                  <div class="space-y-1.5">
-                    {#if valType === "boolean"}
-                      <div class="flex items-center gap-2">
-                        <Button
-                          type="button"
-                          variant={entry.value.trim().toLowerCase() === "true" ? "default" : "secondary"}
-                          size="sm"
-                          class="h-8 text-xs font-mono font-bold shrink-0"
-                          onclick={() => toggleBoolean(index)}
-                        >
-                          {entry.value.trim().toLowerCase() === "true" ? "true" : "false"}
-                        </Button>
-                        <Input
-                          bind:value={entry.value}
-                          placeholder="true or false"
-                          class="h-8 font-mono text-xs flex-1"
-                          oninput={onchange}
-                        />
-                      </div>
-                    {:else if valType === "date"}
-                      <div class="flex items-center gap-2">
-                        <Input
-                          bind:value={entry.value}
-                          placeholder="YYYY-MM-DDTHH:mm:ssZ"
-                          class="h-8 font-mono text-xs flex-1"
-                          oninput={onchange}
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          class="h-8 gap-1 text-[11px] shrink-0"
-                          onclick={() => setDateNow(index)}
-                          title="Set to current date and time"
-                        >
-                          <Calendar size={12} />
-                          Now
-                        </Button>
-                      </div>
-                    {:else if entry.value.length > 70 || entry.value.includes("\n")}
-                      <Textarea
-                        bind:value={entry.value}
-                        placeholder="Value..."
-                        rows={3}
-                        class="font-mono text-xs resize-y"
-                        oninput={onchange}
-                      />
-                    {:else}
-                      <Input
-                        bind:value={entry.value}
-                        placeholder="Value..."
-                        class="h-8 font-mono text-xs"
-                        oninput={onchange}
-                      />
-                    {/if}
-                  </div>
-                </div>
-              {/each}
-            {/if}
-          </div>
+						<!-- Add Field Form -->
+						<div class="card border border-dashed border-surface-300-700 p-4 space-y-3">
+							<div class="text-xs font-bold flex items-center gap-1.5">
+								<Plus size={14} class="text-primary" />
+								Add Custom Field
+							</div>
+							<div class="space-y-2">
+								<input
+									bind:value={newFieldKey}
+									placeholder="Field key (e.g. author, image, weight)"
+									class="input field-xs font-mono"
+									onkeydown={(event) => {
+										if (event.key === "Enter" && newFieldKey.trim().length > 0) {
+											event.preventDefault();
+											addField();
+										}
+									}}
+								/>
+								<input
+									bind:value={newFieldValue}
+									placeholder="Field value..."
+									class="input field-xs font-mono"
+									onkeydown={(event) => {
+										if (event.key === "Enter" && newFieldKey.trim().length > 0) {
+											event.preventDefault();
+											addField();
+										}
+									}}
+								/>
+								<button
+									type="button"
+									class="btn btn-sm preset-outlined-surface-200-800 w-full gap-1.5 font-semibold"
+									onclick={() => addField()}
+									disabled={newFieldKey.trim().length === 0}
+								>
+									<Plus size={14} /> Add Field
+								</button>
+							</div>
+						</div>
+					{:else}
+						<!-- YAML Mode -->
+						<div class="space-y-3">
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-medium opacity-75">
+									Generated YAML preview
+								</span>
+								<button
+									type="button"
+									class="btn btn-xs preset-outlined-surface-200-800 gap-1.5"
+									onclick={copyYaml}
+								>
+									{#if hasCopiedYaml}
+										<Check size={12} class="text-success-500" />
+										Copied
+									{:else}
+										<Copy size={12} />
+										Copy YAML
+									{/if}
+								</button>
+							</div>
+							<pre class="card preset-tonal p-4 font-mono text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap select-all">{yamlPreview}</pre>
+						</div>
+					{/if}
+				</div>
 
-          <!-- Add Field Form -->
-          <div class="rounded-xl border border-dashed border-border/80 bg-muted/20 p-4 space-y-3">
-            <div class="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Plus size={14} class="text-primary" />
-              Add Custom Field
-            </div>
-            <div class="space-y-2">
-              <Input
-                bind:value={newFieldKey}
-                placeholder="Field key (e.g. author, image, weight)"
-                class="font-mono text-xs bg-background"
-                onkeydown={(event) => {
-                  if (event.key === "Enter" && newFieldKey.trim().length > 0) {
-                    event.preventDefault();
-                    addField();
-                  }
-                }}
-              />
-              <Input
-                bind:value={newFieldValue}
-                placeholder="Field value..."
-                class="font-mono text-xs bg-background"
-                onkeydown={(event) => {
-                  if (event.key === "Enter" && newFieldKey.trim().length > 0) {
-                    event.preventDefault();
-                    addField();
-                  }
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="w-full gap-1.5 text-xs font-semibold"
-                onclick={() => addField()}
-                disabled={newFieldKey.trim().length === 0}
-              >
-                <Plus size={14} /> Add Field
-              </Button>
-            </div>
-          </div>
-        {:else}
-          <!-- YAML Mode -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-muted-foreground">
-                Generated YAML preview
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="h-7 gap-1.5 text-xs"
-                onclick={copyYaml}
-              >
-                {#if hasCopiedYaml}
-                  <Check size={12} class="text-emerald-500" />
-                  Copied
-                {:else}
-                  <Copy size={12} />
-                  Copy YAML
-                {/if}
-              </Button>
-            </div>
-            <pre class="rounded-xl border bg-muted/50 p-4 font-mono text-xs leading-relaxed overflow-x-auto text-foreground whitespace-pre-wrap select-all">{yamlPreview}</pre>
-          </div>
-        {/if}
-      </div>
-
-      <!-- Footer -->
-      <footer class="flex items-center justify-between border-t border-border/60 bg-muted/30 px-6 py-3.5">
-        <span class="text-[11px] text-muted-foreground">
-          Changes sync automatically
-        </span>
-        <Button
-          type="button"
-          size="sm"
-          class="text-xs px-4 rounded-lg font-semibold"
-          onclick={() => (open = false)}
-        >
-          Done
-        </Button>
-      </footer>
-    </DialogPrimitive.Content>
-  </DialogPrimitive.Portal>
-</DialogPrimitive.Root>
+				<!-- Footer -->
+				<footer class="flex items-center justify-between border-t border-surface-200-800 px-6 py-3.5">
+					<span class="text-[11px] opacity-70">Changes sync automatically</span>
+					<button
+						type="button"
+						class="btn btn-sm preset-filled font-semibold"
+						onclick={() => (open = false)}
+					>
+						Done
+					</button>
+				</footer>
+			</Dialog.Content>
+		</Dialog.Positioner>
+	</Portal>
+</Dialog>

@@ -5,10 +5,6 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
-import { Button } from "#lib/components/ui/button";
-import { Checkbox } from "#lib/components/ui/checkbox";
-import { Input } from "#lib/components/ui/input";
-import { Textarea } from "#lib/components/ui/textarea";
 import type {
 	FrontmatterRow,
 	FrontmatterType,
@@ -126,10 +122,7 @@ function handleNumberValueChange(row: FrontmatterRow, value: string): void {
 	notifyChange();
 }
 
-function handleBooleanValueChange(
-	row: FrontmatterRow,
-	checked: boolean,
-): void {
+function handleBooleanValueChange(row: FrontmatterRow, checked: boolean): void {
 	row.value = checked;
 	notifyChange();
 }
@@ -234,29 +227,29 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
         {@const duplicate = isDuplicateKey(row.id, row.key)}
         {@const isDateKey = row.key.trim().toLowerCase() === "date"}
 
-        <div class="group flex flex-col gap-2 rounded-lg border border-border/80 bg-card/60 p-2.5 shadow-2xs transition-colors hover:border-border sm:flex-row sm:items-center">
+        <div class="card preset-outlined-surface-200-800 group flex flex-col gap-2 p-2.5 shadow-2xs sm:flex-row sm:items-center">
           <!-- Column 1: Key Input -->
           <div class="w-full sm:w-48 sm:shrink-0">
-            <Input
+            <input
               type="text"
               value={row.key}
               placeholder="key"
               aria-label="Frontmatter key name"
-              class="h-9 font-mono text-xs font-semibold bg-background border-border/80 {duplicate ? 'border-destructive focus-visible:ring-destructive' : ''}"
+              class="input field-xs h-9 font-mono font-semibold {duplicate ? 'ring-error-500!' : ''}"
               oninput={(e) => handleKeyChange(row, e.currentTarget.value)}
             />
             {#if duplicate}
-              <p class="mt-1 text-[10px] text-destructive">Duplicate key name</p>
+              <p class="mt-1 text-[10px] text-error-500">Duplicate key name</p>
             {/if}
           </div>
 
           <!-- Column 2: Type Selector Dropdown -->
-          <div class="relative w-full sm:w-36 sm:shrink-0">
+          <div class="relative w-full sm:w-40 sm:shrink-0">
             <select
               value={row.type}
               aria-label={`Type for ${row.key || "field"}`}
               onchange={(e) => handleTypeChange(row, e.currentTarget.value as FrontmatterType)}
-              class="h-9 w-full appearance-none rounded-md border border-border/80 bg-background px-3 pr-8 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              class="select field-xs h-9 appearance-none pl-2.5 pr-8 font-mono"
             >
               <option value="string">string</option>
               <option value="number">number</option>
@@ -265,8 +258,9 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               <option value="complex value">complex value</option>
             </select>
             <ChevronDown
-              class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               size={14}
+              aria-hidden="true"
+              class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
           </div>
 
@@ -274,66 +268,63 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
           <div class="min-w-0 flex-1">
             {#if row.type === "string"}
               <div class="flex items-center gap-1.5">
-                <Input
+                <input
                   type="text"
                   value={typeof row.value === "string" ? row.value : String(row.value ?? "")}
                   placeholder="value"
                   aria-label={`Value for ${row.key || "field"}`}
-                  class="h-9 text-xs bg-background border-border/80"
+                  class="input field-xs h-9"
                   oninput={(e) => handleStringValueChange(row, e.currentTarget.value)}
                 />
                 {#if isDateKey}
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="sm"
-                    class="h-9 shrink-0 gap-1 px-2.5 text-[11px]"
+                    class="btn btn-sm preset-outlined-surface-200-800 h-9 shrink-0 gap-1 text-[11px]"
                     title="Set to current date and time"
                     onclick={() => handleSetDateNow(row)}
                   >
                     <Calendar size={12} />
                     <span>Now</span>
-                  </Button>
+                  </button>
                 {/if}
               </div>
             {:else if row.type === "number"}
-              <Input
+              <input
                 type="number"
                 value={row.value}
                 placeholder="0"
                 aria-label={`Numeric value for ${row.key || "field"}`}
-                class="h-9 w-full sm:w-44 font-mono text-xs bg-background border-border/80"
+                class="input field-xs h-9 w-full font-mono sm:w-44"
                 oninput={(e) => handleNumberValueChange(row, e.currentTarget.value)}
               />
             {:else if row.type === "boolean"}
-              <div class="flex h-9 items-center gap-2 px-1">
-                <Checkbox
+              <label class="flex h-9 cursor-pointer items-center gap-2 px-1">
+                <input
                   id={`field-bool-${row.id}`}
+                  type="checkbox"
+                  class="checkbox"
                   checked={Boolean(row.value)}
-                  onCheckedChange={(checked) => handleBooleanValueChange(row, checked === true)}
+                  onchange={(e) => handleBooleanValueChange(row, e.currentTarget.checked)}
                 />
-                <label
-                  for={`field-bool-${row.id}`}
-                  class="font-mono text-xs cursor-pointer select-none text-muted-foreground hover:text-foreground"
-                >
+                <span class="font-mono text-xs select-none opacity-80">
                   {#if row.value}
                     true
                   {:else}
                     false
                   {/if}
-                </label>
-              </div>
+                </span>
+              </label>
             {:else if row.type === "array"}
               {@const items = getArrayItems(row)}
               <div class="space-y-2 py-1">
                 {#if items.length > 0}
                   <div class="flex flex-wrap items-center gap-1.5">
                     {#each items as item, itemIndex}
-                      <span class="inline-flex items-center gap-1.5 rounded-md border border-border/90 bg-muted/70 px-2 py-0.5 font-mono text-xs text-foreground">
+                      <span class="badge preset-tonal gap-1.5 font-mono text-xs">
                         <span>{item}</span>
                         <button
                           type="button"
-                          class="rounded text-muted-foreground hover:text-destructive transition-colors p-0.5"
+                          class="hover:text-error-500 transition-colors"
                           onclick={() => removeArrayItem(row, itemIndex)}
                           title={`Remove ${item}`}
                           aria-label={`Remove ${item}`}
@@ -346,50 +337,46 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 {/if}
 
                 <div class="flex items-center gap-1.5">
-                  <Input
+                  <input
                     type="text"
                     bind:value={newTagInputs[row.id]}
                     placeholder="add item..."
                     aria-label={`Add item to ${row.key || "array"}`}
-                    class="h-7 w-48 text-xs font-mono bg-background border-border/80"
+                    class="input field-xs h-7 w-48 font-mono"
                     onkeydown={(e) => handleArrayKeyDown(e, row)}
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="xs"
-                    class="h-7 text-xs px-2.5"
+                    class="btn btn-xs preset-tonal"
                     onclick={() => addArrayItem(row)}
                   >
                     add item
-                  </Button>
+                  </button>
                 </div>
               </div>
             {:else if row.type === "complex value"}
-              <Textarea
+              <textarea
                 rows={3}
                 value={row.rawComplexText ?? JSON.stringify(row.value, null, 2)}
                 placeholder="&#123; ... &#125;"
                 aria-label={`Complex JSON value for ${row.key || "field"}`}
-                class="font-mono text-xs bg-background border-border/80 min-h-[72px]"
+                class="textarea field-xs min-h-[72px] font-mono"
                 oninput={(e) => handleComplexValueChange(row, e.currentTarget.value)}
-              />
+              ></textarea>
             {/if}
           </div>
 
           <!-- Column 4: Trash Button -->
           <div class="flex shrink-0 items-center justify-end">
-            <Button
+            <button
               type="button"
-              variant="ghost"
-              size="icon-xs"
-              class="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              class="btn-icon btn-icon-sm hover:preset-tonal-error text-muted-foreground hover:text-error-500"
               onclick={() => removeField(row.id)}
               title="Delete field"
               aria-label={`Delete ${row.key || "field"}`}
             >
               <Trash2 size={15} />
-            </Button>
+            </button>
           </div>
         </div>
       {/each}
@@ -398,7 +385,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
       <div>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border/90 bg-muted/20 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/50 hover:bg-muted/50 hover:text-foreground transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          class="btn btn-sm border border-dashed border-surface-300-700 hover:preset-tonal text-xs font-medium"
           onclick={addField}
         >
           <Plus size={14} />

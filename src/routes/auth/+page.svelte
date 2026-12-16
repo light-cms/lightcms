@@ -6,15 +6,14 @@ import Mail from "@lucide/svelte/icons/mail";
 import Pencil from "@lucide/svelte/icons/pencil";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
-import { Button } from "#lib/components/ui/button";
-import { Input } from "#lib/components/ui/input";
-import { page } from "$app/state";
+import { Avatar } from "@skeletonlabs/skeleton-svelte";
 import { untrack } from "svelte";
 import { superForm } from "sveltekit-superforms";
 import { authClient, signIn, signOut } from "#lib/auth-client";
 import * as m from "#lib/i18n/messages";
 import { getAuthenticatorName } from "#lib/passkey";
 import { goto } from "$app/navigation";
+import { page } from "$app/state";
 import type { PageData } from "./$types";
 
 type PasskeySummary = {
@@ -407,7 +406,7 @@ $effect(() => {
   class="flex min-h-[calc(100vh-12rem)] items-center justify-center py-6 sm:py-12"
 >
   <div
-    class="relative w-full max-w-md space-y-6 rounded-3xl border border-border bg-card text-card-foreground p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
+    class="card preset-outlined-surface-200-800 bg-card relative w-full max-w-md space-y-6 rounded-3xl p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
   >
     <div class="text-center">
       <span
@@ -439,20 +438,20 @@ $effect(() => {
 
     {#if data.session && data.user}
       <div
-        class="flex items-center gap-3.5 rounded-2xl border border-border bg-muted/40 p-4"
+        class="card preset-tonal flex items-center gap-3.5 p-4"
       >
-        <span
-          class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/20 text-primary font-extrabold"
-        >
-          {(data.user.name ?? data.user.email ?? "U").charAt(0).toUpperCase()}
-        </span>
+        <Avatar class="size-10 shrink-0 rounded-xl">
+          <Avatar.Fallback class="bg-primary/20 text-primary font-extrabold"
+            >{(data.user.name ?? data.user.email ?? "U").charAt(0).toUpperCase()}</Avatar.Fallback
+          >
+        </Avatar>
         <div class="min-w-0 flex-1">
           <p
-            class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+            class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"
           >
             {m.auth_signed_in_as()}
           </p>
-          <p class="truncate text-sm font-bold text-foreground">
+          <p class="truncate text-sm font-bold">
             {data.user.email ?? data.user.name ?? "LightCMS user"}
           </p>
         </div>
@@ -461,73 +460,68 @@ $effect(() => {
       <div class="space-y-2.5 pt-2">
         <a
           href="/cms"
-          class="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-xs gap-2"
+          class="btn preset-filled w-full gap-2 font-semibold shadow-xs"
         >
           <GitBranch size={16} /> {m.auth_go_to_cms()}
         </a>
         <div class="grid grid-cols-2 gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            class="gap-2 text-xs font-semibold"
+          <button
+            type="button"
+            class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
             disabled={isAddingPasskey}
             onclick={openPasskeyForm}
           >
             <FingerprintPattern size={15} />
             {m.auth_add_passkey()}
-          </Button>
-          <Button
-            variant="destructive"
-            size="sm"
-            class="gap-2 text-xs font-semibold"
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm preset-filled-error-500 gap-2 text-xs font-semibold"
             onclick={_signOutUser}
           >
             <LogOut size={15} /> {m.auth_sign_out()}
-          </Button>
+          </button>
         </div>
 
         {#if isNamingPasskey}
           <form
-            class="space-y-2 rounded-xl border border-border bg-muted/30 p-3"
+            class="card preset-outlined-surface-200-800 space-y-2 p-3"
             onsubmit={(event) => {
               event.preventDefault();
               void createPasskey();
             }}
           >
-            <label
-              class="block text-xs font-semibold text-foreground"
-              for="passkey-name">{m.auth_passkey_name_label()}</label
-            >
-            <Input
-              id="passkey-name"
-              bind:ref={passkeyNameInput}
-              bind:value={newPasskeyName}
-              placeholder={m.auth_passkey_name_placeholder()}
-              autocomplete="off"
-              maxlength={64}
-              disabled={isAddingPasskey}
-            />
+            <label class="label">
+              <span class="label-text font-semibold">{m.auth_passkey_name_label()}</span>
+              <input
+                id="passkey-name"
+                class="input"
+                bind:this={passkeyNameInput}
+                bind:value={newPasskeyName}
+                placeholder={m.auth_passkey_name_placeholder()}
+                autocomplete="off"
+                maxlength={64}
+                disabled={isAddingPasskey}
+              />
+            </label>
             <div class="flex items-center justify-end gap-2">
-              <Button
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
-                class="text-xs font-semibold"
+                class="btn btn-sm hover:preset-tonal text-xs font-semibold"
                 disabled={isAddingPasskey}
                 onclick={closePasskeyForm}
               >
                 {m.auth_cancel_passkey_name()}
-              </Button>
-              <Button
+              </button>
+              <button
                 type="submit"
-                size="sm"
-                class="text-xs font-semibold"
+                class="btn btn-sm preset-filled text-xs font-semibold"
                 disabled={isAddingPasskey}
               >
                 {isAddingPasskey
                   ? m.auth_adding_passkey()
                   : m.auth_create_passkey()}
-              </Button>
+              </button>
             </div>
           </form>
         {/if}
@@ -536,29 +530,27 @@ $effect(() => {
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
           <p
-            class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+            class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"
           >
             {m.auth_passkeys_title()}
           </p>
           {#if passkeys.length > 0}
-            <span
-              class="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground"
-            >
+            <span class="badge preset-tonal font-semibold">
               {passkeys.length}
             </span>
           {/if}
         </div>
         {#if isLoadingPasskeys && passkeys.length === 0}
-          <p class="text-xs text-muted-foreground">
+          <p class="text-xs opacity-70">
             {m.auth_passkeys_loading()}
           </p>
         {:else if passkeys.length === 0}
-          <p class="text-xs text-muted-foreground">
+          <p class="text-xs opacity-70">
             {m.auth_passkeys_empty()}
           </p>
         {:else}
           <ul
-            class="divide-y divide-border overflow-hidden rounded-xl border border-border"
+            class="card preset-outlined-surface-200-800 divide-y divide-surface-200-800 overflow-hidden"
             aria-busy={isLoadingPasskeys}
           >
             {#each passkeys as passkey (passkey.id)}
@@ -571,66 +563,61 @@ $effect(() => {
                       void renamePasskey(passkey.id);
                     }}
                   >
-                    <Input
-                      bind:ref={renamePasskeyInput}
+                    <input
+                      bind:this={renamePasskeyInput}
                       bind:value={editingPasskeyName}
                       aria-label={m.auth_rename_passkey()}
                       autocomplete="off"
                       maxlength={64}
-                      class="flex-1"
+                      class="input field-sm flex-1"
                       disabled={savingPasskeyId === passkey.id}
                     />
-                    <Button
+                    <button
                       type="submit"
-                      size="sm"
-                      class="text-xs font-semibold"
+                      class="btn btn-sm preset-filled text-xs font-semibold"
                       disabled={savingPasskeyId === passkey.id ||
                         !editingPasskeyName.trim()}
                     >
                       {m.auth_save_passkey_name()}
-                    </Button>
-                    <Button
+                    </button>
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
-                      class="text-xs font-semibold"
+                      class="btn btn-sm hover:preset-tonal text-xs font-semibold"
                       disabled={savingPasskeyId === passkey.id}
                       onclick={cancelRenamingPasskey}
                     >
                       {m.auth_cancel_passkey_name()}
-                    </Button>
+                    </button>
                   </form>
                 {:else}
                   <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                      <p class="truncate text-xs font-semibold text-foreground">
+                      <p class="truncate text-xs font-semibold">
                         {getPasskeyLabel(passkey)}
                       </p>
-                      <p class="truncate text-[11px] text-muted-foreground">
+                      <p class="truncate text-[11px] opacity-70">
                         {describePasskeyMeta(passkey)}
                       </p>
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        class="text-muted-foreground"
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-sm hover:preset-tonal"
                         aria-label={m.auth_rename_passkey()}
                         disabled={savingPasskeyId === passkey.id}
                         onclick={() => startRenamingPasskey(passkey)}
                       >
                         <Pencil size={14} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        class="text-muted-foreground"
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                         disabled={removingPasskeyId === passkey.id}
                         aria-label={m.auth_remove_passkey()}
                         onclick={() => removePasskey(passkey.id)}
                       >
                         <Trash2 size={14} />
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 {/if}
@@ -641,32 +628,31 @@ $effect(() => {
       </div>
     {:else}
       <div class="grid gap-3 pt-2">
-        <Button
-          size="lg"
-          class="w-full justify-center gap-2.5 text-sm font-semibold py-2.5 shadow-xs"
+        <button
+          type="button"
+          class="btn btn-lg preset-filled w-full justify-center gap-2.5 text-sm font-semibold shadow-xs"
           disabled={isSigningInWithGitHub}
           onclick={signInWithGitHub}
         >
           <GitBranch size={18} /> {githubButtonText}
-        </Button>
-        <Button
-          variant="outline"
-          size="lg"
-          class="w-full justify-center gap-2.5 text-sm font-semibold py-2.5"
+        </button>
+        <button
+          type="button"
+          class="btn btn-lg preset-outlined-surface-200-800 w-full justify-center gap-2.5 text-sm font-semibold hover:preset-tonal"
           disabled={isUsingPasskey}
           onclick={signInWithPasskey}
         >
           <FingerprintPattern size={18} />
           {passkeyButtonText}
-        </Button>
+        </button>
       </div>
 
       <div class="relative my-6 flex items-center justify-center">
         <div class="absolute inset-0 flex items-center">
-          <div class="w-full border-t border-border"></div>
+          <hr class="hr" />
         </div>
         <span
-          class="relative bg-card px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+          class="relative bg-card px-3 text-[11px] font-semibold tracking-wider opacity-70 uppercase"
         >
           {m.auth_magic_link_separator()}
         </span>
@@ -679,24 +665,19 @@ $effect(() => {
         aria-busy={$authSubmitting}
       >
         <div class="grid gap-2">
-          <label
-            class="text-xs font-semibold text-foreground"
-            for="magic-link-email">{m.auth_email_label()}</label
-          >
-          <div class="flex items-center gap-2">
-            <div
-              class="flex h-9 w-9 items-center justify-center rounded-md border border-input bg-muted text-muted-foreground"
-            >
+          <label class="label-text font-semibold" for="magic-link-email">{m.auth_email_label()}</label>
+          <div class="field-group grid-cols-[auto_1fr]">
+            <span class="label label-text preset-tonal w-auto" aria-hidden="true">
               <Mail size={16} />
-            </div>
-            <Input
+            </span>
+            <input
               id="magic-link-email"
               name="email"
               autocomplete="email webauthn"
               type="email"
               placeholder="you@example.com"
               required
-              class="flex-1"
+              class="input"
               value={$authValues.email ?? ""}
               oninput={(e) => {
                 $authValues.email = (e.currentTarget as HTMLInputElement).value;
@@ -705,44 +686,34 @@ $effect(() => {
           </div>
         </div>
         {#if $authErrors.email}
-          <p class="text-xs font-medium text-destructive">
+          <p class="text-xs font-medium text-error-500">
             {Array.isArray($authErrors.email) ? $authErrors.email[0] : $authErrors.email}
           </p>
         {/if}
-        <Button
-          variant="outline"
-          class="w-full font-semibold"
+        <button
+          class="btn preset-outlined-surface-200-800 w-full font-semibold hover:preset-tonal"
           type="submit"
           disabled={$authSubmitting}
         >
           {submitButtonText}
-        </Button>
+        </button>
       </form>
     {/if}
 
     {#if passkeyError}
-      <div
-        class="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm font-medium text-destructive"
-        role="alert"
-      >
+      <div class="card preset-tonal-error p-3 text-sm font-medium" role="alert">
         {passkeyError}
       </div>
     {/if}
 
     {#if passkeyNotice}
-      <div
-        class="rounded-lg border border-border bg-muted p-3 text-sm font-medium text-foreground"
-        role="status"
-      >
+      <div class="card preset-tonal p-3 text-sm font-medium" role="status">
         {passkeyNotice}
       </div>
     {/if}
 
     {#if $authMessage}
-      <div
-        class="rounded-lg border border-border bg-muted p-3 text-sm font-medium text-foreground"
-        role="status"
-      >
+      <div class="card preset-tonal p-3 text-sm font-medium" role="status">
         {$authMessage}
       </div>
     {/if}

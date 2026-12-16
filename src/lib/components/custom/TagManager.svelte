@@ -1,10 +1,5 @@
 <script lang="ts">
 import X from "@lucide/svelte/icons/x";
-import { Badge } from "#lib/components/ui/badge";
-import { Button } from "#lib/components/ui/button";
-import { Card, CardContent } from "#lib/components/ui/card";
-import { Input } from "#lib/components/ui/input";
-import { Label } from "#lib/components/ui/label";
 
 interface Props {
 	tags: string[];
@@ -53,43 +48,35 @@ function handleTagKeydown(e: KeyboardEvent) {
 </script>
 
 <div class="grid gap-2 max-w-md">
-  <input type="hidden" name={fieldName} value={tags.join(",")} />
-  <Label class="font-semibold">{label}</Label>
-  {#if description}<p class="text-xs text-muted-foreground">{description}</p>{/if}
-  <Card>
-    <CardContent class="p-4 space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        {#each tags as tag}
-          <Badge
-            variant="secondary"
-            class="gap-1 py-1 px-2.5 cursor-pointer hover:bg-destructive hover:text-destructive-foreground transition-colors"
-            onclick={() => removeTag(tag)}
-            title="Click to remove tag"
-          >
-            <span>{tag}</span>
-            <X class="h-3.5 w-3.5" />
-          </Badge>
-        {/each}
-        {#if tags.length === 0}
-          <span class="text-sm text-muted-foreground"
-            >No tags added yet.</span
-          >
-        {/if}
-      </div>
-      <div class="flex items-center gap-2">
-        <Input
-          type="text"
-          placeholder={placeholder}
-          bind:value={newTagInput}
-          onkeydown={handleTagKeydown}
-        />
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onclick={addTag}>Add</Button
-        >
-      </div>
-    </CardContent>
-  </Card>
+	<input type="hidden" name={fieldName} value={tags.join(",")} />
+	<span class="label-text font-semibold">{label}</span>
+	{#if description}<p class="text-xs opacity-70">{description}</p>{/if}
+	<div class="card preset-outlined-surface-200-800 p-4 space-y-3">
+		<div class="flex flex-wrap items-center gap-2">
+			{#each tags as tag}
+				<button
+					type="button"
+					class="chip preset-tonal hover:preset-filled-error-500"
+					onclick={() => removeTag(tag)}
+					title="Click to remove tag"
+				>
+					<span>{tag}</span>
+					<X class="h-3.5 w-3.5" />
+				</button>
+			{/each}
+			{#if tags.length === 0}
+				<span class="text-sm opacity-70">No tags added yet.</span>
+			{/if}
+		</div>
+		<div class="flex items-center gap-2">
+			<input
+				type="text"
+				class="input field-sm"
+				{placeholder}
+				bind:value={newTagInput}
+				onkeydown={handleTagKeydown}
+			/>
+			<button type="button" class="btn btn-sm preset-tonal shrink-0" onclick={addTag}>Add</button>
+		</div>
+	</div>
 </div>

@@ -20,8 +20,6 @@ import {
 } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { browser, dev } from "$app/env";
-import { resolve } from "$app/paths";
-import type { Path } from "$app/types";
 import "./layout.css";
 
 import { onMount, tick } from "svelte";
@@ -32,8 +30,9 @@ import MetaTags from "#lib/components/custom/MetaTags.svelte";
 import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
 import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
 import Featured from "#lib/components/Featured.svelte";
-import { Avatar } from "#lib/components/ui/avatar";
-import { Toaster } from "#lib/components/ui/sonner";
+import { Avatar } from "@skeletonlabs/skeleton-svelte";
+import { mode } from "mode-watcher";
+import { Toaster } from "svelte-sonner";
 import {
 	DEFAULT_THEME_ID,
 	MODE_STORAGE_KEY,
@@ -69,11 +68,11 @@ const mainContainerClass = $derived(
 
 function getNavLinkClass(isActive: boolean): string {
 	const base =
-		"inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200";
+		"btn btn-sm min-h-11 gap-2 rounded-xl px-3 text-xs font-bold";
 	if (isActive) {
-		return `${base} bg-primary/10 text-primary`;
+		return `${base} preset-tonal-primary text-primary`;
 	}
-	return `${base} hover:bg-accent hover:text-accent-foreground text-muted-foreground`;
+	return `${base} hover:preset-tonal text-muted-foreground`;
 }
 
 $effect(() => {
@@ -85,7 +84,9 @@ $effect(() => {
 	}
 });
 
-let posthogClient: typeof import("posthog-js").default | undefined;
+let posthogClient = $state<typeof import("posthog-js").default | undefined>(
+	undefined,
+);
 let identifiedUserId: string | undefined;
 let starDialogOpen = $state(false);
 let mobileMenuOpen = $state(false);
@@ -125,11 +126,21 @@ $effect(() => {
 });
 
 function identifyCurrentUser() {
-	if (!user) {
-		identifiedUserId = undefined;
+	if (!posthogClient) {
 		return;
 	}
-	if (!posthogClient || user.id === identifiedUserId) return;
+
+	if (!user) {
+		if (identifiedUserId) {
+			posthogClient.reset();
+			identifiedUserId = undefined;
+		}
+		return;
+	}
+
+	if (user.id === identifiedUserId) {
+		return;
+	}
 
 	if (identifiedUserId) {
 		posthogClient.reset();
@@ -144,10 +155,10 @@ function identifyCurrentUser() {
 
 onMount(async () => {
 	const { isPostHogInitialized } = await import("../hooks.client");
-	if (!isPostHogInitialized()) return;
-
-	posthogClient = (await import("posthog-js")).default;
-	identifyCurrentUser();
+	if (isPostHogInitialized()) {
+		posthogClient = (await import("posthog-js")).default;
+		identifyCurrentUser();
+	}
 
 	const dismissed = localStorage.getItem("lightcms-star-dialog-dismissed");
 	if (!dismissed) {
@@ -170,7 +181,7 @@ function _dismissStarDialog() {
 <svelte:window onkeydown={handleWindowKeydown} onpointerdown={handleWindowPointerdown} />
 
 <ModeWatcher defaultTheme={DEFAULT_THEME_ID} modeStorageKey={MODE_STORAGE_KEY} themeStorageKey={THEME_STORAGE_KEY} />
-<Toaster />
+<Toaster theme={mode.current} />
 <StarRepoDialog bind:open={starDialogOpen} />
 
 <MetaTags />
@@ -212,7 +223,7 @@ function _dismissStarDialog() {
       <!-- Mobile & tablet actions (< 1024px): Open workspace button and mobile menu toggle -->
       <div class="flex shrink-0 items-center gap-2 lg:hidden">
         <a
-          class="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
+          class="btn btn-sm min-h-11 gap-1.5 bg-primary px-3 text-xs font-bold text-primary-foreground"
           href={workspaceHref}
         >
           <span>{m.hero_cta_workspace()}</span>
@@ -222,7 +233,7 @@ function _dismissStarDialog() {
         <button
           bind:this={mobileMenuTrigger}
           type="button"
-          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-input bg-card px-2.5 text-foreground transition-colors hover:bg-accent"
+          class="btn btn-sm min-h-11 min-w-11 gap-1.5 preset-outlined-surface-200-800 bg-card px-2.5 text-foreground hover:preset-tonal"
           onclick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
@@ -276,19 +287,19 @@ function _dismissStarDialog() {
           <span>{m.nav_about()}</span>
         </a>
 
-        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+        <span class="vr mx-1 h-5" aria-hidden="true"></span>
 
         <a
-          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90"
+          class="btn btn-sm min-h-11 gap-2 bg-primary px-3.5 text-xs font-bold text-primary-foreground"
           href="/auth"
           aria-label={m.auth_title()}
         >
           {#if session}
-            <Avatar.Root class="size-5 shrink-0 overflow-hidden rounded-full border border-primary-foreground/20">
-              <Avatar.Fallback class="flex size-full items-center justify-center bg-primary-foreground text-xs font-black text-primary"
+            <Avatar class="size-5 shrink-0 border border-primary-foreground/20">
+              <Avatar.Fallback class="bg-primary-foreground text-xs font-black text-primary"
                 >{userInitial}</Avatar.Fallback
               >
-            </Avatar.Root>
+            </Avatar>
             <span>{m.auth_title()}</span>
           {:else}
             <LogIn size={15} aria-hidden="true" />
@@ -349,7 +360,7 @@ function _dismissStarDialog() {
               <ToggleMode />
             </div>
             <a
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-input px-3.5 py-2 text-xs font-semibold hover:bg-accent"
+              class="btn btn-sm min-h-11 gap-2 preset-outlined-surface-200-800 px-3.5 text-xs font-semibold hover:preset-tonal"
               href="/auth"
             >
               {#if session}
@@ -399,8 +410,6 @@ function _dismissStarDialog() {
 
 <div style="display:none">
   {#each locales as locale (locale)}
-    <a
-      href={resolve(localizeHref(page.url.pathname, { locale }) as Path)}
-    >{locale}</a>
+    <a href={localizeHref(page.url.pathname, { locale })}>{locale}</a>
   {/each}
 </div>

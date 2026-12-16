@@ -1,4 +1,4 @@
-import { SITE } from "#lib/seo";
+import { buildHreflangAlternates, SITE } from "#lib/seo";
 import { loadDocEntries } from "#lib/server/docs";
 import type { RequestHandler } from "./$types";
 
@@ -43,9 +43,15 @@ export const GET: RequestHandler = async () => {
       const location = escapeXml(new URL(entry.path, SITE.origin).href);
       const lastmod =
         entry.lastmod === undefined ? "" : `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`;
+      const alternates = buildHreflangAlternates(entry.path)
+        .map(
+          (alternate) =>
+            `\n    <xhtml:link rel="alternate" hreflang="${escapeXml(alternate.hreflang)}" href="${escapeXml(alternate.href)}" />`,
+        )
+        .join("");
 
       return `  <url>
-    <loc>${location}</loc>${lastmod}
+    <loc>${location}</loc>${lastmod}${alternates}
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>
   </url>`;
@@ -53,7 +59,7 @@ export const GET: RequestHandler = async () => {
     .join("\n");
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>`;
 

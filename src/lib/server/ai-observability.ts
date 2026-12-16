@@ -5,57 +5,69 @@ import { BatchLogRecordProcessor, LoggerProvider } from "@opentelemetry/sdk-logs
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { PostHogSpanProcessor } from "@posthog/ai/otel";
 import { registerTelemetry } from "ai";
+import { PostHogContextSpanProcessor } from "posthog-node/otel";
+import { resolvePostHogConfig } from "#lib/posthog-config";
+import { posthog } from "#lib/server/posthog";
 
-const key = process.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
-const host = process.env.PUBLIC_POSTHOG_HOST;
+const SERVICE_NAME = "lightcms";
+const FLUSH_TIMEOUT_MS = 2000;
+const OBSERVABILITY_SYMBOL = Symbol.for("lightcms.posthog.serverObservability");
 
-let posthogSpanProcessor: PostHogSpanProcessor | undefined;
-let posthogLogProcessor: BatchLogRecordProcessor | undefined;
-let posthogLogProvider: LoggerProvider | undefined;
-let posthogLogger: ReturnType<LoggerProvider["getLogger"]> | undefined;
+interface ObservabilityState {
+  contextSpanProcessor: PostHogContextSpanProcessor;
+  aiSpanProcessor: PostHogSpanProcessor;
+  logProvider: LoggerProvider;
+  logger: ReturnType<LoggerProvider["getLogger"]>;
+  sdk: NodeSDK;
+}
 
-if (!key) {
-  if (process.env.NODE_ENV !== "production") {
-    console.warn(
-      "PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
-    );
+const globalState = globalThis as Record<symbol, ObservabilityState | undefined>;
+
+function isTestRuntime(): boolean {
+  return process.env.VITEST === "true" || process.env.NODE_ENV === "test";
+}
+
+export function ensureServerObservability(): ObservabilityState | undefined {
+  if (isTestRuntime()) {
+    return undefined;
   }
-} else if (!host) {
-  if (process.env.NODE_ENV !== "production") {
-    console.warn(
-      "PUBLIC_POSTHOG_HOST variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PUBLIC_POSTHOG_HOST is configured",
-    );
+
+  const existing = globalState[OBSERVABILITY_SYMBOL];
+  if (existing) {
+    return existing;
   }
-} else {
-  posthogSpanProcessor = new PostHogSpanProcessor({
-    projectToken: key,
+
+  const { apiKey, host } = resolvePostHogConfig(process.env);
+  const contextSpanProcessor = new PostHogContextSpanProcessor(posthog);
+  const aiSpanProcessor = new PostHogSpanProcessor({
+    projectToken: apiKey,
     host,
     privacyMode: false,
   });
-  posthogLogProcessor = new BatchLogRecordProcessor({
+  const logProcessor = new BatchLogRecordProcessor({
     exporter: new OTLPLogExporter({
       url: new URL("/i/v1/logs", host).toString(),
       headers: {
-        Authorization: `Bearer ${key}`,
+        Authorization: `Bearer ${apiKey}`,
       },
     }),
   });
 
   const resource = resourceFromAttributes({
-    "service.name": "lightcms",
+    "service.name": SERVICE_NAME,
   });
   const sdk = new NodeSDK({
     resource,
-    spanProcessors: [posthogSpanProcessor],
+    spanProcessors: [contextSpanProcessor, aiSpanProcessor],
   });
 
   // Keep this provider dedicated to the purpose-written PostHog logs below.
   // Do not attach the exporter to the global provider or existing application loggers.
-  posthogLogProvider = new LoggerProvider({
+  const logProvider = new LoggerProvider({
     resource,
-    processors: [posthogLogProcessor],
+    processors: [logProcessor],
   });
-  posthogLogger = posthogLogProvider.getLogger("lightcms.posthog");
+  const logger = logProvider.getLogger("lightcms.posthog");
 
   sdk.start();
 
@@ -71,13 +83,24 @@ if (!key) {
       }),
     }),
   );
+
+  const state: ObservabilityState = {
+    contextSpanProcessor,
+    aiSpanProcessor,
+    logProvider,
+    logger,
+    sdk,
+  };
+  globalState[OBSERVABILITY_SYMBOL] = state;
+  return state;
 }
 
 export function emitPostHogLog(
   body: string,
   attributes: Record<string, string | number | boolean>,
 ) {
-  posthogLogger?.emit({
+  const state = ensureServerObservability();
+  state?.logger.emit({
     severityText: "INFO",
     body,
     attributes,
@@ -85,15 +108,22 @@ export function emitPostHogLog(
 }
 
 export async function flushAiObservability() {
+  const state = globalState[OBSERVABILITY_SYMBOL];
+  if (!state) {
+    return;
+  }
+
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   try {
     await Promise.race([
-      Promise.all([posthogSpanProcessor?.forceFlush(), posthogLogProvider?.forceFlush()]).catch(
-        () => {},
-      ),
+      Promise.all([
+        state.contextSpanProcessor.forceFlush(),
+        state.aiSpanProcessor.forceFlush(),
+        state.logProvider.forceFlush(),
+      ]).catch(() => {}),
       new Promise<void>((resolve) => {
-        timeout = setTimeout(resolve, 2000);
+        timeout = setTimeout(resolve, FLUSH_TIMEOUT_MS);
       }),
     ]);
   } finally {

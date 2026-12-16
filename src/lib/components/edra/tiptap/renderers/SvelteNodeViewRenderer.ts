@@ -30,7 +30,9 @@ class SvelteNodeView extends NodeView<Component, Editor, SvelteNodeViewRendererO
 
   declare decorationClasses: string;
 
-  private cachedExtensionWithSyncedStorage: NodeViewProps["extension"] | null = null;
+  declare private boundSelectionUpdate: (() => void) | undefined;
+
+  declare private cachedExtensionWithSyncedStorage: NodeViewProps["extension"] | null;
 
   get extensionWithSyncedStorage(): NodeViewProps["extension"] {
     if (!this.cachedExtensionWithSyncedStorage) {
@@ -70,10 +72,8 @@ class SvelteNodeView extends NodeView<Component, Editor, SvelteNodeViewRendererO
 
     this.decorationClasses = this.getDecorationClasses();
 
-    this.handleSelectionUpdate = this.handleSelectionUpdate.bind(this);
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    this.editor.on("selectionUpdate", this.handleSelectionUpdate);
-
+    this.boundSelectionUpdate = () => this.handleSelectionUpdate();
+    this.editor.on("selectionUpdate", this.boundSelectionUpdate);
     this.renderer = new SvelteRenderer(NodeViewFrame, {
       props: {
         component: this.component,
@@ -207,18 +207,17 @@ class SvelteNodeView extends NodeView<Component, Editor, SvelteNodeViewRendererO
   }
 
   getDecorationClasses() {
-    return (
-      this.decorations
-        // @ts-expect-error - FlatMap signature attributes might be class strings not typed in core
-        .flatMap((item) => item.type.attrs.class)
-        .join(" ")
-    );
+    return (this.decorations as readonly DecorationWithType[])
+      .map((item) => item.type?.attrs?.class)
+      .filter((value): value is string => typeof value === "string" && value.length > 0)
+      .join(" ");
   }
 
   destroy() {
     this.renderer.destroy();
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    this.editor.off("selectionUpdate", this.handleSelectionUpdate);
+    if (this.boundSelectionUpdate) {
+      this.editor.off("selectionUpdate", this.boundSelectionUpdate);
+    }
   }
 }
 

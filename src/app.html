@@ -8,9 +8,17 @@
     <link rel="manifest" href="%sveltekit.assets%/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="LightCMS" />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.min.css"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.min.css"
       media="print"
       onload="this.media = 'all'"
     />
@@ -25,13 +33,20 @@
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.min.css"
       />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.min.css"
+      />
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" />
+      <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TK2MKHQ9"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+      </script>
     </noscript>
-    <meta
-      name="ahrefs-site-verification"
-      content="d3773a4e761cae81cfc313a1f250e863c527544e86f99edc96fd82d01cceb2cb"
-    />
-
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="text-scale" content="scale" />
     %sveltekit.head%
@@ -39,13 +54,5 @@
 
   <body data-sveltekit-preload-data="hover">
     <div style="display: contents">%sveltekit.body%</div>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TK2MKHQ9"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-    </script>
   </body>
 </html>

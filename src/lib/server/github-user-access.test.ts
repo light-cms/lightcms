@@ -87,6 +87,7 @@ describe("canUserAdministerInstallation", () => {
 
   it("allows a personal installation matching the user's GitHub accountId even without a valid access token", async () => {
     accountFindFirstMock.mockResolvedValue({
+      id: "ba-account-1",
       accountId: "42",
       accessToken: null,
     });
@@ -103,6 +104,7 @@ describe("canUserAdministerInstallation", () => {
 
   it("refreshes and uses the user access token for organization installations", async () => {
     accountFindFirstMock.mockResolvedValue({
+      id: "ba-account-1",
       accountId: "42",
       accessToken: "stale-token",
     });
@@ -122,7 +124,7 @@ describe("canUserAdministerInstallation", () => {
 
     await expect(canUserAdministerInstallation("user-1", 123)).resolves.toBe(true);
     expect(getAccessTokenMock).toHaveBeenCalledWith({
-      body: { providerId: "github", userId: "user-1" },
+      body: { accountId: "ba-account-1", userId: "user-1" },
     });
   });
 
@@ -132,6 +134,7 @@ describe("canUserAdministerInstallation", () => {
 
   it("returns false when the personal installation belongs to a different GitHub user", async () => {
     accountFindFirstMock.mockResolvedValue({
+      id: "ba-account-1",
       accountId: "42",
       accessToken: "token",
     });

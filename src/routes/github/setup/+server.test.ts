@@ -88,7 +88,7 @@ describe("GET /github/setup", () => {
       onConflictDoUpdate: onConflictDoUpdateMock,
     });
     onConflictDoUpdateMock.mockReset().mockResolvedValue(undefined);
-    verifyGitHubInstallStateMock.mockReset().mockReturnValue(true);
+    verifyGitHubInstallStateMock.mockReset().mockResolvedValue(true);
     process.env.GITHUB_WEBHOOK_SECRET = "test-webhook-secret";
   });
 
@@ -145,7 +145,7 @@ describe("GET /github/setup", () => {
   });
 
   it("returns a forbidden error when the user cannot administer the installation", async () => {
-    verifyGitHubInstallStateMock.mockReturnValue(false);
+    verifyGitHubInstallStateMock.mockResolvedValue(false);
     canUserAdministerInstallationMock.mockResolvedValue(false);
     const { event } = createMockEvent({
       installation_id: "123",

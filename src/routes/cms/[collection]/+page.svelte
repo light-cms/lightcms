@@ -13,11 +13,10 @@ import Plus from "@lucide/svelte/icons/plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-import { CreateFolderDialog } from "#lib/components/custom";
-import { Button } from "#lib/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#lib/components/ui/dialog";
-import { enhance } from "$app/forms";
+import XIcon from "@lucide/svelte/icons/x";
+import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
 import { toast } from "svelte-sonner";
+import { CreateFolderDialog } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
 import {
 	buildEntryUrl,
@@ -25,6 +24,7 @@ import {
 	buildPayloadQuery,
 	withFolder,
 } from "#lib/utils/cms-url";
+import { enhance } from "$app/forms";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
@@ -230,21 +230,24 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 
 		<div class="flex items-center gap-2 shrink-0">
 			{#if !isRoot}
-				<Button
+				<button
 					type="button"
-					variant="ghost"
-					class="gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+					class="btn btn-sm hover:preset-tonal-error gap-2 text-error-500"
 					onclick={() => openDeleteDialog({ name: segments[segments.length - 1] ?? folder, path: currentPath })}
 				>
 					<Trash size={16} /> Delete Folder
-				</Button>
+				</button>
 			{/if}
-			<Button type="button" variant="outline" class="gap-2" onclick={openCreateFolder}>
+			<button
+				type="button"
+				class="btn btn-sm preset-outlined-surface-200-800 gap-2 hover:preset-tonal"
+				onclick={openCreateFolder}
+			>
 				<FolderPlus size={16} /> New Folder
-			</Button>
+			</button>
 			<a
 				href={newEntryUrl()}
-				class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs hover:opacity-90 active:scale-[0.98] transition-all"
+				class="btn btn-sm preset-filled gap-2 font-bold shadow-xs"
 			>
 				<Plus size={16} /> New Entry
 			</a>
@@ -320,17 +323,17 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 			<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
 				{#if isRoot}
 					<form method="POST" action={`?/initialize${query ? `&${query}` : ""}`} use:enhance>
-						<Button type="submit" variant="outline" class="gap-2 text-xs font-semibold">
+						<button type="submit" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal">
 							<Sparkles size={14} class="text-primary-500" /> Initialize Structure
-						</Button>
+						</button>
 					</form>
 				{/if}
-				<Button type="button" variant="outline" class="gap-2 text-xs font-semibold" onclick={openCreateFolder}>
+				<button type="button" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal" onclick={openCreateFolder}>
 					<FolderPlus size={14} /> New Folder
-				</Button>
+				</button>
 				<a
 					href={newEntryUrl()}
-					class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all"
+					class="btn btn-sm preset-filled gap-2 text-xs font-bold shadow-xs"
 				>
 					<Plus size={14} /> Create entry
 				</a>
@@ -370,15 +373,14 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 							</div>
 						</a>
 						<div class="flex items-center gap-1 shrink-0">
-							<Button
-								variant="ghost"
-								size="icon"
-								class="size-7 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:opacity-100 opacity-60 transition-colors"
+							<button
+								type="button"
+								class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500 opacity-70 hover:opacity-100"
 								onclick={() => openDeleteDialog(folderEntry)}
 								aria-label={`Delete folder ${folderEntry.name}`}
 							>
 								<Trash size={14} />
-							</Button>
+							</button>
 							<ChevronRight
 								size={16}
 								class="shrink-0 text-muted-foreground transition-all group-hover:text-primary-500 group-hover:translate-x-0.5 pointer-events-none"
@@ -420,11 +422,9 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 						<div class="mt-5 flex items-center justify-between border-t border-border/50 pt-3 text-[10px] text-muted-foreground">
 							<span class="truncate font-mono">{entry.path.split('/').pop()}</span>
 							<div class="flex items-center gap-1">
-								<Button
+								<button
 									type="button"
-									variant="ghost"
-									size="icon"
-									class="size-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+									class="btn-icon btn-icon-sm hover:preset-tonal"
 									title="Move entry to folder"
 									aria-label={`Move ${entry.slug}`}
 									onclick={() => openMoveDialog({
@@ -433,7 +433,7 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 									})}
 								>
 									<FolderInput size={13} />
-								</Button>
+								</button>
 								<a
 									href={entryUrl(entry)}
 									class="p-1 text-muted-foreground group-hover:text-primary-500 group-hover:translate-x-0.5 transition-all"
@@ -458,104 +458,160 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 	action={createFolderAction}
 />
 
-<Dialog bind:open={deleteDialogOpen}>
-	<DialogContent class="max-w-md">
-		<DialogHeader>
-			<DialogTitle class="flex items-center gap-2 text-destructive">
-				<Trash size={16} />
-				Delete folder
-			</DialogTitle>
-			<DialogDescription>
-				{#if deleteTarget}
-					This will permanently delete <span class="font-mono font-semibold text-foreground">{deleteTarget.path}</span> and all its contents from the repository. This action cannot be undone.
-				{:else}
-					Delete this folder and all its contents?
+<Dialog open={deleteDialogOpen} onOpenChange={(details) => (deleteDialogOpen = details.open)}>
+	<Portal>
+		<Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+		<Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+			<Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md space-y-4 p-6 shadow-xl">
+				<header class="flex items-start justify-between gap-4">
+					<div class="space-y-1">
+						<Dialog.Title class="flex items-center gap-2 text-lg font-bold text-error-500">
+							<Trash size={16} />
+							Delete folder
+						</Dialog.Title>
+						<Dialog.Description class="text-sm opacity-75">
+							{#if deleteTarget}
+								This will permanently delete <span class="font-mono font-semibold text-foreground">{deleteTarget.path}</span> and all its contents from the repository. This action cannot be undone.
+							{:else}
+								Delete this folder and all its contents?
+							{/if}
+						</Dialog.Description>
+					</div>
+					<Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+						<XIcon class="size-4" />
+					</Dialog.CloseTrigger>
+				</header>
+				{#if deleteError}
+					<div class="card preset-tonal-error px-3 py-2 text-xs font-semibold flex items-center gap-2">
+						<TriangleAlert size={14} />
+						<span>{deleteError}</span>
+					</div>
 				{/if}
-			</DialogDescription>
-		</DialogHeader>
-		{#if deleteError}
-			<div class="rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive flex items-center gap-2">
-				<TriangleAlert size={14} />
-				<span>{deleteError}</span>
-			</div>
-		{/if}
-		<DialogFooter>
-			<Button type="button" variant="outline" onclick={closeDeleteDialog} disabled={deleting}>
-				Cancel
-			</Button>
-			<Button type="button" variant="destructive" class="gap-2" onclick={confirmDeleteFolder} disabled={deleting}>
-				{#if deleting}
-        <LoaderCircle />
-					Deleting...
-				{:else}
-					<Trash size={14} />
-					Delete permanently
-				{/if}
-			</Button>
-		</DialogFooter>
-	</DialogContent>
+				<footer class="flex justify-end gap-2 pt-2">
+					<button
+						type="button"
+						class="btn preset-outlined-surface-200-800"
+						onclick={closeDeleteDialog}
+						disabled={deleting}
+					>
+						Cancel
+					</button>
+					<button
+						type="button"
+						class="btn preset-filled-error-500 gap-2"
+						onclick={confirmDeleteFolder}
+						disabled={deleting}
+					>
+						{#if deleting}
+							<Progress class="w-fit items-center" value={null}>
+								<Progress.Circle class="[--size:--spacing(4)] [--thickness:2px]">
+									<Progress.CircleTrack />
+									<Progress.CircleRange />
+								</Progress.Circle>
+							</Progress>
+							Deleting...
+						{:else}
+							<Trash size={14} />
+							Delete permanently
+						{/if}
+					</button>
+				</footer>
+			</Dialog.Content>
+		</Dialog.Positioner>
+	</Portal>
 </Dialog>
 
 <!-- Move Entry Dialog -->
 {#if moveEntryTarget}
-	<Dialog open={true} onOpenChange={(open) => { if (!open) moveEntryTarget = null; }}>
-		<DialogContent class="sm:max-w-md">
-			<form method="POST" action={`?/moveEntry${query ? `&${query}` : ""}`} class="space-y-4">
-				<input type="hidden" name="slug" value={moveEntryTarget.slug} />
-				<input type="hidden" name="fromFolder" value={folder} />
-				<DialogHeader>
-					<DialogTitle>Move Markdown Entry</DialogTitle>
-					<DialogDescription>
-						Move <span class="font-mono font-bold text-foreground">{moveEntryTarget.slug}.md</span> to another folder in this collection.
-					</DialogDescription>
-				</DialogHeader>
-				<div class="space-y-3 py-2">
-					<div class="rounded-xl border bg-muted/40 p-3 text-xs space-y-1">
-						<div class="text-muted-foreground">Current Folder:</div>
-						<div class="font-mono font-semibold text-foreground">
-							{#if folder}
-								{folder}
-							{:else}
-								/ (Collection Root)
-							{/if}
-						</div>
-					</div>
-
-					<div class="space-y-1.5">
-						<span class="text-[11px] font-semibold text-muted-foreground">Destination folder</span>
-						<input type="hidden" name="toFolder" value={destinationFolder} />
-						{#if !isRoot || folders.length > 0}
-							<div class="flex flex-wrap gap-1.5 pt-1">
-								{#if !isRoot}
-									<button
-										type="button"
-										class="rounded-md border px-2 py-1 text-[11px] font-mono transition-colors hover:bg-muted {destinationFolder === '' ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : 'bg-background'}"
-										onclick={() => (destinationFolder = "")}
-									>
-										/ (Root)
-									</button>
-								{/if}
-								{#each folders as fEntry}
-									{@const optionFolder = folder ? `${folder}/${fEntry.name}` : fEntry.name}
-									<button
-										type="button"
-										class="rounded-md border px-2 py-1 text-[11px] font-mono transition-colors hover:bg-muted {destinationFolder === optionFolder ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : 'bg-background'}"
-										onclick={() => (destinationFolder = optionFolder)}
-									>
-										{fEntry.name}
-									</button>
-								{/each}
+	<Dialog
+		open={true}
+		onOpenChange={(details) => {
+			if (!details.open) moveEntryTarget = null;
+		}}
+	>
+		<Portal>
+			<Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+			<Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+				<Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
+					<form method="POST" action={`?/moveEntry${query ? `&${query}` : ""}`} class="space-y-4">
+						<input type="hidden" name="slug" value={moveEntryTarget.slug} />
+						<input type="hidden" name="fromFolder" value={folder} />
+						<header class="flex items-start justify-between gap-4">
+							<div class="space-y-1">
+								<Dialog.Title class="text-lg font-bold">Move Markdown Entry</Dialog.Title>
+								<Dialog.Description class="text-sm opacity-75">
+									Move <span class="font-mono font-bold text-foreground">{moveEntryTarget.slug}.md</span> to another folder in this collection.
+								</Dialog.Description>
 							</div>
-						{:else}
-							<p class="text-xs text-muted-foreground">No other folders yet — create one first.</p>
-						{/if}
-					</div>
-				</div>
-				<DialogFooter class="flex gap-2 justify-end">
-					<Button type="button" variant="outline" onclick={() => (moveEntryTarget = null)}>Cancel</Button>
-					<Button type="submit" disabled={destinationFolder === folder}>Move Entry</Button>
-				</DialogFooter>
-			</form>
-		</DialogContent>
+							<Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+								<XIcon class="size-4" />
+							</Dialog.CloseTrigger>
+						</header>
+						<div class="space-y-3 py-2">
+							<div class="card preset-tonal p-3 text-xs space-y-1">
+								<div class="opacity-70">Current Folder:</div>
+								<div class="font-mono font-semibold">
+									{#if folder}
+										{folder}
+									{:else}
+										/ (Collection Root)
+									{/if}
+								</div>
+							</div>
+
+							<div class="space-y-1.5">
+								<span class="label-text">Destination folder</span>
+								<input type="hidden" name="toFolder" value={destinationFolder} />
+								{#if !isRoot || folders.length > 0}
+									<div class="flex flex-wrap gap-1.5 pt-1">
+										{#if !isRoot}
+											<button
+												type="button"
+												class="btn btn-xs font-mono {destinationFolder === ''
+													? 'preset-tonal-primary ring-2 ring-primary/40 ring-inset'
+													: 'preset-outlined-surface-200-800 hover:preset-tonal'}"
+												onclick={() => (destinationFolder = "")}
+											>
+												/ (Root)
+											</button>
+										{/if}
+										{#each folders as fEntry}
+											{@const optionFolder = folder ? `${folder}/${fEntry.name}` : fEntry.name}
+											<button
+												type="button"
+												class="btn btn-xs font-mono {destinationFolder === optionFolder
+													? 'preset-tonal-primary ring-2 ring-primary/40 ring-inset'
+													: 'preset-outlined-surface-200-800 hover:preset-tonal'}"
+												onclick={() => (destinationFolder = optionFolder)}
+											>
+												{fEntry.name}
+											</button>
+										{/each}
+									</div>
+								{:else}
+									<p class="text-xs opacity-70">No other folders yet — create one first.</p>
+								{/if}
+							</div>
+						</div>
+						<footer class="flex justify-end gap-2 pt-2">
+							<button
+								type="button"
+								class="btn preset-outlined-surface-200-800"
+								onclick={() => (moveEntryTarget = null)}
+							>
+								Cancel
+							</button>
+							<button
+								type="submit"
+								class="btn preset-filled"
+								disabled={destinationFolder === folder}
+							>
+								Move Entry
+							</button>
+						</footer>
+					</form>
+				</Dialog.Content>
+			</Dialog.Positioner>
+		</Portal>
 	</Dialog>
 {/if}

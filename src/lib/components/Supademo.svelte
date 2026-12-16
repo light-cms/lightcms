@@ -1,6 +1,6 @@
 <script lang="ts">
-import * as m from "#lib/i18n/messages";
 import { onMount } from "svelte";
+import * as m from "#lib/i18n/messages";
 
 const SUPADEMO_ID = "cmvvdyema01exqmwtg0adiw7p";
 const SUPADEMO_SCRIPT_SRC = "https://script.supademo.com/supademo.js";

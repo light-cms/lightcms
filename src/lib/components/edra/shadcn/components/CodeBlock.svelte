@@ -1,15 +1,18 @@
 <script lang="ts">
-import { Button, buttonVariants } from "#lib/components/ui/button";
-import { NodeViewContent, NodeViewWrapper } from "../../tiptap";
 import Check from "@lucide/svelte/icons/check";
 import Copy from "@lucide/svelte/icons/copy";
 import Sparkle from "@lucide/svelte/icons/sparkle";
+import { Button, buttonVariants } from "#lib/components/ui/button";
 import * as Command from "#lib/components/ui/command";
 import * as Popover from "#lib/components/ui/popover";
 import { cn } from "#lib/utils";
 import strings from "../../strings";
+import {
+	NodeViewContent,
+	type NodeViewProps,
+	NodeViewWrapper,
+} from "../../tiptap";
 import Tooltip from "./Tooltip.svelte";
-import { type NodeViewProps } from "../../tiptap";
 
 const { editor, node, updateAttributes, extension, getPos }: NodeViewProps =
 	$props();

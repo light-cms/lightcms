@@ -1,3 +1,5 @@
+import { baseLocale, locales, localizeHref, stripLocaleFromPathname } from "#lib/i18n";
+
 export const SITE = {
   name: "LightCMS",
   origin: "https://www.lightcms.me",
@@ -73,6 +75,60 @@ const FALLBACK: RouteDefaults = {
 
 export const NOINDEX_PREFIXES: readonly string[] = ["/auth", "/signout", "/cms"];
 
+const OG_LOCALE_BY_LOCALE: Record<string, string> = {
+  en: "en_US",
+  af: "af_ZA",
+  ar: "ar_AR",
+  ca: "ca_ES",
+  cs: "cs_CZ",
+  da: "da_DK",
+  de: "de_DE",
+  el: "el_GR",
+  es: "es_ES",
+  fi: "fi_FI",
+  fr: "fr_FR",
+  he: "he_IL",
+  hu: "hu_HU",
+  it: "it_IT",
+  ja: "ja_JP",
+  ko: "ko_KR",
+  nl: "nl_NL",
+  no: "no_NO",
+  pl: "pl_PL",
+  pt: "pt_PT",
+  "pt-BR": "pt_BR",
+  ro: "ro_RO",
+  ru: "ru_RU",
+  sr: "sr_RS",
+  sv: "sv_SE",
+  tr: "tr_TR",
+  uk: "uk_UA",
+  vi: "vi_VN",
+  "zh-CN": "zh_CN",
+  "zh-TW": "zh_TW",
+};
+
+/** Open Graph locale (e.g. `es_ES`) for an i18n locale code, defaulting to the site locale. */
+export function ogLocaleFor(locale: string): string {
+  return OG_LOCALE_BY_LOCALE[locale] ?? SITE.locale;
+}
+
+export type HreflangAlternate = { hreflang: string; href: string };
+
+/** Every locale variant of a path plus an `x-default` pointing at the base locale. */
+export function buildHreflangAlternates(pathname: string): HreflangAlternate[] {
+  const alternates: HreflangAlternate[] = locales.map((locale) => ({
+    hreflang: locale,
+    href: absoluteUrl(localizeHref(pathname, { locale })),
+  }));
+  alternates.push({
+    hreflang: "x-default",
+    href: absoluteUrl(localizeHref(pathname, { locale: baseLocale })),
+  });
+
+  return alternates;
+}
+
 function normalizePathname(pathname: string): string {
   if (pathname.length > 1 && pathname.endsWith("/")) {
     return pathname.replace(/\/+$/, "");
@@ -82,7 +138,7 @@ function normalizePathname(pathname: string): string {
 }
 
 export function isNoindexPath(pathname: string): boolean {
-  const path = normalizePathname(pathname);
+  const path = normalizePathname(stripLocaleFromPathname(pathname));
 
   return NOINDEX_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }

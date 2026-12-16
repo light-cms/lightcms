@@ -13,7 +13,13 @@ export {
 // Helpers
 export { assertRepositoryPath, parseRepository } from "./helpers";
 // Read operations
-export { getFileContent, listAllFilesRecursive, listDir, listRepositories } from "./read";
+export {
+  getDefaultBranch,
+  getFileContent,
+  listAllFilesRecursive,
+  listDir,
+  listRepositories,
+} from "./read";
 export type { GitHubClient, Repository, RepositoryDirectoryEntry, RepositoryFile } from "./types";
 
 // Write operations

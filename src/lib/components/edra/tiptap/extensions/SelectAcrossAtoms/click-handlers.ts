@@ -5,7 +5,6 @@ import { hitAtomAtCoords, pointInRect } from "./hit-testing";
 import { isAcrossSelectableNode } from "./node-classification";
 import type { PreservedRange } from "./types";
 
-/** Check if right-click falls within the current non-empty selection (including atoms fully covered by TextSelection) */
 export function shouldPreserveSelectionOnRightClick(view: EditorView, event: MouseEvent): boolean {
   if (event.button !== 2) return false;
   const sel = view.state.selection;

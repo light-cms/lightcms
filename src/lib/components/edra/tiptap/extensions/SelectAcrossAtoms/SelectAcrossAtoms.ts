@@ -157,7 +157,6 @@ export const SelectAcrossAtoms = Extension.create({
 
           const entrySide = entrySideFromSelection(sel, hit.nodeStart, hit.nodeEnd);
           if (!entrySide) {
-            // Selection already covers this node: just keep it
             if (sel.from <= hit.nodeStart && sel.to >= hit.nodeEnd) {
               visit = {
                 nodeStart: hit.nodeStart,

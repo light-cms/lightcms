@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/*@import "https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.0/index.min.css";*/
+@custom-variant dark (&:where(.dark, .dark *));
 @import "tw-animate-css";
 @import "@skeletonlabs/skeleton";
 @import "@skeletonlabs/skeleton-svelte";
@@ -28,10 +28,6 @@
 @import "@skeletonlabs/skeleton/themes/vox";
 @import "@skeletonlabs/skeleton/themes/wintry";
 @import "shadcn-svelte/tailwind.css";
-/*@import "https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/index.min.css";*/
-/*@import "https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/index.min.css";*/
-
-/* Tailwind dark variant disabled here to avoid CSS parser warnings */
 
 /* Bridge Skeleton theme tokens to shadcn tokens so switching
    `data-theme` recolours the whole app (bg-background, text-foreground,
@@ -159,22 +155,65 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-dialog::backdrop {
-  display: none;
-}
-
 @layer base {
+  :root {
+    font-synthesis: none;
+  }
+
   * {
     border-color: var(--border);
     outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
 
+  html {
+    min-height: 100%;
+    font-family: var(--font-sans);
+  }
+
   body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
   }
 
-  html {
-    font-family: var(--font-sans);
+  a {
+    text-decoration: none;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :where(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 35%, transparent);
   }
 }

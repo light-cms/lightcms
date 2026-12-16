@@ -2,10 +2,9 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import Copy from "@lucide/svelte/icons/copy";
+import { onMount } from "svelte";
 import { DocsBlogBanner } from "#lib/components/custom";
 import { DocBreadcrumbLlm } from "#lib/components/docs";
-import { Separator } from "#lib/components/ui/separator";
-import { onMount } from "svelte";
 import * as m from "#lib/i18n/messages";
 
 interface DocLink {
@@ -96,14 +95,14 @@ onMount(() => {
 			{/if}
 		</div>
 
-		<Separator class="my-6 border-border/60" />
+		<hr class="hr my-6" />
 	</header>
 	<!-- Prose Markdown Content -->
 	<div class="docs-article">
 		{@html data.content}
 	</div>
 
-	<Separator class="my-10 border-border/60" />
+	<hr class="hr my-10" />
 
 	<!-- Next / Previous Guides Navigation -->
 	<nav

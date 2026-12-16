@@ -1,10 +1,10 @@
 <script lang="ts">
-import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
-import { uploadFile } from "#lib/utils/upload-file";
 import { onMount } from "svelte";
+import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { isUnderscoreFile } from "#lib/schemas/entry";
 import { buildPayloadQuery } from "#lib/utils/cms-url";
+import { uploadFile } from "#lib/utils/upload-file";
 import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();
@@ -23,6 +23,11 @@ const callAI = async (prompt: string, onChunk: (chunk: string) => void) => {
 		onChunk(chunk);
 	}
 };
+
+const handleFileUpload = (uploadedFile: File) =>
+	uploadFile(uploadedFile, {
+		selection: data.selection,
+	});
 
 const folder = $derived(data.folder ?? "");
 const payloadQuery = $derived(buildPayloadQuery(data.query ?? "", folder));
@@ -94,6 +99,6 @@ const pageTitle = $derived.by(() => {
   deleteUrl={data.isNew ? undefined : `?/delete${payloadQuery ? `&${payloadQuery}` : ""}`}
   moveUrl={data.isNew ? undefined : `?/move${payloadQuery ? `&${payloadQuery}` : ""}`}
   {callAI}
-  onFileUpload={uploadFile}
+  onFileUpload={handleFileUpload}
   {requiredFields}
 />

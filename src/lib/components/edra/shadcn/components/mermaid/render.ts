@@ -1,4 +1,4 @@
-import mermaid from "mermaid";
+import { getMermaid } from "./loader";
 
 const MERMAID_ERROR_NOISE = /[\s\S]*?Syntax error in text[\s\S]*?mermaid version[\s\S]*$/m;
 
@@ -42,6 +42,7 @@ export function createMermaidRenderer(callbacks: MermaidRendererCallbacks = {}) 
     const id = `mermaid-${crypto.randomUUID().slice(0, 8)}`;
 
     try {
+      const mermaid = await getMermaid();
       const { svg, bindFunctions } = await mermaid.render(id, source);
       if (thisRender !== renderCounter) return;
       target.innerHTML = svg;

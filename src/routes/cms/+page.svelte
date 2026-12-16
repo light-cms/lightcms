@@ -1,5 +1,6 @@
 <script lang="ts">
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
+import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import CircleAlert from "@lucide/svelte/icons/circle-alert";
 import FileText from "@lucide/svelte/icons/file-text";
 import FolderOpen from "@lucide/svelte/icons/folder-open";
@@ -10,9 +11,12 @@ import Layers from "@lucide/svelte/icons/layers";
 import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 import Settings from "@lucide/svelte/icons/settings";
 import Sparkles from "@lucide/svelte/icons/sparkles";
-import { CreateBranchDialog, CreateFolderDialog, TemplateDrawer } from "#lib/components/custom";
-import { Button } from "#lib/components/ui/button";
 import { toast } from "svelte-sonner";
+import {
+	CreateBranchDialog,
+	CreateFolderDialog,
+	TemplateDrawer,
+} from "#lib/components/custom";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
@@ -33,9 +37,12 @@ const _collectionCount = $derived(_collections.length);
 const _repositoryCount = $derived(repositories.length);
 const _installationCount = $derived(_installations.length);
 const query = $derived(data.query ?? "");
-const _createCollectionAction = $derived(
-	`?/createCollection${query ? `&${query}` : ""}`,
-);
+const _createCollectionAction = $derived.by(() => {
+	if (query) {
+		return `?/createCollection&${query}`;
+	}
+	return "?/createCollection";
+});
 const branches = $derived(data.branches ?? []);
 const defaultBranch = $derived(data.defaultBranch ?? "");
 const activeBranch = $derived(data.selection?.branch ?? defaultBranch);
@@ -56,7 +63,7 @@ function _selectRepository(event: Event) {
 		installation: String(repository.installationId),
 		repository: repository.fullName,
 	});
-	if (repository?.defaultBranch) query.set("branch", repository.defaultBranch);
+	if (repository.defaultBranch) query.set("branch", repository.defaultBranch);
 	_selectingRepository = true;
 	void goto(`/cms?${query}`);
 }
@@ -123,23 +130,22 @@ async function _onBranchCreated(branchName: string) {
       {#if data.selection}
         <a
           href={`/cms/tree?${query}`}
-          class="inline-flex items-center gap-1.5 text-xs font-semibold rounded-full border bg-card px-3.5 py-2 text-foreground hover:bg-muted transition-all shadow-xs"
+          class="btn btn-sm preset-outlined-surface-200-800 rounded-full gap-1.5 text-xs font-semibold hover:preset-tonal shadow-xs"
         >
           <FolderOpen size={14} class="text-primary-500" /> Repository Files
         </a>
-        <Button
+        <button
           type="button"
-          variant="outline"
-          class="gap-1.5 text-xs font-semibold rounded-full"
+          class="btn btn-sm preset-outlined-surface-200-800 rounded-full gap-1.5 text-xs font-semibold hover:preset-tonal"
           onclick={() => (_createFolderOpen = true)}
         >
           <FolderPlus size={14} /> New Folder
-        </Button>
+        </button>
       {/if}
-      <div class="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-xs font-bold shadow-xs hover:border-primary-500/30 transition-all">
+      <div class="badge preset-outlined-surface-200-800 gap-2 px-4 py-2 text-xs font-bold shadow-xs">
         <Layers size={16} class="text-primary-500" />
-        <span class="text-muted-foreground">Collections:</span>
-        <span class="text-foreground">{_collectionCount}</span>
+        <span class="opacity-70">Collections:</span>
+        <span>{_collectionCount}</span>
       </div>
     </div>
   </header>
@@ -154,32 +160,41 @@ async function _onBranchCreated(branchName: string) {
         <label class="text-xs font-bold uppercase tracking-wider text-muted-foreground" for="repo-select"
           >Active Repository</label
         >
-        <select
-          id="repo-select"
-          class="select w-full font-semibold bg-background border border-border rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
-          onchange={_selectRepository}
-          disabled={_selectingRepository}
-          aria-busy={_selectingRepository}
-          value={data.selection
-            ? `${data.selection.installationId}:${data.selection.repository}`
-            : ""}
-        >
-          <option value=""
-            >{_selectingRepository
-              ? "Opening repository..."
-              : "Select a GitHub Repository"}</option
+        <div class="relative">
+          <select
+            id="repo-select"
+            class="select w-full appearance-none font-semibold bg-background border border-border rounded-xl pl-3 pr-9 py-2.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+            onchange={_selectRepository}
+            disabled={_selectingRepository}
+            aria-busy={_selectingRepository}
+            value={data.selection
+              ? `${data.selection.installationId}:${data.selection.repository}`
+              : ""}
           >
-          {#each repositories as repository}
-            <option
-              value={`${repository.installationId}:${repository.fullName}`}
-            >
-              {repository.fullName} ({repository.accountLogin})
+            <option value="">
+              {#if _selectingRepository}
+                Opening repository...
+              {:else}
+                Select a GitHub Repository
+              {/if}
             </option>
-          {/each}
-        </select>
+            {#each repositories as repository}
+              <option
+                value={`${repository.installationId}:${repository.fullName}`}
+              >
+                {repository.fullName} ({repository.accountLogin})
+              </option>
+            {/each}
+          </select>
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+        </div>
       </div>
-      <a class="btn bg-muted border hover:bg-muted/80 text-foreground font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs transition-colors shrink-0" href="/github/install">
-        <Settings size={14} class="mr-2 inline" /> Install on GitHub
+      <a class="btn preset-tonal font-semibold text-xs py-2.5 px-4 shadow-xs shrink-0" href="/github/install">
+        <Settings size={14} /> Install on GitHub
       </a>
     </div>
     {#if data.selection}
@@ -191,7 +206,7 @@ async function _onBranchCreated(branchName: string) {
           </div>
           <div class="relative flex-1 min-w-[12rem] max-w-sm">
             <select
-              class="select w-full font-mono text-xs font-semibold bg-background border border-border rounded-lg pl-2 pr-7 py-1.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all appearance-none"
+              class="select w-full font-mono text-xs font-semibold bg-background border border-border rounded-lg pl-2.5 pr-7 py-1.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all appearance-none"
               onchange={_selectBranch}
               disabled={_selectingBranch || branches.length === 0}
               aria-busy={_selectingBranch}
@@ -202,30 +217,29 @@ async function _onBranchCreated(branchName: string) {
               {:else}
                 {#each branches as branch (branch.name)}
                   <option value={branch.name}>
-                    {branch.name}{branch.isDefault ? " (default)" : ""}
+                    {branch.name}{#if branch.isDefault} (default){/if}
                   </option>
                 {/each}
               {/if}
             </select>
-            <GitBranch
-              size={11}
+            <ChevronDown
+              size={13}
+              aria-hidden="true"
               class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
           </div>
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            class="h-7 gap-1 rounded-lg text-[11px] font-semibold"
+            class="btn btn-sm preset-outlined-surface-200-800 h-7 gap-1 text-[11px] font-semibold hover:preset-tonal"
             onclick={() => (_createBranchOpen = true)}
             disabled={!data.selection.installationId}
           >
             <GitFork size={12} /> New branch
-          </Button>
+          </button>
         </div>
         <a
           href={`/cms/tree?${query}`}
-          class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90 transition-all shrink-0"
+          class="btn btn-sm preset-filled gap-2 text-xs font-bold shadow-xs shrink-0"
         >
           <FolderOpen size={14} /> Browse Repository Tree &rarr;
         </a>
@@ -238,12 +252,12 @@ async function _onBranchCreated(branchName: string) {
       <div class="flex items-start gap-3">
         <CircleAlert class="mt-0.5 shrink-0 text-warning-500" size={20} />
         <div>
-          <p class="font-bold text-warning-800 dark:text-warning-350">Some GitHub repositories are unavailable</p>
+          <p class="font-bold text-warning-800 dark:text-warning-300">Some GitHub repositories are unavailable</p>
           {#each _repositoryWarnings as warning}
             <p class="mt-1 text-sm text-warning-700 dark:text-warning-400">{warning}</p>
           {/each}
           <a
-            class="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-warning-600 dark:text-warning-450 hover:underline"
+            class="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-warning-600 dark:text-warning-400 hover:underline"
             href="/github/install">Review GitHub access &rarr;</a
           >
         </div>
@@ -259,18 +273,26 @@ async function _onBranchCreated(branchName: string) {
         <FolderOpen size={30} />
       </div>
       <h2 class="mt-5 text-xl font-bold text-foreground">
-        {_installationCount === 0
-          ? "Install the GitHub App"
-          : "Mount your GitHub Workspace"}
+        {#if _installationCount === 0}
+          Install the GitHub App
+        {:else}
+          Mount your GitHub Workspace
+        {/if}
       </h2>
       <p class="mx-auto mt-2 max-w-lg text-sm text-muted-foreground leading-relaxed">
-        {_installationCount === 0
-          ? "Link LightCMS to your GitHub account to grant repository access. You can configure which repositories LightCMS can access at any time."
-          : `Pick your own repo from the dropdown .`}
+        {#if _installationCount === 0}
+          Link LightCMS to your GitHub account to grant repository access. You can configure which repositories LightCMS can access at any time.
+        {:else}
+          Pick your own repo from the dropdown.
+        {/if}
       </p>
       {#if _installationCount === 0 || _repositoryCount === 0}
         <a class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs mt-6 hover:opacity-90 transition-all" href="/github/install">
-          {!_installationCount ? "Connect to GitHub" : "Review repository access"}
+          {#if _installationCount === 0}
+            Connect to GitHub
+          {:else}
+            Review repository access
+          {/if}
         </a>
       {/if}
     </div>

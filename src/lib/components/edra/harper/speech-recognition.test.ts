@@ -247,13 +247,17 @@ describe("createSpeechRecognition", () => {
     }
 
     const stopTrack = vi.fn();
-    const currentWindow = typeof window !== "undefined" ? window : ({} as typeof window);
-    stubGlobal("window", {
-      ...currentWindow,
+    const stubbedWindow: Record<string, unknown> = {
       AudioContext: FakeAudioContext,
-      addEventListener: currentWindow.addEventListener ?? vi.fn(),
-      removeEventListener: currentWindow.removeEventListener ?? vi.fn(),
-    });
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    if (typeof window !== "undefined") {
+      Object.setPrototypeOf(stubbedWindow, window);
+      stubbedWindow.addEventListener = window.addEventListener.bind(window);
+      stubbedWindow.removeEventListener = window.removeEventListener.bind(window);
+    }
+    stubGlobal("window", stubbedWindow);
     stubGlobal("navigator", {
       mediaDevices: {
         getUserMedia: vi.fn(async () => ({

@@ -27,7 +27,9 @@ let textareaEl: HTMLTextAreaElement | undefined = $state();
 
 const slug = $derived(buildSlug(title));
 const wordCount = $derived(countWords(body));
-const markdownDocument = $derived(buildMarkdownDocument(title, author, selectedTags, body));
+const markdownDocument = $derived(
+	buildMarkdownDocument(title, author, selectedTags, body),
+);
 
 function buildSlug(rawTitle: string): string {
 	const cleaned = rawTitle

@@ -350,8 +350,6 @@ export function createSpeechRecognition(
           cleanupAudioNodes();
         }
       }
-
-      // Fallback: MediaRecorder
       fallbackAudioChunks = [];
       const supportedMime = getSupportedAudioMimeType();
       const recorderOptions: MediaRecorderOptions = {};

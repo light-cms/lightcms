@@ -2,6 +2,19 @@ import { isNotFoundError, wrapGitHubError } from "./errors";
 import { assertRepositoryPath, decodeContent, parseRepository } from "./helpers";
 import type { GitHubClient, Repository, RepositoryDirectoryEntry, RepositoryFile } from "./types";
 
+export async function getDefaultBranch(
+  client: GitHubClient,
+  repository: Repository,
+): Promise<string> {
+  const { owner, repo } = parseRepository(repository);
+  try {
+    const response = await client.rest.repos.get({ owner, repo });
+    return response.data.default_branch;
+  } catch (error) {
+    wrapGitHubError("get default branch", error);
+  }
+}
+
 export async function listRepositories(client: GitHubClient) {
   try {
     const repositories = await client.paginate(client.rest.apps.listReposAccessibleToInstallation, {

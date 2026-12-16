@@ -44,3 +44,5 @@ session-ses_08e9.md
 .devtools-oxc
 anti-slop/
 DESIGN.md
+.freebuff/
+.cache/ansible-environments/

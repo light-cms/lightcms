@@ -1,6 +1,6 @@
 <script lang="ts">
-import { localizeHref } from "#lib/i18n";
 import { onMount } from "svelte";
+import { localizeHref } from "#lib/i18n";
 import { browser } from "$app/env";
 
 interface Props {

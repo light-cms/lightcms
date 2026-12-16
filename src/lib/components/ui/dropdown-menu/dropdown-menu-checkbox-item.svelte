@@ -1,10 +1,9 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
 import MinusIcon from "@lucide/svelte/icons/minus";
-import { cn } from "#lib/utils";
 import { DropdownMenu as DropdownMenuPrimitive } from "bits-ui";
 import type { Snippet } from "svelte";
-import { type WithoutChildrenOrChild } from "#lib/utils";
+import { cn, type WithoutChildrenOrChild } from "#lib/utils";
 
 let {
 	ref = $bindable(null),

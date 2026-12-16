@@ -1,70 +1,72 @@
-import { error, isHttpError, redirect } from "@sveltejs/kit";
+import { error, isHttpError, redirect, type Cookies } from "@sveltejs/kit";
 import { db } from "#lib/server/db";
 import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
 import { verifyGitHubInstallState } from "#lib/server/github-install-state";
 import { canUserAdministerInstallation, getAccountLogin } from "#lib/server/github-user-access";
 import { captureServerEvent } from "#lib/server/posthog";
-import type { RequestHandler } from "$types";
+import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = async ({ cookies, locals, url }) => {
-  if (!locals.session) throw redirect(302, "/auth");
+const INSTALL_STATE_COOKIE = "lightcms_github_install_state";
+const SETUP_ROUTE_PATH = "/github/setup";
+const SETUP_FAILED_MESSAGE =
+  "GitHub installation setup failed. Verify the GitHub App configuration and try again.";
 
-  const setupAction = url.searchParams.get("setup_action");
-  if (setupAction === "request") {
-    throw redirect(303, "/cms");
-  }
+function parseInstallationId(raw: string | null): number | null {
+  if (raw === null) return null;
+  if (!/^[0-9]+$/.test(raw)) return null;
 
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed)) return null;
+  if (parsed <= 0) return null;
+
+  return parsed;
+}
+
+async function consumeInstallState(
+  cookies: Cookies,
+  url: URL,
+  userId: string,
+  webhookSecret: string,
+): Promise<boolean> {
   const receivedState = url.searchParams.get("state") ?? "";
-  const cookieState = cookies.get("lightcms_github_install_state") ?? "";
-  const webhookSecret = process.env.GITHUB_WEBHOOK_SECRET!;
+  const cookieState = cookies.get(INSTALL_STATE_COOKIE) ?? "";
 
-  const isStateValid = verifyGitHubInstallState(
-    cookieState,
-    receivedState,
-    locals.session.userId,
-    webhookSecret,
+  const isValid = await verifyGitHubInstallState(cookieState, receivedState, userId, webhookSecret);
+  cookies.delete(INSTALL_STATE_COOKIE, { path: SETUP_ROUTE_PATH });
+
+  return isValid;
+}
+
+async function authorizeSetup(
+  userId: string,
+  installationId: number,
+  isStateValid: boolean,
+): Promise<void> {
+  if (isStateValid) return;
+
+  const canAdminister = await canUserAdministerInstallation(userId, installationId);
+  if (canAdminister) return;
+
+  throw error(
+    403,
+    "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
   );
+}
 
-  cookies.delete("lightcms_github_install_state", { path: "/github/setup" });
-
-  const installationIdParam = url.searchParams.get("installation_id");
-  const installationId = Number(installationIdParam);
-  if (
-    installationIdParam === null ||
-    !/^[0-9]+$/.test(installationIdParam) ||
-    !Number.isSafeInteger(installationId) ||
-    installationId <= 0
-  ) {
-    throw error(400, "A valid GitHub installation ID is required.");
-  }
-
-  const isAuthorized =
-    isStateValid || (await canUserAdministerInstallation(locals.session.userId, installationId));
-
-  if (!isAuthorized) {
-    throw error(
-      403,
-      "Sign in with the GitHub account that can administer this installation, or re-authenticate your GitHub account.",
-    );
-  }
-
+async function syncInstallationRecord(userId: string, installationId: number): Promise<void> {
   try {
     const response = await getGitHubApp().octokit.rest.apps.getInstallation({
       installation_id: installationId,
     });
-    const accountLogin = getAccountLogin(response.data.account ?? {});
+    const accountLogin = getAccountLogin(response.data.account);
     if (!accountLogin) {
       throw error(500, "The GitHub installation account could not be identified.");
     }
 
     await db
       .insert(githubInstallation)
-      .values({
-        userId: locals.session.userId,
-        installationId,
-        accountLogin,
-      })
+      .values({ userId, installationId, accountLogin })
       .onConflictDoUpdate({
         target: [githubInstallation.userId, githubInstallation.installationId],
         set: { accountLogin },
@@ -72,12 +74,36 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   } catch (cause) {
     if (isHttpError(cause)) throw cause;
     console.error("GitHub setup failed:", cause);
-    throw error(
-      500,
-      "GitHub installation setup failed. Verify the GitHub App configuration and try again.",
-    );
+    throw error(500, SETUP_FAILED_MESSAGE);
+  }
+}
+
+export const GET: RequestHandler = async ({ cookies, locals, url }) => {
+  if (!locals.session) throw redirect(302, "/auth");
+
+  if (url.searchParams.get("setup_action") === "request") {
+    throw redirect(303, "/cms");
   }
 
+  const webhookSecret = process.env.GITHUB_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    throw error(500, SETUP_FAILED_MESSAGE);
+  }
+
+  const isStateValid = await consumeInstallState(
+    cookies,
+    url,
+    locals.session.userId,
+    webhookSecret,
+  );
+
+  const installationId = parseInstallationId(url.searchParams.get("installation_id"));
+  if (installationId === null) {
+    throw error(400, "A valid GitHub installation ID is required.");
+  }
+
+  await authorizeSetup(locals.session.userId, installationId, isStateValid);
+  await syncInstallationRecord(locals.session.userId, installationId);
   await captureServerEvent(locals.session.userId, "github_installation_completed");
 
   throw redirect(303, "/cms");

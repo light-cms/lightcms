@@ -91,13 +91,15 @@ export const localeMetadata: Record<Locale, LocaleMeta> = {
 const localeSet = new Set<string>(locales);
 
 export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && localeSet.has(value);
+  if (typeof value !== "string") return false;
+  return localeSet.has(value);
 }
 
 const rtlLocales = new Set<string>(["ar", "he"]);
 
 export function getTextDirection(locale: string): "rtl" | "ltr" {
-  return rtlLocales.has(locale) ? "rtl" : "ltr";
+  if (rtlLocales.has(locale)) return "rtl";
+  return "ltr";
 }
 
 let serverLocaleGetter: (() => Locale | null) | null = null;
@@ -112,27 +114,19 @@ export function setServerRunWithLocale(runner: <T>(locale: Locale, fn: () => T) 
 }
 
 function getInitialClientLocale(): Locale {
-  if (browser) {
-    if (typeof window !== "undefined") {
-      if (window.location.pathname) {
-        return resolveLocaleFromPathname(window.location.pathname);
-      }
-    }
-  }
-  return baseLocale;
+  if (!browser) return baseLocale;
+  if (typeof window === "undefined") return baseLocale;
+  if (!window.location.pathname) return baseLocale;
+  return resolveLocaleFromPathname(window.location.pathname);
 }
 
 let clientLocale = $state<Locale>(getInitialClientLocale());
 
 export function getLocale(): Locale {
-  if (browser) {
-    return clientLocale;
-  }
+  if (browser) return clientLocale;
   if (serverLocaleGetter !== null) {
     const serverLocale = serverLocaleGetter();
-    if (serverLocale !== null) {
-      return serverLocale;
-    }
+    if (serverLocale !== null) return serverLocale;
   }
   return clientLocale;
 }
@@ -148,44 +142,48 @@ export function runWithLocale<T>(locale: Locale, fn: () => T): T {
   return fn();
 }
 
-export function resolveLocaleFromPathname(pathname: string): Locale {
-  const segments = pathname.split("/").filter(Boolean);
-  const first = segments[0];
-  if (first && isLocale(first)) {
-    return first;
+function extractLocalePrefix(pathname: string): Locale | null {
+  const firstSegment = pathname.split("/").find((segment) => segment.length > 0);
+  if (firstSegment && isLocale(firstSegment)) {
+    return firstSegment;
   }
-  return baseLocale;
+  return null;
+}
+
+export function resolveLocaleFromPathname(pathname: string): Locale {
+  return extractLocalePrefix(pathname) ?? baseLocale;
 }
 
 export function stripLocaleFromPathname(pathname: string): string {
-  const segments = pathname.split("/").filter(Boolean);
-  const first = segments[0];
-  if (first && isLocale(first)) {
-    const rest = pathname.slice(`/${first}`.length);
-    return rest.startsWith("/") ? rest : `/${rest}`;
-  }
-  return pathname;
+  const locale = extractLocalePrefix(pathname);
+  if (locale === null) return pathname;
+
+  const rest = pathname.slice(`/${locale}`.length);
+  if (rest.startsWith("/")) return rest;
+  return `/${rest}`;
+}
+
+const NON_LOCALIZABLE_PREFIXES = ["http://", "https://", "//", "mailto:", "#"] as const;
+
+function isNonLocalizableHref(href: string): boolean {
+  if (!href) return true;
+  return NON_LOCALIZABLE_PREFIXES.some((prefix) => href.startsWith(prefix));
 }
 
 export function localizeHref(href: string, options?: { locale?: string }): string {
-  const targetLocale = options?.locale ?? getLocale();
-  if (
-    !href ||
-    href.startsWith("http://") ||
-    href.startsWith("https://") ||
-    href.startsWith("//") ||
-    href.startsWith("mailto:") ||
-    href.startsWith("#")
-  ) {
-    return href;
-  }
+  if (isNonLocalizableHref(href)) return href;
 
+  const targetLocale = options?.locale ?? getLocale();
   const url = new URL(href, "http://localhost");
   const cleanPath = stripLocaleFromPathname(url.pathname);
 
   let localizedPath = cleanPath;
   if (targetLocale !== baseLocale) {
-    localizedPath = `/${targetLocale}${cleanPath === "/" ? "" : cleanPath}`;
+    if (cleanPath === "/") {
+      localizedPath = `/${targetLocale}`;
+    } else {
+      localizedPath = `/${targetLocale}${cleanPath}`;
+    }
   }
 
   return `${localizedPath}${url.search}${url.hash}`;

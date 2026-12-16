@@ -2,14 +2,14 @@ import { redirect } from "@sveltejs/kit";
 import { getGitHubApp } from "#lib/server/github-app";
 import { createGitHubInstallState } from "#lib/server/github-install-state";
 import { captureServerEvent } from "#lib/server/posthog";
-import type { RequestHandler } from "$types";
+import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   if (!locals.session) {
     throw redirect(302, "/auth");
   }
   const webhookSecret = process.env.GITHUB_WEBHOOK_SECRET!;
-  const state = createGitHubInstallState(locals.session.userId, webhookSecret);
+  const state = await createGitHubInstallState(locals.session.userId, webhookSecret);
 
   cookies.set("lightcms_github_install_state", state, {
     path: "/github/setup",

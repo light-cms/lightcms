@@ -3,15 +3,14 @@ import WandSparkles from "@lucide/svelte/icons/wand-sparkles";
 import { Button } from "#lib/components/ui/button/index";
 import { Separator } from "#lib/components/ui/separator/index";
 import { cn } from "#lib/utils";
+import { commands } from "../../commands/index";
 import MicButton from "../../harper/MicButton.svelte";
-import { addAIHighlight } from "../../tiptap/index";
+import { addAIHighlight, getEditor } from "../../tiptap/index";
+import { useAiEnabled } from "../hooks/useAiEnabled.svelte";
+import { useCommandState } from "../hooks/useCommandState.svelte";
 import Tooltip from "./Tooltip.svelte";
 import Colors from "./tools/Colors.svelte";
 import Export from "./tools/Export.svelte";
-import { commands } from "../../commands/index";
-import { getEditor } from "../../tiptap/index";
-import { useAiEnabled } from "../hooks/useAiEnabled.svelte";
-import { useCommandState } from "../hooks/useCommandState.svelte";
 
 interface Props {
 	class?: string;

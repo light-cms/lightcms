@@ -1,11 +1,10 @@
 <script lang="ts">
-import { Button } from "#lib/components/ui/button";
-import { localizeHref } from "#lib/i18n";
 import GitBranch from "@lucide/svelte/icons/git-branch";
 import Heart from "@lucide/svelte/icons/heart";
 import Mail from "@lucide/svelte/icons/mail";
 import MessageCircle from "@lucide/svelte/icons/message-circle";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
+import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { SITE } from "#lib/seo";
 
@@ -54,7 +53,7 @@ const footerActions: FooterAction[] = [
   <p class="eyebrow font-semibold text-primary">{m.about_eyebrow()}</p>
 
   <article
-    class="mt-6 space-y-6 rounded-xl border border-border bg-card p-6 text-card-foreground leading-7 shadow-xs sm:p-8"
+    class="card preset-outlined-surface-200-800 bg-card mt-6 space-y-6 p-6 leading-7 shadow-xs sm:p-8"
   >
     <header class="space-y-2">
       <h1 id="about-title" class="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -110,19 +109,18 @@ const footerActions: FooterAction[] = [
       <li><a href="/privacy" class="underline hover:text-foreground">{m.about_action_privacy()}</a></li>
     </ul>
 
-    <footer class="space-y-4 border-t border-border pt-6">
+    <footer class="space-y-4 border-t border-surface-200-800 pt-6">
       <nav class="flex flex-wrap gap-3" aria-label="About page links">
         {#each footerActions as action (action.href)}
-          <Button
+          <a
             href={action.href}
-            variant="outline"
-            class="gap-2"
+            class="btn preset-outlined-surface-200-800 gap-2 hover:preset-tonal"
             target={action.external ? "_blank" : undefined}
             rel={action.external ? "noopener noreferrer" : undefined}
           >
             <action.icon size={15} />
             {action.label()}
-          </Button>
+          </a>
         {/each}
       </nav>
 

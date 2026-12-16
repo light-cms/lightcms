@@ -49,10 +49,15 @@ describe("createAssemblyAiTranscriptionModel", () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ upload_url: "https://cdn.assemblyai.com/upload/123" }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
+        new Response(
+          JSON.stringify({
+            upload_url: "https://cdn.assemblyai.com/upload/123",
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        ),
       )
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ id: "tx-1", status: "queued" }), {
@@ -133,13 +138,22 @@ describe("createAssemblyAiTranscriptionModel", () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ upload_url: "https://cdn.assemblyai.com/upload/999" }), {
-          status: 200,
-        }),
+        new Response(
+          JSON.stringify({
+            upload_url: "https://cdn.assemblyai.com/upload/999",
+          }),
+          {
+            status: 200,
+          },
+        ),
       )
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ id: "tx-err", status: "error", error: "Unsupported audio codec" }),
+          JSON.stringify({
+            id: "tx-err",
+            status: "error",
+            error: "Unsupported audio codec",
+          }),
           { status: 200 },
         ),
       );

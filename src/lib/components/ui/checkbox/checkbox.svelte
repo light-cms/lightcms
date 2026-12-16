@@ -1,9 +1,8 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
 import MinusIcon from "@lucide/svelte/icons/minus";
-import { cn } from "#lib/utils";
 import { Checkbox as CheckboxPrimitive } from "bits-ui";
-import { type WithoutChildrenOrChild } from "#lib/utils";
+import { cn, type WithoutChildrenOrChild } from "#lib/utils";
 
 let {
 	ref = $bindable(null),

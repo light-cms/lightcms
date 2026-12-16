@@ -12,27 +12,21 @@ import Save from "@lucide/svelte/icons/save";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
+import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
+import { onMount, untrack } from "svelte";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
-import { DEFAULT_FRONTMATTER_FIELD_LABELS } from "#lib/components/cms/frontmatter.types";
-import SaveStatus from "#lib/components/cms/SaveStatus.svelte";
-import { Edra } from "#lib/components/edra/shadcn";
-import { Button } from "#lib/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#lib/components/ui/dialog";
-import { Input } from "#lib/components/ui/input";
-import { Label } from "#lib/components/ui/label";
-import { Separator } from "#lib/components/ui/separator";
-import { Textarea } from "#lib/components/ui/textarea";
-import { isUnderscoreFile } from "#lib/schemas/entry";
-import { enhance } from "$app/forms";
-import { onMount, untrack } from "svelte";
 import {
+	DEFAULT_FRONTMATTER_FIELD_LABELS,
 	type FrontmatterRow,
 	frontmatterRecordToRows,
 	frontmatterRowsToRecord,
 } from "#lib/components/cms/frontmatter.types";
-import { createEditor } from "#lib/components/edra/shadcn";
+import SaveStatus from "#lib/components/cms/SaveStatus.svelte";
+import { createEditor, Edra } from "#lib/components/edra/shadcn";
 import type { EdraEditorProps } from "#lib/components/edra/shadcn/editor";
+import { isUnderscoreFile } from "#lib/schemas/entry";
+import { enhance } from "$app/forms";
 import { goto } from "$app/navigation";
 
 interface EditorFile {
@@ -313,7 +307,7 @@ onMount(() => {
       <button
         type="button"
         onclick={handleCloseFile}
-        class="inline-flex size-9 items-center justify-center rounded-xl border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all cursor-pointer"
+        class="btn-icon preset-outlined-surface-200-800 hover:preset-tonal"
         title={backTitle}
       >
         <ArrowLeft size={16} />
@@ -333,7 +327,7 @@ onMount(() => {
         </div>
         <h1 class="text-xl font-black text-foreground sm:text-2xl flex items-center gap-2">
           {displayHeading}
-          <span class="text-xs font-mono font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded border">
+          <span class="badge preset-tonal font-mono font-normal">
             {file.path}
           </span>
         </h1>
@@ -343,41 +337,45 @@ onMount(() => {
       <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
       {#if moveUrl}
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          class="text-muted-foreground hover:bg-muted hover:text-foreground rounded-xl"
+          class="btn-icon hover:preset-tonal"
           title="Move or rename file"
           onclick={() => (moveDialogOpen = true)}
         >
           <FolderInput size={16} />
-        </Button>
+        </button>
       {/if}
 
       {#if deleteUrl}
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          class="text-destructive hover:bg-destructive/10 rounded-xl"
+          class="btn-icon hover:preset-tonal-error text-error-500"
           title="Delete file"
           onclick={() => (deleteDialogOpen = true)}
         >
           <Trash2 size={16} />
-        </Button>
+        </button>
       {/if}
 
-      <Button
+      <button
         type="submit"
         form="workspace-save-form"
-        class="gap-1.5 text-xs font-semibold rounded-xl"
+        class="btn btn-sm preset-filled gap-1.5 font-semibold"
         disabled={isSaving}
       >
         {#if isSaving}
-          <LoaderCircle size={14} class="animate-spin" /> Saving...
+          <Progress class="w-fit items-center" value={null}>
+            <Progress.Circle class="[--size:--spacing(3.5)] [--thickness:2px]">
+              <Progress.CircleTrack />
+              <Progress.CircleRange />
+            </Progress.Circle>
+          </Progress>
+          Saving...
         {:else}
           <Save size={14} /> Save
         {/if}
-      </Button>
+      </button>
     </div>
   </header>
 
@@ -474,7 +472,7 @@ onMount(() => {
 
   <!-- Front Matter Editor -->
   {#if file.isMarkdown}
-    <div class="rounded-xl border border-border/80 bg-card/40 p-4 sm:p-5 shadow-2xs">
+    <div class="card preset-outlined-surface-200-800 p-4 sm:p-5 shadow-2xs">
       <FrontmatterEditor
         bind:rows={frontmatterRows}
         onchange={() => (hasUnsavedChanges = true)}
@@ -488,50 +486,44 @@ onMount(() => {
       <div class="flex flex-wrap items-center gap-3">
         <h3 class="text-lg font-medium">Content</h3>
         {#if file.isMarkdown}
-          <fieldset class="flex rounded-md border border-input">
-            <Button
+          <fieldset class="btn-group preset-outlined-surface-200-800 p-0.5">
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onclick={switchToRich}
               disabled={editorMode === "rich"}
               aria-pressed={editorMode === "rich"}
-              class="gap-1.5 rounded-r-none border-r border-input"
+              class="btn btn-sm gap-1.5 {editorMode === 'rich' ? 'preset-tonal' : 'hover:preset-tonal'}"
             >
               <Type class="h-4 w-4" />
               <span class="hidden sm:inline">Rich Text</span>
-            </Button>
-            <Button
+            </button>
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
               onclick={switchToMarkdown}
               disabled={editorMode === "markdown"}
               aria-pressed={editorMode === "markdown"}
-              class="gap-1.5 rounded-l-none"
+              class="btn btn-sm gap-1.5 {editorMode === 'markdown' ? 'preset-tonal' : 'hover:preset-tonal'}"
             >
               <FileCode class="h-4 w-4" />
               <span class="hidden sm:inline">Markdown</span>
-            </Button>
+            </button>
           </fieldset>
         {/if}
       </div>
 
-      <Button
+      <button
         type="button"
-        variant="ghost"
-        size="sm"
-        class="gap-1.5 shrink-0"
+        class="btn btn-sm hover:preset-tonal gap-1.5 shrink-0"
         onclick={() => (contentFullscreen = true)}
         aria-expanded={contentFullscreen}
         aria-controls="editor-pane"
       >
         <Maximize class="h-4 w-4" />
         Fullscreen
-      </Button>
+      </button>
     </div>
 
-    <Separator />
+    <hr class="hr" />
 
     <!-- Main Editor Pane -->
     <div
@@ -580,36 +572,27 @@ onMount(() => {
           <div class="ml-auto flex min-w-0 items-center gap-2">
             <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
-            <Button
+            <button
               type="submit"
               form="workspace-save-form"
-              size="sm"
-              class="gap-1.5"
+              class="btn btn-sm preset-filled gap-1.5"
               disabled={isSaving}
             >
               <Save class="h-4 w-4" />
               <span class="hidden sm:inline">
                 {#if isSaving}Saving...{:else}Save{/if}
               </span>
-              <kbd
-                class="hidden rounded border bg-background px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground sm:inline"
-                >⌘S</kbd
-              >
-            </Button>
-            <Button
+              <kbd class="kbd hidden sm:inline">⌘S</kbd>
+            </button>
+            <button
               type="button"
-              variant="ghost"
-              size="sm"
-              class="gap-1.5"
+              class="btn btn-sm hover:preset-tonal gap-1.5"
               onclick={() => (contentFullscreen = false)}
             >
               <Minimize class="h-4 w-4" />
               <span class="hidden sm:inline">Exit</span>
-              <kbd
-                class="hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground sm:inline"
-                >Esc</kbd
-              >
-            </Button>
+              <kbd class="kbd hidden sm:inline">Esc</kbd>
+            </button>
           </div>
         </div>
       {/if}
@@ -638,9 +621,9 @@ onMount(() => {
             <Edra.DragHandle />
           </Edra>
         {:else if file.isMarkdown && editorMode === "markdown"}
-          <Textarea
+          <textarea
             id="workspace-markdown-editor"
-            class="font-mono text-sm flex-1 min-h-0 w-full resize-none border-0 focus-visible:ring-0 px-4 py-4 sm:px-8 {contentFullscreen
+            class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
               : 'min-h-[400px] h-[550px]'}"
             value={rawMarkdown}
@@ -650,11 +633,11 @@ onMount(() => {
               hasUnsavedChanges = true;
             }}
             placeholder="Write markdown..."
-          />
+          ></textarea>
         {:else}
-          <Textarea
+          <textarea
             id="workspace-markdown-editor"
-            class="font-mono text-sm flex-1 min-h-0 w-full resize-none border-0 focus-visible:ring-0 px-4 py-4 sm:px-8 {contentFullscreen
+            class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
               : 'min-h-[400px] h-[550px]'}"
             value={bodyContent}
@@ -663,7 +646,7 @@ onMount(() => {
               hasUnsavedChanges = true;
             }}
             placeholder="File content..."
-          />
+          ></textarea>
         {/if}
       </div>
 
@@ -696,28 +679,28 @@ onMount(() => {
     </div>
 
     <!-- Bottom Actions Card Footer (matching screenshot [Cancel] & [Save entry]) -->
-    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-border/50 pt-4">
+    <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-surface-200-800 pt-4">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button
-          variant="outline"
+        <button
+          class="btn preset-outlined-surface-200-800"
           type="button"
           onclick={handleCloseFile}
         >
           Cancel
-        </Button>
-        <span class="text-xs text-muted-foreground">
+        </button>
+        <span class="text-xs opacity-75">
           Stored at <code class="font-mono break-all">{file.path}</code>
           {#if file.sha}
-            &middot; <span class="font-mono text-[11px] text-muted-foreground/60">SHA: {file.sha.slice(0, 7)}</span>
+            &middot; <span class="font-mono text-[11px] opacity-60">SHA: {file.sha.slice(0, 7)}</span>
           {/if}
         </span>
       </div>
 
       <div class="flex items-center gap-2 justify-end">
-        <Button
+        <button
           type="submit"
           form="workspace-save-form"
-          class="gap-2"
+          class="btn preset-filled gap-2"
           disabled={isSaving}
         >
           {#if isSaving}
@@ -727,7 +710,7 @@ onMount(() => {
             <Save size={16} />
             <span>Save entry</span>
           {/if}
-        </Button>
+        </button>
       </div>
     </div>
   </div>
@@ -735,76 +718,106 @@ onMount(() => {
 
 <!-- Delete File Confirmation Dialog -->
 {#if deleteUrl}
-  <Dialog bind:open={deleteDialogOpen}>
-    <DialogContent class="sm:max-w-md">
-      <form method="POST" action={deleteUrl} class="space-y-4">
-        <DialogHeader>
-          <DialogTitle>Delete File</DialogTitle>
-          <DialogDescription>
-            Are you sure you want to delete <span class="font-mono font-bold text-foreground">{activeFilename}</span>?
-            This will commit the deletion to the repository.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="flex gap-2 justify-end">
-          <DialogClose>
-            {#snippet child({ props })}
-              <Button {...props} variant="outline">Cancel</Button>
-            {/snippet}
-          </DialogClose>
-          <Button type="submit" variant="destructive">Confirm Delete</Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
+  <Dialog open={deleteDialogOpen} onOpenChange={(details) => (deleteDialogOpen = details.open)}>
+    <Portal>
+      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
+          <form method="POST" action={deleteUrl} class="space-y-4">
+            <header class="flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <Dialog.Title class="text-lg font-bold">Delete File</Dialog.Title>
+                <Dialog.Description class="text-sm opacity-75">
+                  Are you sure you want to delete <span class="font-mono font-bold text-foreground">{activeFilename}</span>?
+                  This will commit the deletion to the repository.
+                </Dialog.Description>
+              </div>
+              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+                <X class="size-4" />
+              </Dialog.CloseTrigger>
+            </header>
+            <footer class="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                class="btn preset-outlined-surface-200-800"
+                onclick={() => (deleteDialogOpen = false)}
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn preset-filled-error-500">Confirm Delete</button>
+            </footer>
+          </form>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </Portal>
   </Dialog>
 {/if}
 
 <!-- Move File Dialog -->
 {#if moveUrl}
-  <Dialog bind:open={moveDialogOpen}>
-    <DialogContent class="sm:max-w-md">
-      <form method="POST" action={moveUrl} class="space-y-4">
-        <DialogHeader>
-          <DialogTitle>Move or Rename File</DialogTitle>
-          <DialogDescription>
-            Change the folder location or filename for this file.
-          </DialogDescription>
-        </DialogHeader>
-        <div class="space-y-3 py-2">
-          <div class="rounded-xl border bg-muted/40 p-3 text-xs space-y-1">
-            <div class="text-muted-foreground">Current path:</div>
-            <div class="font-mono font-semibold text-foreground truncate">
-              {file.path}
+  <Dialog open={moveDialogOpen} onOpenChange={(details) => (moveDialogOpen = details.open)}>
+    <Portal>
+      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
+          <form method="POST" action={moveUrl} class="space-y-4">
+            <header class="flex items-start justify-between gap-4">
+              <div class="space-y-1">
+                <Dialog.Title class="text-lg font-bold">Move or Rename File</Dialog.Title>
+                <Dialog.Description class="text-sm opacity-75">
+                  Change the folder location or filename for this file.
+                </Dialog.Description>
+              </div>
+              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+                <X class="size-4" />
+              </Dialog.CloseTrigger>
+            </header>
+            <div class="space-y-3 py-2">
+              <div class="card preset-tonal p-3 text-xs space-y-1">
+                <div class="opacity-70">Current path:</div>
+                <div class="font-mono font-semibold truncate">
+                  {file.path}
+                </div>
+              </div>
+
+              <label class="label">
+                <span class="label-text">Destination Folder</span>
+                <input
+                  id="destination-folder"
+                  name="destinationFolder"
+                  class="input"
+                  bind:value={destinationFolder}
+                  placeholder="Leave blank for root, or specify folder"
+                  autocomplete="off"
+                />
+              </label>
+
+              <label class="label">
+                <span class="label-text">Filename</span>
+                <input
+                  id="new-filename"
+                  name="newFilename"
+                  class="input"
+                  bind:value={newFilename}
+                  required
+                  autocomplete="off"
+                />
+              </label>
             </div>
-          </div>
 
-          <div class="space-y-1.5">
-            <Label for="destination-folder">Destination Folder</Label>
-            <Input
-              id="destination-folder"
-              name="destinationFolder"
-              bind:value={destinationFolder}
-              placeholder="Leave blank for root, or specify folder"
-              autocomplete="off"
-            />
-          </div>
-
-          <div class="space-y-1.5">
-            <Label for="new-filename">Filename</Label>
-            <Input
-              id="new-filename"
-              name="newFilename"
-              bind:value={newFilename}
-              required
-              autocomplete="off"
-            />
-          </div>
-        </div>
-
-        <DialogFooter class="flex gap-2 justify-end">
-          <Button type="button" variant="outline" onclick={() => (moveDialogOpen = false)}>Cancel</Button>
-          <Button type="submit">Move File</Button>
-        </DialogFooter>
-      </form>
-    </DialogContent>
+            <footer class="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                class="btn preset-outlined-surface-200-800"
+                onclick={() => (moveDialogOpen = false)}
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn preset-filled">Move File</button>
+            </footer>
+          </form>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </Portal>
   </Dialog>
 {/if}

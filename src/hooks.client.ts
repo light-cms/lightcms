@@ -2,7 +2,9 @@ import type { HandleClientError } from "@sveltejs/kit/hooks";
 import posthog from "posthog-js";
 import { captureLog } from "#lib/client/logging";
 import { initBrowserTracing, startSpan } from "#lib/client/tracing";
+import { POSTHOG_INGEST_PATH, resolvePostHogConfig } from "#lib/posthog-config";
 import { dev } from "$app/env";
+import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from "$app/env/public";
 
 let posthogInitialized = false;
 
@@ -18,14 +20,17 @@ function describeError(error: unknown): string {
 }
 
 export function init() {
-  const key = "phc_AS2JXQsqEwNNreH5kra5Eefd5TijExE5eiLfwdzXLhPg";
-  // Production goes through the same-origin rewrites in vercel.json so ad blockers don't drop events.
-  // The dev server has no such proxy, so it talks to PostHog directly.
-  const host = dev ? "https://us.i.posthog.com" : "/ingest";
-  posthog.init(key, {
-    api_host: host,
-    ui_host: "https://us.posthog.com",
-    defaults: "2026-05-30",
+  const { apiKey, uiHost } = resolvePostHogConfig({
+    PUBLIC_POSTHOG_PROJECT_TOKEN,
+    PUBLIC_POSTHOG_HOST,
+  });
+
+  posthog.init(apiKey, {
+    api_host: POSTHOG_INGEST_PATH,
+    ui_host: uiHost,
+    defaults: "2026-08-30",
+    capture_pageview: "history_change",
+    capture_pageleave: "if_capture_pageview",
     person_profiles: "always",
     tracing_headers: [window.location.hostname],
     capture_exceptions: {
@@ -41,12 +46,14 @@ export function init() {
   posthogInitialized = true;
 
   initBrowserTracing({
-    posthogKey: key,
-    posthogHost: host,
+    posthogKey: apiKey,
+    posthogHost: POSTHOG_INGEST_PATH,
   });
 }
 
 export const handleError: HandleClientError = ({ kind, error }) => {
+  console.error(error);
+
   if (kind !== "unknown") {
     return;
   }
