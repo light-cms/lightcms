@@ -1,15 +1,5 @@
-/**
- * Browser-side JPG/PNG → WebP conversion using ImageMagick WASM.
- * Best-effort: returns the original File whenever conversion is unavailable or fails.
- */
-
-// ── Version pin (single source of truth) ────────────────────────────────
-
 const MAGICK_WASM_VERSION = "0.0.47";
 const MAGICK_WASM_BASE = `https://cdn.jsdelivr.net/npm/@imagemagick/magick-wasm@${MAGICK_WASM_VERSION}/dist`;
-
-// ── Minimal structural types (avoids importing types from a CDN URL, which ──
-//    TypeScript cannot resolve without an ambient declaration file) ─────────
 
 interface WasmImage {
   quality: number;
