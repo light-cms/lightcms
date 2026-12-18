@@ -1,5 +1,6 @@
 import Uppy from "@uppy/core";
 import XHRUpload from "@uppy/xhr-upload";
+import { convertImageToWebp } from "./image-convert";
 
 export interface UploadSelection {
   installationId: number;
@@ -63,7 +64,7 @@ function extractUploadErrorMessage(err: unknown, response?: unknown): string {
   return "Upload failed";
 }
 
-export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string> {
+export async function uploadFile(file: File, opts: UploadOptions = {}): Promise<string> {
   const {
     maxFileSize = 50 * 1024 * 1024,
     allowedFileTypes = ["image/*", "video/*", "audio/*"],
@@ -72,6 +73,7 @@ export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string
     selection,
   } = opts;
 
+  const fileToUpload = await convertImageToWebp(file);
   const targetEndpoint = buildUploadEndpoint(endpoint, selection);
 
   return new Promise((resolve, reject) => {
@@ -86,10 +88,10 @@ export function uploadFile(file: File, opts: UploadOptions = {}): Promise<string
     });
 
     const id = uppy.addFile({
-      name: file.name,
-      type: file.type,
-      data: file,
-      meta: { name: file.name, type: file.type },
+      name: fileToUpload.name,
+      type: fileToUpload.type,
+      data: fileToUpload,
+      meta: { name: fileToUpload.name, type: fileToUpload.type },
     });
 
     if (!id) {

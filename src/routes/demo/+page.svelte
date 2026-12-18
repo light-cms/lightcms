@@ -1,17 +1,19 @@
 <script lang="ts">
 import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
+import { convertImageToWebp } from "#lib/utils/image-convert";
 import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();
 
-function readFileAsDataUrl(file: File): Promise<string> {
+async function readFileAsDataUrl(file: File): Promise<string> {
+	const preparedFile = await convertImageToWebp(file);
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onload = () => resolve(String(reader.result));
 		reader.onerror = () =>
 			reject(reader.error ?? new Error("Could not read file."));
-		reader.readAsDataURL(file);
+		reader.readAsDataURL(preparedFile);
 	});
 }
 

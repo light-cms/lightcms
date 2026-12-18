@@ -12,6 +12,7 @@ import { toast } from "svelte-sonner";
 import { Button } from "#lib/components/ui/button";
 import { Input } from "#lib/components/ui/input";
 import { cn } from "#lib/utils";
+import { convertImageToWebp } from "#lib/utils/image-convert";
 import {
 	extractYouTubeId,
 	getYouTubeThumbnailUrl,
@@ -148,6 +149,7 @@ async function handleFiles(fileList: FileList | File[] | null | undefined) {
 			if (onUpload) {
 				src = await onUpload(file);
 			} else {
+				const preparedFile = await convertImageToWebp(file);
 				src = await new Promise<string>((resolve, reject) => {
 					const reader = new FileReader();
 					reader.onload = () => resolve(String(reader.result));
@@ -158,7 +160,7 @@ async function handleFiles(fileList: FileList | File[] | null | undefined) {
 							reject(new Error("Upload failed"));
 						}
 					};
-					reader.readAsDataURL(file);
+					reader.readAsDataURL(preparedFile);
 				});
 			}
 			if (src) {
