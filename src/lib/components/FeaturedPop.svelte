@@ -63,3 +63,6 @@
 <a href="https://startuptrusted.com?ref=lightcms.me" target="_blank" rel="noopener">
   <img src="https://startuptrusted.com/api/badge?type=featured&style=dark" alt="LightCMS on StartupTrusted" width="240" height="54" />
 </a>
+<a href="https://apptooling.com/projects/lightcms?utm_source=badge" target="_blank" rel="noopener noreferrer">
+  <img src="https://apptooling.com/apptooling/images/badges/featured-on-light.svg" alt="Featured on App Tooling" style="height:44px;width:auto"/>
+</a>
