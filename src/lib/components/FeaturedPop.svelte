@@ -53,10 +53,13 @@
 </a>
 <a href="https://postyourstartup.com/startup/lightcms?ref=badge" target="_blank" rel="noopener noreferrer">
   <img
-    src="https://postyourstartup.com/api/badge/lightcms?theme=light"
+    src="https://postyourstartup.com/api/badge/lightcms?theme=dark"
     alt="Featured on PostYourStartup"
     width="212"
     height="55"
     loading="lazy"
   />
+</a>
+<a href="https://startuptrusted.com?ref=lightcms.me" target="_blank" rel="noopener">
+  <img src="https://startuptrusted.com/api/badge?type=featured&style=dark" alt="LightCMS on StartupTrusted" width="240" height="54" />
 </a>
