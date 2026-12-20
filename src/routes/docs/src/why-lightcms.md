@@ -16,7 +16,7 @@ preview: /og-image.png
 
 Many hosted platforms store content behind their APIs. When the platform changes pricing or features, migrating content can be slow and error prone.
 
-[LightCMS](https://lightcms.me) takes a different approach: it is an editor that commits Markdown to your repository. You keep the canonical files and the build pipeline.
+[LightCMS](https://www.lightcms.me) takes a different approach: it is an editor that commits Markdown to your repository. You keep the canonical files and the build pipeline.
 
 ## Problems with Hosted CMS Platforms
 

@@ -1,0 +1,595 @@
+{
+  "tools": [
+    {
+      "name": "search_docs",
+      "description": "Searches LightCMS documentation guides by topic, keyword, or section. Use when the user asks how LightCMS works or wants to find a guide before opening it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keywords or topic to match against guide titles, descriptions, and sections"
+          },
+          "section": {
+            "type": "string",
+            "description": "Optional documentation section filter"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page number (defaults to 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Results per page up to 12 (defaults to 12)"
+          }
+        }
+      },
+      "outputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "total_count": { "type": "integer" },
+              "page": { "type": "integer" },
+              "page_size": { "type": "integer" },
+              "total_pages": { "type": "integer" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "slug": {
+                      "type": "string",
+                      "description": "Guide slug passed to open_page"
+                    },
+                    "title": { "type": "string" },
+                    "section": { "type": "string" },
+                    "badge": { "type": ["string", "null"] },
+                    "description": { "type": "string" }
+                  },
+                  "required": ["slug", "title", "section", "description"]
+                }
+              },
+              "available_sections": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "suggestion": { "type": "string" }
+            },
+            "required": [
+              "total_count",
+              "page",
+              "page_size",
+              "total_pages",
+              "items",
+              "available_sections"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "error": { "type": "string" },
+              "code": { "type": "string" },
+              "retryable": { "type": "boolean" }
+            },
+            "required": ["error"]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "open_page",
+      "description": "Navigates to a LightCMS route such as a documentation guide, publishing console, collection, entry editor, repository tree, or demo. Use when opening a specific page while preserving active repository context.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "string",
+            "enum": [
+              "home",
+              "cms",
+              "collection",
+              "entry",
+              "tree",
+              "file",
+              "docs",
+              "demo",
+              "hall_of_fame",
+              "about",
+              "auth"
+            ],
+            "description": "Target destination area in LightCMS"
+          },
+          "doc_slug": {
+            "type": "string",
+            "description": "Guide slug when opening a documentation page"
+          },
+          "showcase_slug": {
+            "type": "string",
+            "description": "Project slug when opening a Hall of Fame entry"
+          },
+          "installation_id": {
+            "type": "integer",
+            "description": "GitHub App installation ID for CMS routes"
+          },
+          "repository": {
+            "type": "string",
+            "description": "Repository full name (owner/repo) for CMS routes"
+          },
+          "branch": {
+            "type": "string",
+            "description": "Target branch name for CMS routes"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Collection name when opening a collection or entry"
+          },
+          "entry_slug": {
+            "type": "string",
+            "description": "Entry slug or 'new' when opening an entry editor"
+          },
+          "folder": {
+            "type": "string",
+            "description": "Optional subfolder path within a collection"
+          },
+          "tree_path": {
+            "type": "string",
+            "description": "Repository directory or file path for tree or file editor routes"
+          },
+          "discard_unsaved": {
+            "type": "boolean",
+            "description": "Set true only after the user confirms discarding unsaved editor changes"
+          }
+        },
+        "required": ["route"]
+      }
+    },
+    {
+      "name": "get_cms_workspace",
+      "description": "Inspects the publishing console context, including available repositories, branches, collections, and active selection. Use before listing or modifying repository content when context is unknown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page number for repositories (defaults to 1)"
+          },
+          "branch_page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page number for branches (defaults to 1)"
+          }
+        }
+      },
+      "outputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "authenticated": { "type": "boolean" },
+              "selection": {
+                "type": ["object", "null"],
+                "properties": {
+                  "installation_id": { "type": "integer" },
+                  "repository": { "type": "string" },
+                  "branch": { "type": ["string", "null"] }
+                }
+              },
+              "default_branch": { "type": "string" },
+              "total_repositories": { "type": "integer" },
+              "repositories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "installation_id": { "type": "integer" },
+                    "full_name": { "type": "string" },
+                    "default_branch": { "type": "string" }
+                  },
+                  "required": ["installation_id", "full_name"]
+                }
+              },
+              "total_branches": { "type": "integer" },
+              "branches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "is_default": { "type": "boolean" }
+                  },
+                  "required": ["name"]
+                }
+              },
+              "collections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string" },
+                    "label": { "type": "string" },
+                    "path": { "type": "string" }
+                  },
+                  "required": ["name", "path"]
+                }
+              }
+            },
+            "required": [
+              "authenticated",
+              "selection",
+              "total_repositories",
+              "repositories",
+              "total_branches",
+              "branches",
+              "collections"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "error": { "type": "string" },
+              "code": { "type": "string" },
+              "retryable": { "type": "boolean" }
+            },
+            "required": ["error"]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "list_cms_items",
+      "description": "Lists and filters folders, collection entries, or repository files at a path. Use when browsing or searching content inside a selected repository branch.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["collection", "tree"],
+            "description": "Whether to list a structured CMS collection or raw repository tree"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Collection name when browsing a collection"
+          },
+          "path": {
+            "type": "string",
+            "description": "Subfolder inside the collection or directory path in the repository tree"
+          },
+          "query": {
+            "type": "string",
+            "description": "Optional text filter matching item name, slug, or title"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "1-based page number (defaults to 1)"
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "Items per page up to 12 (defaults to 12)"
+          }
+        },
+        "required": ["scope"]
+      },
+      "outputSchema": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "scope": { "type": "string", "enum": ["collection", "tree"] },
+              "path": { "type": "string" },
+              "total_count": { "type": "integer" },
+              "page": { "type": "integer" },
+              "page_size": { "type": "integer" },
+              "total_pages": { "type": "integer" },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "enum": ["folder", "entry", "file"] },
+                    "name": { "type": "string" },
+                    "path": { "type": "string" },
+                    "slug": { "type": "string" },
+                    "title": { "type": "string" },
+                    "extension": { "type": "string" }
+                  },
+                  "required": ["kind", "name", "path"]
+                }
+              },
+              "suggestion": { "type": "string" }
+            },
+            "required": [
+              "scope",
+              "path",
+              "total_count",
+              "page",
+              "page_size",
+              "total_pages",
+              "items"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "error": { "type": "string" },
+              "code": { "type": "string" },
+              "retryable": { "type": "boolean" }
+            },
+            "required": ["error"]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "create_cms_branch",
+      "description": "Creates a new branch in the active repository from an existing branch, tag, or commit ref and switches to it. Use when the user wants an isolated branch for editing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New branch name (e.g. feature/new-post)"
+          },
+          "from": {
+            "type": "string",
+            "description": "Source branch, tag, or commit SHA to branch from (defaults to active or default branch)"
+          },
+          "switch_to_branch": {
+            "type": "boolean",
+            "description": "Whether to switch the active console view to the new branch (defaults to true)"
+          }
+        },
+        "required": ["name"]
+      }
+    },
+    {
+      "name": "create_cms_item",
+      "description": "Creates a new folder or file in the active repository branch. Use when setting up a new directory, collection folder, or blank content file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["folder", "file"],
+            "description": "Whether to create a folder or a file"
+          },
+          "name": {
+            "type": "string",
+            "description": "Folder name or filename (e.g. tutorials or post.md)"
+          },
+          "parent_path": {
+            "type": "string",
+            "description": "Parent repository directory path (defaults to current view path)"
+          },
+          "initial_content": {
+            "type": "string",
+            "description": "Optional initial text content when creating a file"
+          }
+        },
+        "required": ["kind", "name"]
+      }
+    },
+    {
+      "name": "move_cms_items",
+      "description": "Moves or renames one or more collection entries or repository files to another folder in a batch. Use when reorganizing content across folders.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["entry", "file"],
+                  "description": "Whether the item is a collection entry or repository file"
+                },
+                "path_or_slug": {
+                  "type": "string",
+                  "description": "Entry slug (for collection entries) or full repository path (for files)"
+                },
+                "collection": {
+                  "type": "string",
+                  "description": "Collection name when moving a collection entry"
+                },
+                "from_folder": {
+                  "type": "string",
+                  "description": "Current subfolder inside the collection (optional)"
+                },
+                "new_name": {
+                  "type": "string",
+                  "description": "Optional new slug or filename"
+                }
+              },
+              "required": ["kind", "path_or_slug"]
+            },
+            "description": "Items to move or rename"
+          },
+          "destination_folder": {
+            "type": "string",
+            "description": "Target folder path (empty string for root)"
+          }
+        },
+        "required": ["items", "destination_folder"]
+      }
+    },
+    {
+      "name": "delete_cms_items",
+      "description": "Permanently deletes one or more entries, files, or folders from the active repository branch. Use only when the user explicitly confirms removing content from GitHub.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["entry", "file", "folder"],
+                  "description": "Item type to delete"
+                },
+                "path_or_slug": {
+                  "type": "string",
+                  "description": "Entry slug (for entries) or full repository path (for files/folders)"
+                },
+                "collection": {
+                  "type": "string",
+                  "description": "Collection name when deleting a collection entry"
+                },
+                "folder": {
+                  "type": "string",
+                  "description": "Subfolder inside the collection (optional)"
+                }
+              },
+              "required": ["kind", "path_or_slug"]
+            },
+            "description": "Items to delete from the repository"
+          }
+        },
+        "required": ["items"]
+      },
+      "annotations": {
+        "consequentialHint": true
+      }
+    },
+    {
+      "name": "get_editor_state",
+      "description": "Reads the active file metadata, frontmatter, editor mode, unsaved status, and paginated body content. Use when inspecting the currently open entry or file.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Character offset into the document body (defaults to 0)"
+          },
+          "body_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 900,
+            "description": "Maximum body characters to return up to 900 (defaults to 700)"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "filename": { "type": "string" },
+          "repository": { "type": "string" },
+          "branch": { "type": ["string", "null"] },
+          "is_markdown": { "type": "boolean" },
+          "mode": { "type": "string", "enum": ["rich", "markdown", "raw"] },
+          "has_unsaved_changes": { "type": "boolean" },
+          "word_count": { "type": "integer" },
+          "required_fields": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "frontmatter": { "type": "object" },
+          "body_excerpt": { "type": "string" },
+          "body_length": { "type": "integer" },
+          "body_truncated": { "type": "boolean" },
+          "next_offset": { "type": ["integer", "null"] }
+        },
+        "required": [
+          "path",
+          "filename",
+          "repository",
+          "is_markdown",
+          "mode",
+          "has_unsaved_changes",
+          "word_count",
+          "required_fields",
+          "frontmatter",
+          "body_excerpt",
+          "body_length",
+          "body_truncated",
+          "next_offset"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "update_editor_content",
+      "description": "Updates frontmatter values, switches editor view mode, or replaces or appends body content in the active draft. Use when editing the currently open post or file before saving.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "frontmatter": {
+            "type": "object",
+            "description": "Key-value frontmatter updates to merge into existing metadata"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["rich", "markdown"],
+            "description": "Optional editor mode switch for Markdown files"
+          },
+          "body": {
+            "type": "string",
+            "description": "Full replacement text for the document body"
+          },
+          "append_body": {
+            "type": "string",
+            "description": "Text to append to the end of the current document body"
+          }
+        }
+      }
+    },
+    {
+      "name": "draft_editor_content",
+      "description": "Generates AI-drafted text from a prompt and inserts it into the active editor draft without saving. Use when the user asks to write or expand draft content using AI.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Instructions for the content to generate"
+          },
+          "insert_mode": {
+            "type": "string",
+            "enum": ["append", "replace"],
+            "description": "Whether to append to or replace existing body content (defaults to append)"
+          }
+        },
+        "required": ["prompt"]
+      }
+    },
+    {
+      "name": "save_editor_entry",
+      "description": "Validates required frontmatter fields and saves the active editor draft to the repository. Use when the user confirms they are ready to commit or save their edits.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "consequentialHint": true
+      }
+    }
+  ]
+}

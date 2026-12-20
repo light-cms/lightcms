@@ -11,12 +11,15 @@ import Layers from "@lucide/svelte/icons/layers";
 import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 import Settings from "@lucide/svelte/icons/settings";
 import Sparkles from "@lucide/svelte/icons/sparkles";
+import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
 import {
 	CreateBranchDialog,
 	CreateFolderDialog,
 	TemplateDrawer,
 } from "#lib/components/custom";
+import { createLightCmsClient } from "#lib/orpc-client";
+import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
@@ -97,6 +100,28 @@ async function _onBranchCreated(branchName: string) {
 	}
 	_selectingBranch = false;
 }
+
+onMount(() => {
+	return registerWebMcpTools(
+		createCmsTools({
+			getState: () => ({
+				authenticated: true,
+				selection: data.selection ?? null,
+				repositories,
+				branches,
+				defaultBranch,
+				collections: _collections,
+			}),
+			getClient: () => createLightCmsClient(),
+			navigate: async (url) => {
+				await goto(url, { refreshAll: true });
+			},
+			refresh: async () => {
+				await refreshAll();
+			},
+		}),
+	);
+});
 </script>
 
 <svelte:head>

@@ -12,7 +12,11 @@ import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte";
+import { onMount } from "svelte";
 import { collectionEntryUrl } from "#lib/cms-urls";
+import { createLightCmsClient } from "#lib/orpc-client";
+import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
+import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
 let { data, form }: { data: PageData; form?: { error?: string } | null } =
@@ -129,6 +133,27 @@ function treePathUrl(path: string): string {
 	}
 	return `/cms/tree/${trimmed}?${query}`;
 }
+
+onMount(() => {
+	return registerWebMcpTools(
+		createCmsTools({
+			getState: () => ({
+				authenticated: true,
+				selection: selection ?? null,
+				currentTreePath: currentPath,
+				preloadedFolders: folders,
+				preloadedFiles: files,
+			}),
+			getClient: () => createLightCmsClient(),
+			navigate: async (url) => {
+				await goto(url, { refreshAll: true });
+			},
+			refresh: async () => {
+				await refreshAll();
+			},
+		}),
+	);
+});
 </script>
 
 <svelte:head>

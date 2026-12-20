@@ -38,6 +38,12 @@ import {
 	MODE_STORAGE_KEY,
 	THEME_STORAGE_KEY,
 } from "#lib/themes";
+import {
+	createGlobalTools,
+	registerWebMcpTools,
+	subscribeWebMcpLifecycle,
+} from "#lib/webmcp";
+import { goto } from "$app/navigation";
 import { page } from "$app/state";
 
 if (!dev) {
@@ -151,6 +157,26 @@ function identifyCurrentUser() {
 	});
 	identifiedUserId = user.id;
 }
+
+onMount(() => {
+	const unregisterGlobalTools = registerWebMcpTools(
+		createGlobalTools({
+			getDocsSections: () => page.data.sections,
+			getLocale: () => resolveLocaleFromPathname(page.url.pathname),
+			getCurrentSearch: () => page.url.search,
+			localizePath: (path) => localizeHref(path),
+			navigate: async (url) => {
+				await goto(url);
+			},
+		}),
+	);
+	const unsubscribeLifecycle = subscribeWebMcpLifecycle({});
+
+	return () => {
+		unregisterGlobalTools();
+		unsubscribeLifecycle();
+	};
+});
 
 onMount(async () => {
 	const { isPostHogInitialized } = await import("../hooks.client");

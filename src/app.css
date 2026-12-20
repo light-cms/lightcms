@@ -216,4 +216,16 @@
   ::selection {
     background: color-mix(in oklab, var(--primary) 35%, transparent);
   }
+
+  form:tool-form-active {
+    outline: light-dark(#1a73e8, #8ab4f8) dashed 2px;
+    outline-offset: 2px;
+    background-color: color-mix(in oklab, var(--primary) 5%, transparent);
+  }
+
+  button:tool-submit-active,
+  input:tool-submit-active {
+    outline: light-dark(#d93025, #f28b82) solid 2px;
+    outline-offset: 2px;
+  }
 }

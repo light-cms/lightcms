@@ -13,6 +13,7 @@ import {
   getCollectionEntry,
   getRepoFile,
   initializePath,
+  listCollectionEntries,
   listDirectory,
   listRepoTree,
   moveCollectionEntry,
@@ -180,15 +181,40 @@ const updateEntry = authedProcedure
   });
 
 /**
+ * List entries and subfolders inside a collection folder.
+ */
+const listCollection = authedProcedure
+  .input(
+    z.object({
+      installationId: z.number().int().positive(),
+      repository: z.string().trim().min(1),
+      branch: z.string().trim().optional(),
+      collectionName: z.string().trim().min(1),
+      folder: z.string().default(""),
+    }),
+  )
+  .handler(async ({ input, context }) => {
+    const { collection, ctx } = await resolveCollectionCtx(context.session.userId, {
+      ...input,
+      slug: "_list",
+    });
+    return orpcTry(
+      () => listCollectionEntries(collection, ctx, input.folder),
+      "INTERNAL_SERVER_ERROR",
+      "Could not list collection entries.",
+    );
+  });
+
+/**
  * Delete an entry by slug.
  */
 const deleteEntry = authedProcedure
-  .input(repoInput.extend({ slug: z.string().trim().min(1) }))
+  .input(repoInput.extend({ slug: z.string().trim().min(1), folder: z.string().default("") }))
   .handler(async ({ input, context }) => {
     const { collection, ctx } = await resolveCollectionCtx(context.session.userId, input);
 
     return orpcTry(
-      () => deleteCollectionEntry(collection, input.slug, ctx),
+      () => deleteCollectionEntry(collection, input.slug, ctx, input.folder),
       "INTERNAL_SERVER_ERROR",
       "Could not delete the entry.",
     );
@@ -475,6 +501,7 @@ const createRepoBranchProcedure = authedProcedure
 
 export const cmsRouter = {
   getEntry,
+  listCollection,
   createEntry,
   updateEntry,
   deleteEntry,

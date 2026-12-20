@@ -2,6 +2,7 @@ import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { magicLink } from "better-auth/plugins";
+import { bearer } from "better-auth/plugins/bearer";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db";
 import * as schema from "#lib/server/db/schema";
@@ -143,6 +144,8 @@ function createAuth() {
           userVerification: "preferred",
         },
       }),
+
+      bearer(),
 
       // Must stay last: it persists cookies set by the other plugins.
       sveltekitCookies(() => getRequestEvent()),

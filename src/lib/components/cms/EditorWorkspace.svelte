@@ -13,7 +13,7 @@ import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
 import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
-import { onMount, untrack } from "svelte";
+import { onMount, tick, untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
@@ -22,11 +22,20 @@ import {
 	type FrontmatterRow,
 	frontmatterRecordToRows,
 	frontmatterRowsToRecord,
+	inferFrontmatterType,
 } from "#lib/components/cms/frontmatter.types";
 import SaveStatus from "#lib/components/cms/SaveStatus.svelte";
 import { createEditor, Edra } from "#lib/components/edra/shadcn";
 import type { EdraEditorProps } from "#lib/components/edra/shadcn/editor";
 import { isUnderscoreFile } from "#lib/schemas/entry";
+import {
+	createEditorTools,
+	type EditorSaveResult,
+	type EditorStateSnapshot,
+	type EditorUpdateInput,
+	registerWebMcpTools,
+	setEditorUnsavedGuard,
+} from "#lib/webmcp";
 import { enhance, type SubmitFunction } from "$app/forms";
 import { goto } from "$app/navigation";
 
@@ -238,32 +247,142 @@ const readingMinutes = $derived.by(() => {
 	return Math.max(1, Math.round(wordCount / 200));
 });
 
-const handleSave: SubmitFunction = ({ formData, cancel }) => {
+let pendingSaveResolver: ((result: EditorSaveResult) => void) | null = null;
+
+function resolvePendingSave(result: EditorSaveResult): void {
+	if (pendingSaveResolver) {
+		const resolve = pendingSaveResolver;
+		pendingSaveResolver = null;
+		resolve(result);
+	}
+}
+
+function findMissingRequiredFieldMessage(): string | null {
 	const skipRequired =
 		isUnderscoreFile(file.filename) || isUnderscoreFile(activeFilename);
-	if (file.isMarkdown && !skipRequired) {
-		const record = frontmatterRowsToRecord(frontmatterRows);
-		for (const fieldName of requiredFields) {
-			const normalized = fieldName.trim().toLowerCase();
-			const val = record[fieldName];
-			const label = DEFAULT_FRONTMATTER_FIELD_LABELS[normalized] ?? fieldName;
+	if (!file.isMarkdown || skipRequired) {
+		return null;
+	}
+	const record = frontmatterRowsToRecord(frontmatterRows);
+	for (const fieldName of requiredFields) {
+		const normalized = fieldName.trim().toLowerCase();
+		const val = record[fieldName];
+		const label = DEFAULT_FRONTMATTER_FIELD_LABELS[normalized] ?? fieldName;
 
-			if (val === undefined || val === null) {
-				toast.error(`${label} is required.`);
-				cancel();
-				return;
-			}
-			if (typeof val === "string" && val.trim().length === 0) {
-				toast.error(`${label} is required.`);
-				cancel();
-				return;
-			}
-			if (Array.isArray(val) && val.length === 0) {
-				toast.error(`${label} is required.`);
-				cancel();
-				return;
-			}
+		if (val === undefined || val === null) {
+			return `${label} is required.`;
 		}
+		if (typeof val === "string" && val.trim().length === 0) {
+			return `${label} is required.`;
+		}
+		if (Array.isArray(val) && val.length === 0) {
+			return `${label} is required.`;
+		}
+	}
+	return null;
+}
+
+function getEditorSnapshot(): EditorStateSnapshot {
+	let liveBody = currentContent;
+	if (file.isMarkdown && editorMode === "rich" && editor) {
+		liveBody = editor.getMarkdown();
+	}
+	return {
+		path: file.path,
+		filename: activeFilename,
+		repository,
+		branch,
+		isMarkdown: file.isMarkdown,
+		mode: editorMode,
+		hasUnsavedChanges,
+		wordCount,
+		requiredFields,
+		frontmatter: file.isMarkdown ? frontmatterRowsToRecord(frontmatterRows) : {},
+		body: liveBody,
+	};
+}
+
+function buildUpdatedRow(existing: FrontmatterRow | undefined, key: string, rawVal: unknown): FrontmatterRow {
+	const type = inferFrontmatterType(rawVal);
+	const rawComplexText =
+		type === "complex value" ? JSON.stringify(rawVal, null, 2) : undefined;
+	return {
+		id: existing?.id ?? crypto.randomUUID(),
+		key,
+		type,
+		value: rawVal,
+		rawComplexText,
+	};
+}
+
+function mergeFrontmatterRows(
+	rows: FrontmatterRow[],
+	updates: Record<string, unknown>,
+): FrontmatterRow[] {
+	const nextRows = rows.map((row) => ({ ...row }));
+	for (const [key, rawVal] of Object.entries(updates)) {
+		const trimmedKey = key.trim();
+		if (trimmedKey.length === 0) {
+			continue;
+		}
+		const matchIndex = nextRows.findIndex(
+			(row) => row.key.trim().toLowerCase() === trimmedKey.toLowerCase(),
+		);
+		if (matchIndex >= 0) {
+			nextRows[matchIndex] = buildUpdatedRow(nextRows[matchIndex], trimmedKey, rawVal);
+		} else {
+			nextRows.push(buildUpdatedRow(undefined, trimmedKey, rawVal));
+		}
+	}
+	return nextRows;
+}
+
+async function applyWebMcpEditorUpdate(update: EditorUpdateInput): Promise<EditorStateSnapshot> {
+	if (update.frontmatter && file.isMarkdown) {
+		frontmatterRows = mergeFrontmatterRows(frontmatterRows, update.frontmatter);
+		hasUnsavedChanges = true;
+	}
+
+	if (update.mode === "markdown" && editorMode !== "markdown") {
+		switchToMarkdown();
+	} else if (update.mode === "rich" && editorMode !== "rich") {
+		switchToRich();
+	}
+
+	let nextBody: string | undefined;
+	if (update.body !== undefined) {
+		nextBody = update.body;
+	} else if (update.appendBody !== undefined) {
+		const baseBody = getEditorSnapshot().body;
+		const separator = baseBody.length > 0 && !baseBody.endsWith("\n") && !update.appendBody.startsWith("\n")
+			? "\n"
+			: "";
+		nextBody = `${baseBody}${separator}${update.appendBody}`;
+	}
+
+	if (nextBody !== undefined) {
+		rawMarkdown = nextBody;
+		bodyContent = nextBody;
+		if (file.isMarkdown && editorMode === "rich" && editor) {
+			editor.commands.setContent(nextBody, {
+				contentType: "markdown",
+				emitUpdate: false,
+			});
+		}
+		hasUnsavedChanges = true;
+	}
+
+	await tick();
+	return getEditorSnapshot();
+}
+
+const handleSave: SubmitFunction = ({ formData, cancel }) => {
+	const missingFieldError = findMissingRequiredFieldMessage();
+	if (missingFieldError) {
+		toast.error(missingFieldError);
+		resolvePendingSave({ ok: false, error: missingFieldError });
+		cancel();
+		return;
 	}
 
 	let contentToSave = bodyContent;
@@ -285,16 +404,16 @@ const handleSave: SubmitFunction = ({ formData, cancel }) => {
 			hasUnsavedChanges = false;
 			lastSaved = new Date();
 			toast.success(savedMessage);
+			resolvePendingSave({ ok: true });
 		} else if (result.type === "failure") {
-			const errorMessage = (result.data as { error?: string } | undefined)
-				?.error;
-			if (errorMessage) {
-				toast.error(errorMessage);
-			} else {
-				toast.error("Save failed");
-			}
+			const errorMessage =
+				(result.data as { error?: string } | undefined)?.error ?? "Save failed";
+			toast.error(errorMessage);
+			resolvePendingSave({ ok: false, error: errorMessage });
 		} else if (result.type === "error") {
-			toast.error(result.error?.message ?? "An unexpected error occurred.");
+			const errorMessage = result.error?.message ?? "An unexpected error occurred.";
+			toast.error(errorMessage);
+			resolvePendingSave({ ok: false, error: errorMessage });
 		}
 	};
 };
@@ -356,7 +475,70 @@ onMount(() => {
 		}
 	};
 	window.addEventListener("beforeunload", guard);
-	return () => window.removeEventListener("beforeunload", guard);
+
+	const clearUnsavedGuard = setEditorUnsavedGuard(() => hasUnsavedChanges);
+	const unregisterEditorTools = registerWebMcpTools(
+		createEditorTools({
+			isDemo: !reloadOnSave,
+			canDraftWithAi: () => typeof callAI === "function",
+			getSnapshot: getEditorSnapshot,
+			applyUpdate: applyWebMcpEditorUpdate,
+			generateDraft: async (prompt, insertMode) => {
+				if (!callAI) {
+					throw new Error("AI content generation is not configured.");
+				}
+				let generated = "";
+				let aiError: Error | null = null;
+				await callAI(
+					prompt,
+					(chunk) => {
+						generated += chunk;
+					},
+					(err) => {
+						aiError = err;
+					},
+				);
+				if (aiError) {
+					throw aiError;
+				}
+				const snapshot = await applyWebMcpEditorUpdate(
+					insertMode === "replace"
+						? { body: generated }
+						: { appendBody: generated },
+				);
+				return {
+					addedChars: generated.length,
+					snapshot,
+				};
+			},
+			saveEntry: async () => {
+				if (isSaving) {
+					return { ok: false, error: "A save is already in progress." };
+				}
+				const missingFieldError = findMissingRequiredFieldMessage();
+				if (missingFieldError) {
+					return { ok: false, error: missingFieldError };
+				}
+				const formElement = document.getElementById(
+					"workspace-save-form",
+				) as HTMLFormElement | null;
+				if (!formElement) {
+					return { ok: false, error: "Save form is unavailable." };
+				}
+				return await new Promise<EditorSaveResult>((resolve) => {
+					pendingSaveResolver = resolve;
+					formElement.requestSubmit();
+				});
+			},
+		}),
+	);
+
+	return () => {
+		window.removeEventListener("beforeunload", guard);
+		clearUnsavedGuard();
+		unregisterEditorTools();
+		resolvePendingSave({ ok: false, error: "Editor unmounted before save completed." });
+	};
 });
 </script>
 

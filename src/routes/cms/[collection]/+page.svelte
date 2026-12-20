@@ -15,6 +15,7 @@ import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
+import { onMount } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import { CreateFolderDialog } from "#lib/components/custom";
@@ -25,6 +26,7 @@ import {
 	buildPayloadQuery,
 	withFolder,
 } from "#lib/utils/cms-url";
+import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { enhance } from "$app/forms";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
@@ -191,6 +193,32 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 	draggedSlug = null;
 	openMoveDialog({ slug: slugToMove }, targetFolderName);
 }
+
+onMount(() => {
+	return registerWebMcpTools(
+		createCmsTools({
+			getState: () => ({
+				authenticated: true,
+				selection: selection ?? null,
+				activeCollection: {
+					name: collection.name,
+					path: collection.path,
+					primaryField,
+				},
+				currentFolder: folder,
+				preloadedFolders: folders,
+				preloadedEntries: entries,
+			}),
+			getClient: () => createLightCmsClient(),
+			navigate: async (url) => {
+				await goto(url, { refreshAll: true });
+			},
+			refresh: async () => {
+				await refreshAll();
+			},
+		}),
+	);
+});
 </script>
 
 

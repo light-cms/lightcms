@@ -1,0 +1,281 @@
+[
+  {
+    "name": "Search docs and open matching guide",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Find the documentation guide about self-hosting LightCMS and open it."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "search_docs",
+        "arguments": {
+          "query": { "$pattern": "self[- ]?host" }
+        },
+        "mockOutput": {
+          "total_count": 1,
+          "page": 1,
+          "page_size": 12,
+          "total_pages": 1,
+          "items": [
+            {
+              "slug": "self-hosting-lightcms",
+              "title": "Self-Hosting LightCMS",
+              "section": "Deployment",
+              "badge": null,
+              "description": "How to deploy and configure your own LightCMS instance."
+            }
+          ],
+          "available_sections": ["Getting Started", "Deployment", "Guides"]
+        }
+      },
+      {
+        "functionName": "open_page",
+        "arguments": {
+          "route": "docs",
+          "doc_slug": "self-hosting-lightcms"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Inspect CMS workspace, create feature branch, and list collection entries",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Create a new branch called feature/webmcp-guide from main, then show me what is in the blog collection."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_cms_workspace",
+        "arguments": {},
+        "mockOutput": {
+          "authenticated": true,
+          "selection": {
+            "installation_id": 42,
+            "repository": "acme/site",
+            "branch": "main"
+          },
+          "default_branch": "main",
+          "total_repositories": 1,
+          "repositories": [
+            {
+              "installation_id": 42,
+              "full_name": "acme/site",
+              "default_branch": "main"
+            }
+          ],
+          "total_branches": 1,
+          "branches": [
+            {
+              "name": "main",
+              "is_default": true
+            }
+          ],
+          "collections": [
+            {
+              "name": "blog",
+              "label": "Blog",
+              "path": "content/blog"
+            }
+          ]
+        }
+      },
+      {
+        "functionName": "create_cms_branch",
+        "arguments": {
+          "name": "feature/webmcp-guide",
+          "from": "main"
+        }
+      },
+      {
+        "functionName": "list_cms_items",
+        "arguments": {
+          "scope": "collection",
+          "collection": "blog"
+        }
+      }
+    ]
+  },
+  {
+    "name": "Batch move entries after listing collection",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "List my posts collection and move both draft entries into the archive folder."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "list_cms_items",
+        "arguments": {
+          "scope": "collection",
+          "collection": "posts"
+        },
+        "mockOutput": {
+          "scope": "collection",
+          "path": "content/posts",
+          "total_count": 2,
+          "page": 1,
+          "page_size": 12,
+          "total_pages": 1,
+          "items": [
+            {
+              "kind": "entry",
+              "name": "draft-one.md",
+              "path": "content/posts/draft-one.md",
+              "slug": "draft-one",
+              "title": "Draft One"
+            },
+            {
+              "kind": "entry",
+              "name": "draft-two.md",
+              "path": "content/posts/draft-two.md",
+              "slug": "draft-two",
+              "title": "Draft Two"
+            }
+          ]
+        }
+      },
+      {
+        "functionName": "move_cms_items",
+        "arguments": {
+          "destination_folder": "archive",
+          "items": { "$type": "array" }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Update editor frontmatter and body then save",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Check the current post, set its title to 'Hello WebMCP' and publish it (draft false), then save."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_editor_state",
+        "arguments": {},
+        "mockOutput": {
+          "path": "content/posts/hello.md",
+          "filename": "hello.md",
+          "repository": "acme/site",
+          "branch": "main",
+          "is_markdown": true,
+          "mode": "rich",
+          "has_unsaved_changes": false,
+          "word_count": 12,
+          "required_fields": ["title"],
+          "frontmatter": {
+            "title": "Untitled",
+            "draft": true
+          },
+          "body_excerpt": "Initial post text.",
+          "body_length": 18,
+          "body_truncated": false,
+          "next_offset": null
+        }
+      },
+      {
+        "functionName": "update_editor_content",
+        "arguments": {
+          "frontmatter": {
+            "title": "Hello WebMCP",
+            "draft": false
+          }
+        }
+      },
+      {
+        "functionName": "save_editor_entry",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "name": "Mid-chain recovery when save fails due to missing required title",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Save this post with title 'Release Notes'."
+      },
+      {
+        "role": "model",
+        "type": "functioncall",
+        "name": "save_editor_entry",
+        "arguments": {}
+      },
+      {
+        "role": "user",
+        "type": "functionresponse",
+        "name": "save_editor_entry",
+        "response": {
+          "result": {
+            "error": "Required frontmatter field 'title' is empty. Set it with update_editor_content before saving.",
+            "code": "MISSING_REQUIRED_FIELD",
+            "retryable": true
+          }
+        }
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "update_editor_content",
+        "arguments": {
+          "frontmatter": {
+            "title": "Release Notes"
+          }
+        }
+      },
+      {
+        "functionName": "save_editor_entry",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "name": "Mid-chain recovery when listing fails without active repository",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "List the files in the repository root."
+      },
+      {
+        "role": "model",
+        "type": "functioncall",
+        "name": "list_cms_items",
+        "arguments": {
+          "scope": "tree",
+          "path": ""
+        }
+      },
+      {
+        "role": "user",
+        "type": "functionresponse",
+        "name": "list_cms_items",
+        "response": {
+          "result": {
+            "error": "No repository is currently selected. Inspect available repositories with get_cms_workspace and open one first.",
+            "code": "NO_REPOSITORY_SELECTED",
+            "retryable": true
+          }
+        }
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "get_cms_workspace",
+        "arguments": {}
+      }
+    ]
+  }
+]
