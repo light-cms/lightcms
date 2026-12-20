@@ -69,6 +69,16 @@ function extractClientIdHost(clientId: string): string | null {
   return null;
 }
 
+function parseScopes(scopeStr: string | null): string[] {
+  if (!scopeStr) {
+    return [];
+  }
+  return scopeStr
+    .split(/\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 export const load: PageServerLoad = async ({ locals, request, url }) => {
   if (!locals.session) {
     throw redirect(302, `/auth${url.search}`);
@@ -97,11 +107,7 @@ export const load: PageServerLoad = async ({ locals, request, url }) => {
       headers: request.headers,
     });
 
-    const scopeStr = verifiedParams.get("scope") ?? "";
-    const scopes = scopeStr
-      .split(/\s+/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
+    const scopes = parseScopes(verifiedParams.get("scope"));
 
     return {
       valid: true as const,
@@ -141,9 +147,13 @@ export const actions: Actions = {
 
     const decision = formData.get("decision");
     const accept = decision === "approve";
+    const requestedScopes = parseScopes(verified.get("scope"));
     const selectedScopes = formData
       .getAll("scopes")
       .filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+    if (accept && requestedScopes.length > 0 && selectedScopes.length === 0) {
+      return fail(400, { error: "Select at least one permission or deny access." });
+    }
     const scope = selectedScopes.length > 0 ? selectedScopes.join(" ") : undefined;
 
     let redirectUrl: string;
@@ -162,6 +172,6 @@ export const actions: Actions = {
       return fail(500, { error: "Could not complete authorization consent." });
     }
 
-    throw redirect(303, redirectUrl);
+    throw redirect(303, redirectUrl, { external: true });
   },
 };
