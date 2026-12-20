@@ -172,7 +172,9 @@ async function startConditionalPasskey() {
 			return;
 		}
 
-		window.location.assign(nextPath);
+		window.location.assign(
+			(result.data as { url?: string } | null)?.url ?? nextPath,
+		);
 	} catch {
 		// Conditional UI is best-effort; the passkey button surfaces real errors.
 	}
@@ -227,7 +229,9 @@ async function signInWithPasskey() {
 			return;
 		}
 
-		window.location.assign(nextPath);
+		window.location.assign(
+			(result.data as { url?: string } | null)?.url ?? nextPath,
+		);
 	} catch (cause) {
 		passkeyError =
 			cause instanceof Error ? cause.message : m.auth_passkey_error();

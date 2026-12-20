@@ -563,7 +563,7 @@
     },
     {
       "name": "draft_editor_content",
-      "description": "Generates AI-drafted text from a prompt and inserts it into the active editor draft without saving. Use when the user asks to write or expand draft content using AI.",
+      "description": "Generates AI drafted text from a prompt and inserts it into the active editor draft without saving. Use when the user asks to write or expand draft content using AI.",
       "inputSchema": {
         "type": "object",
         "properties": {

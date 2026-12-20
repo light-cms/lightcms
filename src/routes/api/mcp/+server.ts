@@ -1,8 +1,18 @@
+import { resolveMcpResources } from "#lib/server/auth";
 import { createLightCmsMcpHandler } from "#lib/server/mcp/server";
 import type { RequestHandler } from "./$types";
 
-const handler = createLightCmsMcpHandler();
+let cachedHandler: ((request: Request) => Promise<Response>) | null = null;
 
-export const POST: RequestHandler = ({ request }) => handler(request);
+function getHandler() {
+  if (!cachedHandler) {
+    cachedHandler = createLightCmsMcpHandler({
+      resource: resolveMcpResources().apiMcp,
+    });
+  }
+  return cachedHandler;
+}
+
+export const POST: RequestHandler = ({ request }) => getHandler()(request);
 export const GET = POST;
 export const DELETE = POST;

@@ -1,19 +1,5 @@
-import {
-  getPublicOrigin,
-  metadataCorsOptionsRequestHandler,
-  protectedResourceHandler,
-} from "mcp-handler";
+import { handleMetadataOptions, handleProtectedResourceMetadata } from "#lib/server/mcp/metadata";
 import type { RequestHandler } from "./$types";
 
-export const GET: RequestHandler = ({ request }) => {
-  const origin = getPublicOrigin(request);
-  const handler = protectedResourceHandler({
-    authServerUrls: [origin],
-    resourceUrl: `${origin}/api/mcp`,
-  });
-  return handler(request);
-};
-
-export const OPTIONS: RequestHandler = () => {
-  return metadataCorsOptionsRequestHandler()();
-};
+export const GET: RequestHandler = ({ request }) => handleProtectedResourceMetadata(request);
+export const OPTIONS: RequestHandler = () => handleMetadataOptions();

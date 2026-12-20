@@ -1,16 +1,19 @@
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { magicLink } from "better-auth/plugins";
+import { jwt, magicLink } from "better-auth/plugins";
 import { bearer } from "better-auth/plugins/bearer";
 import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db";
 import * as schema from "#lib/server/db/schema";
 import { sendMail } from "#lib/utils/mail";
-import { dev } from "$app/env";
+import { agentAuth } from "@better-auth/agent-auth";
 import { getRequestEvent } from "$app/server";
 
-const DEV_ORIGIN = "http://localhost:5173";
+// const DEV_ORIGIN = "http://localhost:5173";
 
 function parseList(value: string | undefined): string[] {
   if (!value) {
@@ -23,71 +26,40 @@ function parseList(value: string | undefined): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-function resolveBaseURL(): URL {
-  const configured = process.env.BETTER_AUTH_URL;
-  if (configured) {
-    return new URL(configured);
+export function resolveAuthOrigin(): string {
+  const configuredURL = process.env.BETTER_AUTH_URL;
+  if (!configuredURL) {
+    throw new Error(
+      "BETTER_AUTH_URL is not set. Set it to this app's public origin (http://localhost:5173 in local development).",
+    );
   }
-
-  const vercelURL = process.env.VERCEL_URL;
-  if (vercelURL) {
-    return new URL(`https://${vercelURL}`);
-  }
-
-  if (dev) {
-    return new URL(DEV_ORIGIN);
-  }
-
-  throw new Error(
-    "BETTER_AUTH_URL is required outside development. Set it to the public URL users visit.",
-  );
+  return new URL(configuredURL).origin;
 }
 
-function isLoopback(hostname: string): boolean {
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
-}
-
-/**
- * WebAuthn needs a relying party ID that the page origin belongs to, and the
- * exact origins a ceremony may run on. Both are derived from BETTER_AUTH_URL so
- * development stays on `localhost` and production stays on the public domain.
- * `BETTER_AUTH_RP_ID` and `BETTER_AUTH_TRUSTED_ORIGINS` widen that when the app
- * is reachable from more than one host (for example `www.` and the apex domain).
- */
 function resolveAuthURLs() {
-  const baseURL = resolveBaseURL();
-  const extraOrigins = parseList(process.env.BETTER_AUTH_TRUSTED_ORIGINS);
-  const rpID = process.env.BETTER_AUTH_RP_ID?.trim() || baseURL.hostname;
-
-  const rpOrigins = isLoopback(rpID)
-    ? []
-    : [
-        `${baseURL.protocol}//${rpID}`,
-        ...(rpID.startsWith("www.") ? [] : [`${baseURL.protocol}//www.${rpID}`]),
-      ];
-
-  const trustedOrigins = Array.from(
-    new Set([
-      baseURL.origin,
-      ...extraOrigins,
-      ...rpOrigins,
-      ...(dev ? [DEV_ORIGIN] : []),
-      ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
-    ]),
-  );
-
-  const passkeyOrigins = Array.from(new Set([baseURL.origin, ...extraOrigins, ...rpOrigins]));
-
+  const origin = resolveAuthOrigin();
+  const rpID = "lightcms.me";
   return {
-    baseURL: baseURL.toString().replace(/\/+$/, ""),
+    baseURL: origin,
+    origin,
     rpID,
-    trustedOrigins,
-    passkeyOrigins,
+  };
+}
+
+export function resolveMcpResources(): { apiMcp: string; rootMcp: string } {
+  const { origin } = resolveAuthURLs();
+  return {
+    apiMcp: `${origin}/api/mcp`,
+    rootMcp: `${origin}/mcp`,
   };
 }
 
 function createAuth() {
-  const { baseURL, rpID, trustedOrigins, passkeyOrigins } = resolveAuthURLs();
+  const { baseURL, rpID } = resolveAuthURLs();
+  const mcpResources = {
+    apiMcp: `${baseURL}/api/mcp`,
+    rootMcp: `${baseURL}/mcp`,
+  };
 
   return betterAuth({
     appName: "LightCMS",
@@ -97,7 +69,7 @@ function createAuth() {
     }),
     baseURL,
     secret: process.env.BETTER_AUTH_SECRET!,
-    trustedOrigins,
+    disabledPaths: ["/token"],
     onAPIError: {
       errorURL: "/auth",
     },
@@ -109,7 +81,6 @@ function createAuth() {
     },
     advanced: {
       trustedProxyHeaders: true,
-      requireLocalEmailVerified: false,
     },
     socialProviders: {
       github: {
@@ -138,7 +109,7 @@ function createAuth() {
       passkey({
         rpName: "LightCMS",
         rpID,
-        origin: passkeyOrigins,
+        origin: process.env.BETTER_AUTH_ORIGIN,
         authenticatorSelection: {
           residentKey: "preferred",
           userVerification: "preferred",
@@ -147,7 +118,30 @@ function createAuth() {
 
       bearer(),
 
-      // Must stay last: it persists cookies set by the other plugins.
+      jwt({
+        disableSettingJwtHeader: true,
+        jwt: {
+          issuer: baseURL,
+        },
+      }),
+
+      mcp({
+        loginPage: "/auth",
+        consentPage: "/auth/consent",
+        resource: mcpResources.apiMcp,
+        resources: [mcpResources.apiMcp, mcpResources.rootMcp],
+        scopes: ["openid", "profile", "email", "offline_access", "mcp:tools"],
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultApplicationType: "infer",
+        clientRegistrationDefaultScopes: ["openid", "profile", "offline_access", "mcp:tools"],
+        clientRegistrationDefaultResources: [mcpResources.apiMcp, mcpResources.rootMcp],
+      }),
+
+      cimd({
+        fetchClientMetadataResource,
+        metadataProfile: "mcp-2026-07-28",
+      }),
       sveltekitCookies(() => getRequestEvent()),
     ],
   });

@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { DocEntry } from "#lib/server/docs";
 import {
+  GET as getAuthServerMeta,
+  OPTIONS as optionsAuthServerMeta,
+} from "../../../routes/.well-known/oauth-authorization-server/+server";
+import {
   GET as getProtectedResource,
   OPTIONS as optionsProtectedResource,
 } from "../../../routes/.well-known/oauth-protected-resource/+server";
+import { GET as getProtectedResourceSubpath } from "../../../routes/.well-known/oauth-protected-resource/[...rest]/+server";
+import { GET as getOpenIdMeta } from "../../../routes/.well-known/openid-configuration/+server";
 import { createLightCmsMcpHandler } from "./server";
 
 function mcpPost(body: unknown, headers: Record<string, string> = {}): Request {
@@ -213,24 +219,90 @@ describe("LightCMS /api/mcp server handler", () => {
     expect((missingRpc.result as { isError?: boolean }).isError).toBe(true);
   });
 
-  it("serves RFC 9728 protected resource metadata and CORS preflight", async () => {
-    const req = new Request("https://lightcms.example.com/.well-known/oauth-protected-resource", {
-      headers: {
-        "x-forwarded-host": "cms.example.com",
-        "x-forwarded-proto": "https",
-      },
-    });
-    const metaRes = await getProtectedResource({ request: req } as never);
-    expect(metaRes.status).toBe(200);
-    const meta = (await metaRes.json()) as {
+  it("serves RFC 9728 protected resource metadata, RFC 8414 auth server metadata, and OIDC discovery", async () => {
+    process.env.BETTER_AUTH_URL = "https://www.lightcms.me";
+    process.env.BETTER_AUTH_SECRET = "test-secret-for-mcp-metadata-32-chars";
+    process.env.DATABASE_URL = "postgres://user:pass@localhost:5432/lightcms";
+
+    const apiMetaReq = new Request("https://www.lightcms.me/.well-known/oauth-protected-resource");
+    const apiMetaRes = await getProtectedResource({ request: apiMetaReq } as never);
+    expect(apiMetaRes.status).toBe(200);
+    const apiMeta = (await apiMetaRes.json()) as {
       resource: string;
       authorization_servers: string[];
+      scopes_supported: string[];
     };
-    expect(meta.resource).toBe("https://cms.example.com/api/mcp");
-    expect(meta.authorization_servers).toEqual(["https://cms.example.com"]);
+    expect(apiMeta.resource).toBe("https://www.lightcms.me/api/mcp");
+    expect(apiMeta.authorization_servers).toEqual(["https://www.lightcms.me"]);
+    expect(apiMeta.scopes_supported).toEqual(["mcp:tools"]);
 
-    const corsRes = await optionsProtectedResource({ request: req } as never);
+    const rootMetaReq = new Request(
+      "https://www.lightcms.me/.well-known/oauth-protected-resource/mcp",
+    );
+    const rootMetaRes = await getProtectedResourceSubpath({ request: rootMetaReq } as never);
+    expect(rootMetaRes.status).toBe(200);
+    const rootMeta = (await rootMetaRes.json()) as { resource: string };
+    expect(rootMeta.resource).toBe("https://www.lightcms.me/mcp");
+
+    const authServerReq = new Request(
+      "https://www.lightcms.me/.well-known/oauth-authorization-server",
+    );
+    const authServerRes = await getAuthServerMeta({ request: authServerReq } as never);
+    expect(authServerRes.status).toBe(200);
+    const authServerMeta = (await authServerRes.json()) as {
+      issuer: string;
+      authorization_endpoint: string;
+      token_endpoint: string;
+      registration_endpoint?: string;
+      client_id_metadata_document_supported?: boolean;
+      code_challenge_methods_supported: string[];
+    };
+    expect(authServerMeta.issuer).toBe("https://www.lightcms.me");
+    expect(authServerMeta.authorization_endpoint).toBe(
+      "https://www.lightcms.me/api/auth/oauth2/authorize",
+    );
+    expect(authServerMeta.token_endpoint).toBe("https://www.lightcms.me/api/auth/oauth2/token");
+    expect(authServerMeta.registration_endpoint).toBe(
+      "https://www.lightcms.me/api/auth/oauth2/register",
+    );
+    expect(authServerMeta.client_id_metadata_document_supported).toBe(true);
+    expect(authServerMeta.code_challenge_methods_supported).toEqual(["S256"]);
+
+    const oidcReq = new Request("https://www.lightcms.me/.well-known/openid-configuration");
+    const oidcRes = await getOpenIdMeta({ request: oidcReq } as never);
+    expect(oidcRes.status).toBe(200);
+    const oidcMeta = (await oidcRes.json()) as {
+      issuer: string;
+      jwks_uri: string;
+      userinfo_endpoint: string;
+    };
+    expect(oidcMeta.issuer).toBe("https://www.lightcms.me");
+    expect(oidcMeta.jwks_uri).toBe("https://www.lightcms.me/api/auth/jwks");
+    expect(oidcMeta.userinfo_endpoint).toBe("https://www.lightcms.me/api/auth/oauth2/userinfo");
+
+    const corsRes = await optionsProtectedResource({ request: apiMetaReq } as never);
     expect(corsRes.status).toBe(200);
     expect(corsRes.headers.get("access-control-allow-origin")).toBe("*");
+
+    const authCorsRes = await optionsAuthServerMeta({ request: authServerReq } as never);
+    expect(authCorsRes.status).toBe(200);
+    expect(authCorsRes.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("challenges unauthenticated /api/mcp requests via requireMcpAuth with RFC 9728 metadata", async () => {
+    process.env.BETTER_AUTH_URL = "https://www.lightcms.me";
+    process.env.BETTER_AUTH_SECRET = "test-secret-for-mcp-metadata-32-chars";
+    process.env.DATABASE_URL = "postgres://user:pass@localhost:5432/lightcms";
+
+    const handler = createLightCmsMcpHandler({
+      resource: "https://www.lightcms.me/api/mcp",
+    });
+
+    const response = await handler(mcpPost({ jsonrpc: "2.0", id: 1, method: "initialize" }));
+    expect(response.status).toBe(401);
+    const challenge = response.headers.get("www-authenticate") ?? "";
+    expect(challenge).toContain("Bearer");
+    expect(challenge).toContain("resource_metadata=");
+    expect(challenge).toContain("mcp:tools");
   });
 });

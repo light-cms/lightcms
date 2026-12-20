@@ -10,11 +10,20 @@ const authFormSchema = z.object({
   email: z.string().trim().min(1, "Enter an email address."),
 });
 
-export const load: PageServerLoad = async ({ url }) => {
+function resolvePostAuthDestination(url: URL): string {
+  if (url.searchParams.has("sig")) {
+    return `/auth/consent${url.search}`;
+  }
   const next = url.searchParams.get("next");
-  const safeNext = next?.startsWith("/cms") ? next : "/cms";
+  if (next?.startsWith("/cms")) {
+    return next;
+  }
+  return "/cms";
+}
+
+export const load: PageServerLoad = async ({ url }) => {
   return {
-    next: safeNext,
+    next: resolvePostAuthDestination(url),
     form: await superValidate(zod4(authFormSchema), { id: "auth-magic-link" }),
   };
 };
@@ -29,8 +38,7 @@ export const actions = {
       return fail(400, { form });
     }
 
-    const next = event.url.searchParams.get("next");
-    const safeNext = next?.startsWith("/cms") ? next : "/cms";
+    const safeNext = resolvePostAuthDestination(event.url);
     const auth = getAuth();
     try {
       await auth.api.signInMagicLink({

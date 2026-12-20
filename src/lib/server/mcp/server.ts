@@ -1,8 +1,9 @@
+import { requireMcpAuth } from "@better-auth/mcp";
 import type { AuthInfo } from "@modelcontextprotocol/server";
 import { createMcpHandler, experimental_setToolOutcome, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
 import { buildEntrySchema, isUnderscoreFile, slugSchema } from "#lib/schemas/entry";
-import { getAuth } from "#lib/server/auth";
+import { getAuth, resolveAuthOrigin, resolveMcpResources } from "#lib/server/auth";
 import {
   createCollectionEntry,
   createCollectionFolder,
@@ -42,6 +43,8 @@ export interface McpSessionLookup {
 }
 
 export interface LightCmsMcpDeps {
+  resource?: string;
+  requiredScopes?: readonly string[];
   getSession?: (headers: Headers) => Promise<McpSessionLookup | null>;
   getCmsContext?: typeof getCmsContext;
   listInstallations?: typeof listGitHubInstallations;
@@ -940,12 +943,51 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
     },
   );
 
-  return withMcpAuth(
-    baseHandler,
-    (req, bearerToken) => verifyMcpRequest(req, bearerToken, deps.getSession),
+  const requiredScopes = deps.requiredScopes ?? ["mcp:tools"];
+
+  if (deps.getSession) {
+    return withMcpAuth(
+      baseHandler,
+      (req, bearerToken) => verifyMcpRequest(req, bearerToken, deps.getSession),
+      {
+        required: true,
+        requiredScopes: [...requiredScopes],
+      },
+    );
+  }
+
+  const resource = deps.resource ?? resolveMcpResources().apiMcp;
+  return requireMcpAuth(
+    getAuth(),
+    (req, accessTokenClaims) => {
+      const authHeader = req.headers.get("authorization") ?? "";
+      const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+      const scopeString =
+        typeof accessTokenClaims.scope === "string" ? accessTokenClaims.scope : "";
+      const scopes = scopeString
+        .split(/\s+/)
+        .map((scope) => scope.trim())
+        .filter((scope) => scope.length > 0);
+
+      req.auth = {
+        token: bearerToken,
+        clientId:
+          typeof accessTokenClaims.azp === "string" ? accessTokenClaims.azp : "lightcms-mcp",
+        scopes: scopes.length > 0 ? scopes : [...requiredScopes],
+        expiresAt: typeof accessTokenClaims.exp === "number" ? accessTokenClaims.exp : undefined,
+        extra: {
+          userId: typeof accessTokenClaims.sub === "string" ? accessTokenClaims.sub : undefined,
+        },
+      };
+
+      return baseHandler(req);
+    },
     {
-      required: true,
-      requiredScopes: ["mcp:tools"],
+      resource,
+      issuer: resolveAuthOrigin(),
+      requiredScopes,
     },
   );
 }

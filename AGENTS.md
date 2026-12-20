@@ -5,7 +5,7 @@ follow all the best practices in code. code quality is paramount.
 
 [sveltekit](https://svelte.dev/llms-full.txt)
 [tiptap editor](https://raw.githubusercontent.com/ueberdosis/tiptap/refs/heads/main/skills/tiptap/SKILL.md)
-[better-auth](https://better-auth.com/llms.txt)
+[better-auth](https://better-auth.com/docs/beta/llms.txt)
 [drizzle](https://orm.drizzle.team/llms-full.txt)
 [probot](https://gitmcp.io/probot/probot)
 [octokit](https://lobehub.com/skills/agentskillexchange-skills-octokit-javascript-github-sdk-rest-graphql-app-automation/skill.md)
