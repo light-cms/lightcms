@@ -51,9 +51,9 @@ vi.mock("#lib/server/posthog", () => ({
 
 import { handle, handleError } from "./hooks.server";
 
-function createEvent(url: string, headers: Record<string, string> = {}) {
+function createEvent(url: string, headers: Record<string, string> = {}, method = "GET") {
   return {
-    request: new Request(url, { headers }),
+    request: new Request(url, { method, headers }),
     url: new URL(url),
     locals: {},
     getClientAddress: () => "203.0.113.10",
@@ -176,5 +176,97 @@ describe("hooks.server", () => {
       distinctId: "user-42",
       properties: { $session_id: "sess-1" },
     });
+  });
+
+  it("allows origin-less form POST requests to OAuth2 token endpoints", async () => {
+    const event = createEvent(
+      "https://www.lightcms.me/api/auth/oauth2/token",
+      {
+        "content-type": "application/x-www-form-urlencoded",
+        accept: "application/json",
+      },
+      "POST",
+    );
+    const resolve = vi
+      .fn()
+      .mockResolvedValue(new Response('{"access_token":"tok"}', { status: 200 }));
+
+    const response = await handle({ event, resolve });
+
+    expect(response.status).toBe(200);
+    expect(resolve).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows bodyless DELETE requests to MCP endpoints without an Origin header", async () => {
+    const event = createEvent("https://www.lightcms.me/mcp", {}, "DELETE");
+    const resolve = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+
+    const response = await handle({ event, resolve });
+
+    expect(response.status).toBe(204);
+    expect(resolve).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks cross-site and origin-less form POSTs on non-exempt routes with 403", async () => {
+    const crossSiteEvent = createEvent(
+      "https://www.lightcms.me/auth/consent",
+      {
+        "content-type": "application/x-www-form-urlencoded",
+        origin: "https://evil.example",
+        accept: "application/json",
+      },
+      "POST",
+    );
+    const resolve = vi.fn();
+
+    const jsonResponse = await handle({ event: crossSiteEvent, resolve });
+
+    expect(jsonResponse.status).toBe(403);
+    await expect(jsonResponse.json()).resolves.toEqual({
+      message: "Cross-site POST form submissions are forbidden",
+    });
+    expect(resolve).not.toHaveBeenCalled();
+
+    const missingOriginEvent = createEvent(
+      "https://www.lightcms.me/api/image-upload",
+      { "content-type": "multipart/form-data" },
+      "POST",
+    );
+
+    const textResponse = await handle({ event: missingOriginEvent, resolve });
+
+    expect(textResponse.status).toBe(403);
+    await expect(textResponse.text()).resolves.toBe(
+      "Cross-site POST form submissions are forbidden",
+    );
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("allows same-origin form POSTs and cross-origin JSON POSTs on non-exempt routes", async () => {
+    const sameOriginEvent = createEvent(
+      "https://www.lightcms.me/auth/consent",
+      {
+        "content-type": "application/x-www-form-urlencoded",
+        origin: "https://www.lightcms.me",
+      },
+      "POST",
+    );
+    const resolve = vi.fn().mockResolvedValue(new Response("ok", { status: 200 }));
+
+    const sameOriginRes = await handle({ event: sameOriginEvent, resolve });
+    expect(sameOriginRes.status).toBe(200);
+
+    const jsonEvent = createEvent(
+      "https://www.lightcms.me/api/rpc/docs",
+      {
+        "content-type": "application/json",
+        origin: "https://other.example",
+      },
+      "POST",
+    );
+
+    const jsonRes = await handle({ event: jsonEvent, resolve });
+    expect(jsonRes.status).toBe(200);
+    expect(resolve).toHaveBeenCalledTimes(2);
   });
 });

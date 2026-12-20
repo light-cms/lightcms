@@ -118,6 +118,78 @@ async function proxyPostHogRequest(event: RequestEvent): Promise<Response> {
   }
 }
 
+const MUTATING_FORM_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const FORM_CONTENT_TYPES = new Set([
+  "application/x-www-form-urlencoded",
+  "multipart/form-data",
+  "text/plain",
+  "application/x-sveltekit-formdata",
+  "text/ping",
+]);
+const CSRF_EXEMPT_PATHS = new Set([
+  "/api/auth/oauth2/token",
+  "/api/auth/oauth2/revoke",
+  "/api/auth/oauth2/introspect",
+  "/api/auth/oauth2/register",
+  "/api/auth/oauth2/userinfo",
+  "/api/github/webhook",
+  "/api/mcp",
+  "/mcp",
+]);
+
+function normalizePathname(pathname: string): string {
+  const trimmed = pathname.replace(/\/+$/, "");
+  if (trimmed.length === 0) {
+    return "/";
+  }
+  return trimmed;
+}
+
+function canSkipCorsPreflight(request: Request): boolean {
+  const contentType = request.headers.get("content-type");
+  if (!contentType) {
+    return true;
+  }
+  const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType.length === 0) {
+    return true;
+  }
+  return FORM_CONTENT_TYPES.has(mediaType);
+}
+
+function checkCsrf(event: RequestEvent): Response | null {
+  if (dev || building) {
+    return null;
+  }
+
+  const { request, url } = event;
+  if (!MUTATING_FORM_METHODS.has(request.method)) {
+    return null;
+  }
+
+  if (CSRF_EXEMPT_PATHS.has(normalizePathname(url.pathname))) {
+    return null;
+  }
+
+  if (!canSkipCorsPreflight(request)) {
+    return null;
+  }
+
+  if (request.headers.get("origin") === url.origin) {
+    return null;
+  }
+
+  const message = `Cross-site ${request.method} form submissions are forbidden`;
+  if (request.headers.get("accept") === "application/json") {
+    return Response.json({ message }, { status: 403 });
+  }
+
+  return new Response(message, {
+    status: 403,
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+}
+
 function enrichActiveSpans(event: RequestEvent): void {
   if (event.tracing.enabled) {
     context.with(trace.setSpan(context.active(), event.tracing.root), () =>
@@ -128,6 +200,11 @@ function enrichActiveSpans(event: RequestEvent): void {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+  const csrfResponse = checkCsrf(event);
+  if (csrfResponse) {
+    return csrfResponse;
+  }
+
   if (isPostHogProxyPath(event.url.pathname)) {
     return await proxyPostHogRequest(event);
   }

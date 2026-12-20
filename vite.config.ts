@@ -19,6 +19,11 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
+      csrf: {
+        // SvelteKit's pre-handle CSRF check rejects non-browser OAuth2/MCP POSTs
+        // without a matching Origin header; hooks.server.ts enforces CSRF per route.
+        trustedOrigins: ["*"],
+      },
       paths: {
         relative: false,
       },
