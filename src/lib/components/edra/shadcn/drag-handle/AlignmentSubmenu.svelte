@@ -23,7 +23,7 @@ const alignments = commands.alignment;
 	<DropdownMenu.SubContent>
 		<DropdownMenu.Label>Alignments</DropdownMenu.Label>
 		{#each alignments as alignment (alignment)}
-			{@const Icon = alignment.icon}
+			{const Icon = $derived(alignment.icon)}
 			<DropdownMenu.Item
 				onclick={() => {
 					if (currentNode && currentNodePos) {

@@ -22,7 +22,10 @@ import * as m from "#lib/i18n/messages";
 import { browser, dev } from "$app/env";
 import "./layout.css";
 
+import { Avatar } from "@skeletonlabs/skeleton-svelte";
+import { mode } from "mode-watcher";
 import { onMount, tick } from "svelte";
+import { Toaster } from "svelte-sonner";
 import { injectAnalytics } from "#lib/client/vercel-analytics.svelte";
 import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
 import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
@@ -30,9 +33,6 @@ import MetaTags from "#lib/components/custom/MetaTags.svelte";
 import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
 import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
 import Featured from "#lib/components/Featured.svelte";
-import { Avatar } from "@skeletonlabs/skeleton-svelte";
-import { mode } from "mode-watcher";
-import { Toaster } from "svelte-sonner";
 import {
 	DEFAULT_THEME_ID,
 	MODE_STORAGE_KEY,
@@ -67,8 +67,7 @@ const mainContainerClass = $derived(
 );
 
 function getNavLinkClass(isActive: boolean): string {
-	const base =
-		"btn btn-sm min-h-11 gap-2 rounded-xl px-3 text-xs font-bold";
+	const base = "btn btn-sm min-h-11 gap-2 rounded-xl px-3 text-xs font-bold";
 	if (isActive) {
 		return `${base} preset-tonal-primary text-primary`;
 	}

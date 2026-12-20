@@ -69,7 +69,11 @@ describe("uploadFile", () => {
       const onSuccess = eventHandlers.get("upload-success");
       onSuccess?.(
         { id: "file-1" },
-        { body: { url: "https://raw.githack.com/owner/repo/main/static/images/photo.webp" } },
+        {
+          body: {
+            url: "https://raw.githack.com/owner/repo/main/static/images/photo.webp",
+          },
+        },
       );
     });
 

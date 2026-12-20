@@ -362,7 +362,7 @@ async function copyYaml() {
 								</div>
 							{:else}
 								{#each filteredEntries as { entry, index }, position (index)}
-									{@const valType = detectValueType(entry.value)}
+									{const valType = $derived(detectValueType(entry.value))}
 									<div class="card preset-outlined-surface-200-800 p-3.5 space-y-2.5">
 										<!-- Row 1: Key, Type Pill, Actions -->
 										<div class="flex items-center justify-between gap-2">

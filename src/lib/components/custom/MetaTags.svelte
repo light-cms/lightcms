@@ -1,4 +1,5 @@
 <script lang="ts">
+import { resolveLocaleFromPathname, stripLocaleFromPathname } from "#lib/i18n";
 import type { PageSeoOverride } from "#lib/seo";
 import {
 	absoluteUrl,
@@ -6,12 +7,11 @@ import {
 	buildHreflangAlternates,
 	canonicalPathname,
 	isNoindexPath,
-	ogLocaleFor,
 	ORGANIZATION_SCHEMA,
+	ogLocaleFor,
 	resolvePageSeo,
 	SITE,
 } from "#lib/seo";
-import { resolveLocaleFromPathname, stripLocaleFromPathname } from "#lib/i18n";
 import { page } from "$app/state";
 
 // `page.data` merges the active route's load output, so a page contributes SEO
@@ -20,7 +20,9 @@ const pageSeo = $derived<PageSeoOverride>(
 	(page.data as { seo?: PageSeoOverride }).seo ?? {},
 );
 const locale = $derived(resolveLocaleFromPathname(page.url.pathname));
-const resolved = $derived(resolvePageSeo(stripLocaleFromPathname(page.url.pathname), pageSeo));
+const resolved = $derived(
+	resolvePageSeo(stripLocaleFromPathname(page.url.pathname), pageSeo),
+);
 const canonical = $derived(absoluteUrl(canonicalPathname(page.url)));
 const alternates = $derived(buildHreflangAlternates(page.url.pathname));
 const imageUrl = $derived(absoluteUrl(resolved.image));

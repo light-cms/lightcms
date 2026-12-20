@@ -259,7 +259,7 @@ function treePathUrl(path: string): string {
 
         <!-- Files List -->
         {#each files as fileItem}
-          {@const editUrl = getFileEditUrl(fileItem)}
+          {const editUrl = $derived(getFileEditUrl(fileItem))}
           <section
             class="group flex items-center justify-between px-5 py-3 hover:bg-muted/40 transition-colors cursor-grab active:cursor-grabbing {draggedFilePath === fileItem.path ? 'opacity-40' : ''}"
             aria-label={`File ${fileItem.name}`}

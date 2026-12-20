@@ -108,7 +108,7 @@ const shouldShow: NonNullable<BubbleMenuPluginProps["shouldShow"]> = (
 	{/if}
 	<Separator orientation="vertical" class="h-4!" />
 	{#each commandsKeys as key (key)}
-		{@const group = commands[key]}
+		{const group = $derived(commands[key])}
 		{#if key === 'lists'}
 			<Lists />
 		{:else if key === 'alignment'}
@@ -120,7 +120,7 @@ const shouldShow: NonNullable<BubbleMenuPluginProps["shouldShow"]> = (
 				{:else if command.name === 'link'}
 					<Link />
 				{:else}
-					{@const Icon = command.icon}
+					{const Icon = $derived(command.icon)}
 					<Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ''}>
 						<Button
 							variant="ghost"

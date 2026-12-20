@@ -35,9 +35,8 @@ const animDrawer =
           Pick a template to generate a new repository from it on GitHub.
         </Dialog.Description>
 
-        {#await templates}
-          <p class="text-sm opacity-75" role="status">Loading templates…</p>
-        {:then result}
+        <svelte:boundary>
+          {const result = $derived(await templates)}
           {#if result.error}
             <p role="alert" class="card preset-tonal-error p-4 text-sm">{result.error}</p>
           {:else if result.templates.length === 0}
@@ -65,7 +64,11 @@ const animDrawer =
               {/each}
             </ul>
           {/if}
-        {/await}
+
+          {#snippet pending()}
+            <p class="text-sm opacity-75" role="status">Loading templates…</p>
+          {/snippet}
+        </svelte:boundary>
       </Dialog.Content>
     </Dialog.Positioner>
   </Portal>

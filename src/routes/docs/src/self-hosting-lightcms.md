@@ -25,7 +25,6 @@ If you want full control, you can run LightCMS yourself. LightCMS is a SvelteKit
 | SMTP provider         | Sends magic link signins                                  | Yes for magic links |
 | OpenAI compatible API | AI helper (optional)                                      |      Optional       |
 | Speech to text API    | Voice dictation (optional)                                |      Optional       |
-| Image CDN             | Hosts uploaded images (optional)                          |      Optional       |
 
 ## Prerequisites
 
@@ -101,11 +100,6 @@ Keep PEM line breaks intact. Wrap values in quotes where needed.
 OPEN_AI_ENDPOINT="https://api.openai.com/v1"
 OPEN_AI_APIKEY="sk-..."
 OPEN_AI_MODEL="gpt-4o-mini"
-
-# Aliases (equivalent):
-# AI_ENDPOINT="https://api.openai.com/v1"
-# AI_API_KEY="sk-..."
-# AI_MODEL="gpt-4o-mini"
 ```
 
 ### Optional: Speech to Text
@@ -121,17 +115,6 @@ SPEECH_ENDPOINT="https://api.openai.com/v1"
 Provider-specific keys are also supported: `ASSEMBLY_AI_API` (AssemblyAI) and `DEEPGRAM_API_KEY` (Deepgram), used together with `SPEECH_MODEL` and `SPEECH_ENDPOINT` (or `OPEN_AI_ENDPOINT`).
 
 Or use Wit.ai with `WIT_AI_TOKEN="<token>"`.
-
-### Optional: Image Uploads
-
-Configure a Chevereto compatible endpoint:
-
-```bash
-CDN_URL="https://freeimage.host/api/1/upload"
-CDN_KEY="<key>"
-```
-
-If uploads are not configured, the editor embeds images as base64 data URLs which increases the Markdown file size.
 
 ## 4. Database
 
@@ -205,8 +188,6 @@ MAIL_PORT=
 MAIL_USER=
 OPEN_AI_APIKEY=
 SPEECH_API_KEY=
-CDN_URL=
-CDN_KEY=
 ```
 
 See the project README for platform specific deployment tips.

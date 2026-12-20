@@ -3,8 +3,9 @@ import FolderPlus from "@lucide/svelte/icons/folder-plus";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte";
+import { fromAction } from "svelte/attachments";
 import * as m from "#lib/i18n/messages";
-import { enhance } from "$app/forms";
+import { enhance, type SubmitFunction } from "$app/forms";
 
 interface Props {
 	open?: boolean;
@@ -30,6 +31,18 @@ const dialogTitle = $derived(title ?? m.folder_dialog_title());
 
 let folderName = $state("");
 let submitting = $state(false);
+
+const handleSubmit: SubmitFunction = () => {
+	submitting = true;
+	return async ({ result, update }) => {
+		await update();
+		submitting = false;
+		if (result.type === "redirect" || result.type === "success") {
+			dialogOpen = false;
+			onSuccess?.();
+		}
+	};
+};
 
 $effect(() => {
 	if (dialogOpen) {
@@ -64,17 +77,7 @@ $effect(() => {
 				<form
 					method="POST"
 					{action}
-					use:enhance={() => {
-						submitting = true;
-						return async ({ result, update }) => {
-							await update();
-							submitting = false;
-							if (result.type === "redirect" || result.type === "success") {
-								dialogOpen = false;
-								onSuccess?.();
-							}
-						};
-					}}
+					{@attach fromAction(enhance, () => handleSubmit)}
 				>
 					<div class="py-2">
 						<label class="label">

@@ -4,7 +4,7 @@ import { zod4 } from "sveltekit-superforms/adapters";
 import { z } from "zod";
 import { getAuth } from "#lib/server/auth";
 
-import type { PageServerLoad } from "./$types";
+import type { Actions, PageServerLoad } from "./$types";
 
 const authFormSchema = z.object({
   email: z.string().trim().min(1, "Enter an email address."),
@@ -48,4 +48,4 @@ export const actions = {
 
     return message(form, "Check your inbox for a secure sign-in link.");
   },
-};
+} satisfies Actions;

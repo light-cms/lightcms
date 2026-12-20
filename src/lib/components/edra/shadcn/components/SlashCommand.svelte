@@ -115,8 +115,10 @@ export function handleKeyDown(e: KeyboardEvent): boolean {
 
 <div
 	bind:this={scrollContainer}
-	class="max-h-80 w-64 sm:w-72 overflow-y-auto rounded-2xl border border-border bg-popover/95 p-1.5 text-popover-foreground shadow-2xl backdrop-blur-md"
-	class:hidden={!items.length}
+	class={[
+		"max-h-80 w-64 sm:w-72 overflow-y-auto rounded-2xl border border-border bg-popover/95 p-1.5 text-popover-foreground shadow-2xl backdrop-blur-md",
+		items.length === 0 ? "hidden" : "",
+	]}
 >
 	{#each items as grp, groupIndex (groupIndex)}
 		<div class="px-2.5 py-1.5 text-xs font-medium text-muted-foreground select-none">
@@ -124,9 +126,9 @@ export function handleKeyDown(e: KeyboardEvent): boolean {
 		</div>
 
 		{#each grp.commands as cmd, commandIndex (commandIndex)}
-			{@const Icon = cmd.icon}
-			{@const isActive = selectedGroupIndex === groupIndex && selectedCommandIndex === commandIndex}
-			{@const isPurple = cmd.name === "ai" || cmd.name === "image" || grp.name === "upload"}
+			{const Icon = $derived(cmd.icon)}
+			{const isActive = $derived(selectedGroupIndex === groupIndex && selectedCommandIndex === commandIndex)}
+			{const isPurple = $derived(cmd.name === "ai" || cmd.name === "image" || grp.name === "upload")}
 			<Button
 				variant="ghost"
 				size="sm"

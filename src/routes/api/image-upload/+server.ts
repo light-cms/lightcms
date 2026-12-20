@@ -1,4 +1,3 @@
-import { json } from "@sveltejs/kit";
 import { isImageFile, uploadRepoImage } from "#lib/server/cms";
 import { type CmsSelection, tryGetCmsSelection } from "#lib/server/cms-context";
 import { captureServerEvent } from "#lib/server/posthog";
@@ -111,34 +110,37 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
   const incoming = await request.formData();
   const source = incoming.get("source");
   if (!(source instanceof File)) {
-    return json({ error: "No file uploaded" }, { status: 400 });
+    return Response.json({ error: "No file uploaded" }, { status: 400 });
   }
   if (source.size === 0) {
-    return json({ error: "Uploaded file is empty" }, { status: 400 });
+    return Response.json({ error: "Uploaded file is empty" }, { status: 400 });
   }
 
   const selectionRequested = hasCmsSelectionInput(url, incoming);
   const selection = resolveUploadSelection(url, incoming);
 
   if (selectionRequested && !selection) {
-    return json({ error: "Invalid CMS selection" }, { status: 400 });
+    return Response.json({ error: "Invalid CMS selection" }, { status: 400 });
   }
 
   if (selection) {
     if (!locals.session) {
-      return json({ error: "Unauthorized" }, { status: 401 });
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!isImageFile(source)) {
       try {
         const cdnUrl = await uploadToExternalCdn(source);
         if (cdnUrl) {
-          return json({ url: cdnUrl });
+          return Response.json({ url: cdnUrl });
         }
       } catch (cause) {
         console.warn("External CDN upload failed for non-image file:", cause);
       }
-      return json({ error: "Only image files can be uploaded to static/images." }, { status: 400 });
+      return Response.json(
+        { error: "Only image files can be uploaded to static/images." },
+        { status: 400 },
+      );
     }
 
     let ctx: Awaited<ReturnType<typeof getCmsContext>>;
@@ -152,7 +154,7 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
     } catch (cause) {
       const message =
         cause instanceof Error ? cause.message : "GitHub installation not found for the user";
-      return json({ error: message }, { status: 403 });
+      return Response.json({ error: message }, { status: 403 });
     }
 
     try {
@@ -168,7 +170,7 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
       await captureServerEvent(locals.session.userId, "image_uploaded", {
         path: uploaded.path,
       });
-      return json({
+      return Response.json({
         url: uploaded.url,
         path: uploaded.path,
         branch: uploaded.branch,
@@ -177,18 +179,18 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
       console.error("Repository image upload failed:", cause);
       const message =
         cause instanceof Error ? cause.message : "Failed to upload image to repository.";
-      return json({ error: message }, { status: 500 });
+      return Response.json({ error: message }, { status: 500 });
     }
   }
 
   try {
     const externalUrl = await uploadToExternalCdn(source);
     if (externalUrl) {
-      return json({ url: externalUrl });
+      return Response.json({ url: externalUrl });
     }
   } catch (cause) {
     console.warn("External CDN upload failed, falling back to data URL:", cause);
   }
 
-  return json({ url: await toDataUrl(source) });
+  return Response.json({ url: await toDataUrl(source) });
 };

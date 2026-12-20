@@ -73,5 +73,5 @@ $effect(() => {
     Static site carbon guide
   </a>
 {:else}
-  <div id="wcb" class="carbonbadge min-h-11" class:wcb-d={isDark}></div>
+  <div id="wcb" class={{ carbonbadge: true, "min-h-11": true, "wcb-d": isDark }}></div>
 {/if}

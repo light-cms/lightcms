@@ -19,8 +19,8 @@ const { actions, activeIndex, onSelect, onHover }: Props = $props();
 	class="flex max-h-72 flex-col gap-0.5 overflow-y-auto border-t border-border/40 p-1.5"
 >
 	{#each actions as action, idx (action.id)}
-		{@const Icon = action.icon}
-		{@const isActive = activeIndex === idx}
+		{const Icon = $derived(action.icon)}
+		{const isActive = $derived(activeIndex === idx)}
 		<Button
 			variant="ghost"
 			size="sm"

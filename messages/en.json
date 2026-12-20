@@ -16,7 +16,7 @@
   "docs_search_label": "Search documentation",
 
   "hero_badge": "Open source",
-  "hero_title": "The Git-based CMS built for static site generators",
+  "hero_title": "The Git based CMS built for static site generators",
   "hero_description": "Write in a structured editor and LightCMS commits plain Markdown with frontmatter straight to your repository. Built for Hugo, Astro, Zola, and other static site generators with no content database to maintain.",
   "hero_cta_workspace": "Open workspace",
   "hero_cta_demo": "Try the live editor",
@@ -47,9 +47,9 @@
   "footer_cta_editor": "Try the live editor",
 
   "about_eyebrow": "About LightCMS",
-  "about_title": "A Git-based headless CMS that stays out of your way",
+  "about_title": "A Git based headless CMS that stays out of your way",
   "about_subtitle": "Built with SvelteKit, TypeScript, and viteplus",
-  "about_p1": "LightCMS is a Git-based content workspace for people who want to publish writing, not babysit infrastructure. It pairs a fast, distraction-free editor with storage you already own: every post is a Markdown file with frontmatter, committed to your own repository, reviewed like any other change, and deployed by the pipeline you already trust.",
+  "about_p1": "LightCMS is a Git based content workspace for people who want to publish writing, not babysit infrastructure. It pairs a fast, distraction-free editor with storage you already own: every post is a Markdown file with frontmatter, committed to your own repository, reviewed like any other change, and deployed by the pipeline you already trust.",
   "about_why_title": "Why it exists",
   "about_why_p1": "Most publishing tools ask you to trade ownership for convenience. Your words end up in someone else's database, behind someone else's login, exported — if you're lucky — through someone else's format. LightCMS takes the opposite position: the editor is the product, the content stays yours.",
   "about_why_p2": "The goal is to close the gap between people who have something worth sharing and the complexity that normally stands in the way. You shouldn't need to understand rebase flags, Markdown linters, frontmatter validators or GitHub token scopes to publish three paragraphs. And you shouldn't hand your archive to a platform to avoid learning them.",

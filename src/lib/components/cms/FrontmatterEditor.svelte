@@ -224,8 +224,8 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
   {#if !isCollapsed}
     <div class="space-y-2.5">
       {#each rows as row (row.id)}
-        {@const duplicate = isDuplicateKey(row.id, row.key)}
-        {@const isDateKey = row.key.trim().toLowerCase() === "date"}
+        {const duplicate = $derived(isDuplicateKey(row.id, row.key))}
+        {const isDateKey = $derived(row.key.trim().toLowerCase() === "date")}
 
         <div class="card preset-outlined-surface-200-800 group flex flex-col gap-2 p-2.5 shadow-2xs sm:flex-row sm:items-center">
           <!-- Column 1: Key Input -->
@@ -315,7 +315,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 </span>
               </label>
             {:else if row.type === "array"}
-              {@const items = getArrayItems(row)}
+              {const items = $derived(getArrayItems(row))}
               <div class="space-y-2 py-1">
                 {#if items.length > 0}
                   <div class="flex flex-wrap items-center gap-1.5">

@@ -22,7 +22,7 @@ Why Static Sites Lessen Carbon Emissions
 - Reduced file sizes: Converting Markdown to HTML usually results in smaller pages and minimized JavaScript and CSS bundles.
 - CDN compatibility: CDNs minimize origin requests and decrease latency.
 
-A well-optimized static page can produce significantly lower CO2 emissions per visit compared to a resource-heavy dynamic page.
+A well optimized static page can produce significantly lower CO2 emissions per visit compared to a resource heavy dynamic page.
 
 Assessing the Impact
 

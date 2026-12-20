@@ -10,13 +10,15 @@ tags:
   - green-web
 ---
 
-"Documentation is vital, yet teams often work with different systems that influence what updates occur. Below are typical strategies and their long-term effectiveness.
+"Documentation is vital, yet teams often work with different systems that influence what updates occur.
+Below are typical strategies and their long term effectiveness and sustainability.
 
 ## Common Strategies and Tradeoffs
 
-### Wiki (GitHub or Confluence)
+### Wikis
 
-Pros: easy to initiate. Cons: pages accumulate over time and become outdated. Search results are often unfiltered, and page ownership can be ambiguous. GitHub wikis exist in a separate repository, meaning they don't update with code changes.
+Pros: easy to initiate.
+Cons: pages accumulate over time and become outdated. Search results are often unfiltered, and page ownership can be ambiguous. GitHub wikis exist in a separate repository, meaning they don't update with code changes.
 
 ### Notion and Similar Platforms
 
@@ -36,7 +38,7 @@ Markdown is also user-friendly for nontechnical contributors.
 
 ## The Advantage of a Git-Backed CMS
 
-A Git-backed CMS like LightCMS provides a user-friendly editor for nontechnical contributors while ensuring content is stored in Git. This method supports the docs-as-code workflow and minimizes friction.
+A Git based CMS like LightCMS provides a user-friendly editor for nontechnical contributors while ensuring content is stored in Git. This method supports the docs-as-code workflow and minimizes friction.
 
 ## What Will Work in 2027
 

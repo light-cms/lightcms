@@ -8,7 +8,7 @@ interface WasmImage {
   write(format: MagickFormat, callback: (data: Uint8Array) => void): void;
 }
 
-const enum MagickFormat {
+enum MagickFormat {
   WebP = "WebP",
 }
 

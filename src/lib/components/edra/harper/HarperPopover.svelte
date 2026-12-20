@@ -19,18 +19,9 @@ const controller = createHarperHoverController({
 let cleanup: (() => void) | null = null;
 
 function portal(node: HTMLElement) {
-	if (typeof document === "undefined") {
-		return {
-			destroy() {},
-		};
-	}
 	document.body.appendChild(node);
-	return {
-		destroy() {
-			if (node.parentNode !== null) {
-				node.parentNode.removeChild(node);
-			}
-		},
+	return () => {
+		node.remove();
 	};
 }
 
@@ -119,7 +110,7 @@ function getSuggestionClass(index: number): string {
 
 {#if controller.active !== null}
   <div
-    use:portal
+    {@attach portal}
     bind:this={popover}
     onpointerenter={controller.handlePopoverPointerEnter}
     onpointerleave={controller.handlePopoverPointerLeave}

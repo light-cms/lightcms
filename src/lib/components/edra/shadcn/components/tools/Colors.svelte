@@ -40,10 +40,10 @@ const editorState = useEditorState({
 		<DropdownMenu.Group>
 			<DropdownMenu.Label>Text Colors</DropdownMenu.Label>
 			{#each quickcolors as color (color.label)}
-				{@const isActive =
-					color.value === ''
+				{const isActive =
+					$derived(color.value === ''
 						? !$editorState.currentColor
-						: $editorState.currentColor === color.value}
+						: $editorState.currentColor === color.value)}
 				<DropdownMenu.Item
 					title={color.label}
 					class="flex cursor-pointer items-center justify-between"
@@ -72,10 +72,10 @@ const editorState = useEditorState({
 		<DropdownMenu.Group>
 			<DropdownMenu.Label>Background Colors</DropdownMenu.Label>
 			{#each quickcolors as color (color.label)}
-				{@const isActive =
-					color.value === ''
+				{const isActive =
+					$derived(color.value === ''
 						? !$editorState.currentHighlight
-						: $editorState.currentHighlight === `${color.value}50`}
+						: $editorState.currentHighlight === `${color.value}50`)}
 				<DropdownMenu.Item
 					title={color.label}
 					class="flex cursor-pointer items-center justify-between"

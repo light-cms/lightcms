@@ -15,6 +15,7 @@ import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
+import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import { CreateFolderDialog } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
@@ -275,7 +276,7 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 					<span class="font-mono">{segment}</span>
 				</span>
 			{:else}
-				{@const targetCrumbFolder = segments.slice(0, index + 1).join("/")}
+				{const targetCrumbFolder = $derived(segments.slice(0, index + 1).join("/"))}
 				<a
 					href={folderUrl(targetCrumbFolder)}
 					class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground {dropFolderTarget === targetCrumbFolder ? 'bg-primary/10 ring-2 ring-primary/40' : ''}"
@@ -322,7 +323,7 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 			{/if}
 			<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
 				{#if isRoot}
-					<form method="POST" action={`?/initialize${query ? `&${query}` : ""}`} use:enhance>
+					<form method="POST" action={`?/initialize${query ? `&${query}` : ""}`} {@attach fromAction(enhance)}>
 						<button type="submit" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal">
 							<Sparkles size={14} class="text-primary-500" /> Initialize Structure
 						</button>
@@ -344,7 +345,7 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 		{#if folders.length > 0}
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each folders as folderEntry}
-					{@const targetChildFolder = folder ? `${folder}/${folderEntry.name}` : folderEntry.name}
+					{const targetChildFolder = $derived(folder ? `${folder}/${folderEntry.name}` : folderEntry.name)}
 					<span
 						role="group"
 						class="group relative rounded-2xl border border-border bg-card p-5 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:border-primary-500/40 {dropFolderTarget === targetChildFolder ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : ''}"
@@ -576,7 +577,7 @@ function handleDropOnFolder(e: DragEvent, targetFolderName: string) {
 											</button>
 										{/if}
 										{#each folders as fEntry}
-											{@const optionFolder = folder ? `${folder}/${fEntry.name}` : fEntry.name}
+											{const optionFolder = $derived(folder ? `${folder}/${fEntry.name}` : fEntry.name)}
 											<button
 												type="button"
 												class="btn btn-xs font-mono {destinationFolder === optionFolder

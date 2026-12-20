@@ -14,6 +14,7 @@ import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
 import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
 import { onMount, untrack } from "svelte";
+import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
 import {
@@ -26,7 +27,7 @@ import SaveStatus from "#lib/components/cms/SaveStatus.svelte";
 import { createEditor, Edra } from "#lib/components/edra/shadcn";
 import type { EdraEditorProps } from "#lib/components/edra/shadcn/editor";
 import { isUnderscoreFile } from "#lib/schemas/entry";
-import { enhance } from "$app/forms";
+import { enhance, type SubmitFunction } from "$app/forms";
 import { goto } from "$app/navigation";
 
 interface EditorFile {
@@ -237,6 +238,67 @@ const readingMinutes = $derived.by(() => {
 	return Math.max(1, Math.round(wordCount / 200));
 });
 
+const handleSave: SubmitFunction = ({ formData, cancel }) => {
+	const skipRequired =
+		isUnderscoreFile(file.filename) || isUnderscoreFile(activeFilename);
+	if (file.isMarkdown && !skipRequired) {
+		const record = frontmatterRowsToRecord(frontmatterRows);
+		for (const fieldName of requiredFields) {
+			const normalized = fieldName.trim().toLowerCase();
+			const val = record[fieldName];
+			const label = DEFAULT_FRONTMATTER_FIELD_LABELS[normalized] ?? fieldName;
+
+			if (val === undefined || val === null) {
+				toast.error(`${label} is required.`);
+				cancel();
+				return;
+			}
+			if (typeof val === "string" && val.trim().length === 0) {
+				toast.error(`${label} is required.`);
+				cancel();
+				return;
+			}
+			if (Array.isArray(val) && val.length === 0) {
+				toast.error(`${label} is required.`);
+				cancel();
+				return;
+			}
+		}
+	}
+
+	let contentToSave = bodyContent;
+	if (editor && editorMode === "rich") {
+		contentToSave = editor.getMarkdown();
+		bodyContent = contentToSave;
+	} else if (editorMode === "markdown") {
+		contentToSave = rawMarkdown;
+		bodyContent = rawMarkdown;
+	}
+	formData.set("content", contentToSave);
+	formData.set("frontMatter", frontMatterJson);
+	formData.set("frontMatterFormat", file.frontMatterFormat ?? "yaml");
+	isSaving = true;
+	return async ({ result, update }) => {
+		isSaving = false;
+		await update({ reset: false, refreshAll: reloadOnSave });
+		if (result.type === "success" || result.type === "redirect") {
+			hasUnsavedChanges = false;
+			lastSaved = new Date();
+			toast.success(savedMessage);
+		} else if (result.type === "failure") {
+			const errorMessage = (result.data as { error?: string } | undefined)
+				?.error;
+			if (errorMessage) {
+				toast.error(errorMessage);
+			} else {
+				toast.error("Save failed");
+			}
+		} else if (result.type === "error") {
+			toast.error(result.error?.message ?? "An unexpected error occurred.");
+		}
+	};
+};
+
 function handleGlobalKeydown(e: KeyboardEvent) {
 	if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
 		e.preventDefault();
@@ -385,64 +447,7 @@ onMount(() => {
     method="POST"
     action={saveUrl}
     class="hidden"
-    use:enhance={({ formData, cancel }) => {
-      const skipRequired = isUnderscoreFile(file.filename) || isUnderscoreFile(activeFilename);
-      if (file.isMarkdown && !skipRequired) {
-        const record = frontmatterRowsToRecord(frontmatterRows);
-        for (const fieldName of requiredFields) {
-          const normalized = fieldName.trim().toLowerCase();
-          const val = record[fieldName];
-          const label = DEFAULT_FRONTMATTER_FIELD_LABELS[normalized] ?? fieldName;
-
-          if (val === undefined || val === null) {
-            toast.error(`${label} is required.`);
-            cancel();
-            return;
-          }
-          if (typeof val === "string" && val.trim().length === 0) {
-            toast.error(`${label} is required.`);
-            cancel();
-            return;
-          }
-          if (Array.isArray(val) && val.length === 0) {
-            toast.error(`${label} is required.`);
-            cancel();
-            return;
-          }
-        }
-      }
-
-      let contentToSave = bodyContent;
-      if (editor && editorMode === "rich") {
-        contentToSave = editor.getMarkdown();
-        bodyContent = contentToSave;
-      } else if (editorMode === "markdown") {
-        contentToSave = rawMarkdown;
-        bodyContent = rawMarkdown;
-      }
-      formData.set("content", contentToSave);
-      formData.set("frontMatter", frontMatterJson);
-      formData.set("frontMatterFormat", file.frontMatterFormat ?? "yaml");
-      isSaving = true;
-      return async ({ result, update }) => {
-        isSaving = false;
-        await update({ reset: false, invalidateAll: reloadOnSave });
-        if (result.type === "success" || result.type === "redirect") {
-          hasUnsavedChanges = false;
-          lastSaved = new Date();
-          toast.success(savedMessage);
-        } else if (result.type === "failure") {
-          const errorMessage = (result.data as { error?: string } | undefined)?.error;
-          if (errorMessage) {
-            toast.error(errorMessage);
-          } else {
-            toast.error("Save failed");
-          }
-        } else if (result.type === "error") {
-          toast.error(result.error?.message ?? "An unexpected error occurred.");
-        }
-      };
-    }}
+    {@attach fromAction(enhance, () => handleSave)}
   >
     <input type="hidden" name="content" value={bodyContent} />
     <input type="hidden" name="frontMatter" value={frontMatterJson} />
@@ -528,13 +533,12 @@ onMount(() => {
     <!-- Main Editor Pane -->
     <div
       id="editor-pane"
-      class:fixed={contentFullscreen}
-      class:inset-0={contentFullscreen}
-      class:z-50={contentFullscreen}
-      class:bg-background={contentFullscreen}
-      class="border rounded-2xl bg-card shadow-xs overflow-hidden {contentFullscreen
-        ? 'flex flex-col h-dvh rounded-none border-0 animate-in fade-in-0 zoom-in-95 duration-200'
-        : ''}"
+      class={[
+        "border rounded-2xl bg-card shadow-xs overflow-hidden",
+        contentFullscreen
+          ? "fixed inset-0 z-50 bg-background flex flex-col h-dvh rounded-none border-0 animate-in fade-in-0 zoom-in-95 duration-200"
+          : "",
+      ]}
     >
       {#if contentFullscreen}
         <div

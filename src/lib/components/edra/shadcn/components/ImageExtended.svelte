@@ -21,7 +21,7 @@ const isYouTube = $derived.by(() => {
 </script>
 
 <MediaExtended bind:mediaRef {...rest}>
-	{@const node = rest.node}
+	{const node = $derived(rest.node)}
 	<div class="relative group/yt overflow-hidden rounded-md">
 		<img
 			bind:this={mediaRef}

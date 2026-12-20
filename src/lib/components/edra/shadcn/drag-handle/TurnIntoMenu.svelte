@@ -26,7 +26,7 @@ const turnIntoKeys = $derived(Object.keys(turnIntos));
 			<DropdownMenu.Group>
 				<DropdownMenu.Label class="capitalize">{key}</DropdownMenu.Label>
 				{#each turnIntoCommands as command (command)}
-					{@const Icon = command.icon}
+					{const Icon = $derived(command.icon)}
 					<DropdownMenu.Item
 						onclick={() => {
 							if (currentNode && currentNodePos) {

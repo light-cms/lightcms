@@ -34,7 +34,8 @@ const filteredSections = $derived.by(() => {
 		.map((section) => ({
 			...section,
 			items: section.items.filter((item) => {
-				const haystack = `${item.title} ${section.title} ${item.description}`.toLowerCase();
+				const haystack =
+					`${item.title} ${section.title} ${item.description}`.toLowerCase();
 				return haystack.includes(needle);
 			}),
 		}))

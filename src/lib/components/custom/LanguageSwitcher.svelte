@@ -100,8 +100,8 @@ const triggerAriaLabel = $derived(
 				<hr class="hr" />
 				<div class="flex flex-col gap-0.5">
 					{#each visibleLocales as loc (loc)}
-						{@const meta = localeMetadata[loc]}
-						{@const isActive = currentLocale === loc}
+						{const meta = $derived(localeMetadata[loc])}
+						{const isActive = $derived(currentLocale === loc)}
 						<button
 							type="button"
 							onclick={() => switchLocale(loc)}

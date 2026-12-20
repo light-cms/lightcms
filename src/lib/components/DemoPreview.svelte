@@ -248,7 +248,7 @@ async function copyMarkdown(): Promise<void> {
           <span class="block text-xs font-medium text-foreground">Tags</span>
           <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
             {#each AVAILABLE_TAGS as tag (tag)}
-              {@const isSelected = selectedTags.includes(tag)}
+              {const isSelected = $derived(selectedTags.includes(tag))}
               <button
                 type="button"
                 aria-pressed={isSelected}

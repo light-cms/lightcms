@@ -35,7 +35,7 @@ function isActive(slug: string): boolean {
 			</h3>
 			<ul class="space-y-0.5">
 				{#each section.items as item (item.slug)}
-					{@const active = isActive(item.slug)}
+					{const active = $derived(isActive(item.slug))}
 					<li>
 						<a
 							href={localizeHref(`/docs/${item.slug}`)}

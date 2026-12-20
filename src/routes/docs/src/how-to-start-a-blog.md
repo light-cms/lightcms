@@ -16,7 +16,7 @@ Starting a blog in 2026 is cheap and fast. Use a template, a static site generat
 
 ## 1. Create a Repository
 
-Pick a [LightCMS](https://github.com/light-cms) starter template and click "Use this template" on GitHub to create a repo in your account. Each template is a working blog with sample content.
+Pick a [LightCMS](https://github.com/light-cms) template and click "Use this template" on GitHub to create a repo in your account. Each template is a working blog with sample content.
 
 | Template                                                    | Generator         | Demo                                               | Run locally                                       |
 | ----------------------------------------------------------- | ----------------- | -------------------------------------------------- | ------------------------------------------------- |
@@ -48,19 +48,15 @@ After you connect the repo to [LightCMS](https://www.lightcms.me):
 - Use search engine friendly titles and clear subheadings.
 - Convert some posts to newsletters with Newsy (see [/docs/newsletter-newsy](/docs/newsletter-newsy)).
 
----
-
 ## Cost Breakdown
 
-| Item                                     |                 Cost |
-| ---------------------------------------- | -------------------: |
-| Static site generator                    |    Open source, free |
-| Hosting (Cloudflare Pages, GitHub Pages) |  Free tier available |
-| Git-backed CMS (LightCMS or self-hosted) | Free and open source |
+| Item                                                    |                 Cost |
+| ------------------------------------------------------- | -------------------: |
+| Static site generator                                   |    Open source, free |
+| Hosting (Cloudflare Pages, GitHub Pages)                |  Free tier available |
+| Git based CMS (LightCMS or any self hosted alternative) | Free and open source |
 
 A real publication can run for the cost of a domain name.
-
----
 
 ## FAQs
 

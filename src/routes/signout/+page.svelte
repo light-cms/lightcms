@@ -13,7 +13,7 @@ $effect(() => {
 	const timeoutId = setTimeout(() => {
 		if (!cancelled) {
 			_isSigningOut = false;
-			goto("/", { invalidateAll: true, replaceState: true });
+			goto("/", { refreshAll: true, replace: true });
 		}
 	}, 5000);
 	(async () => {
@@ -32,7 +32,7 @@ $effect(() => {
 					(await import("posthog-js")).default.reset();
 				}
 				_isSigningOut = false;
-				await goto("/", { invalidateAll: true, replaceState: true });
+				await goto("/", { refreshAll: true, replace: true });
 			} else {
 				_errorMessage =
 					"Still signed in? Click 'Continue' to go to the homepage.";

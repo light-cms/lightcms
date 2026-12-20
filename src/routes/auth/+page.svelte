@@ -8,6 +8,7 @@ import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import { Avatar } from "@skeletonlabs/skeleton-svelte";
 import { untrack } from "svelte";
+import { fromAction } from "svelte/attachments";
 import { superForm } from "sveltekit-superforms";
 import { authClient, signIn, signOut } from "#lib/auth-client";
 import * as m from "#lib/i18n/messages";
@@ -209,7 +210,7 @@ async function _signOutUser() {
 	try {
 		await signOut();
 	} finally {
-		await goto("/signout", { invalidateAll: true });
+		await goto("/signout", { refreshAll: true });
 	}
 }
 
@@ -423,7 +424,7 @@ $effect(() => {
     </div>
 
     {#if page.url.searchParams.get("error")}
-      {@const authError = page.url.searchParams.get("error")}
+      {const authError = $derived(page.url.searchParams.get("error"))}
       <div
         class="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-xs font-medium text-destructive"
         role="alert"
@@ -661,7 +662,7 @@ $effect(() => {
       <form
         class="space-y-4"
         method="POST"
-        use:authEnhance
+        {@attach fromAction(authEnhance)}
         aria-busy={$authSubmitting}
       >
         <div class="grid gap-2">

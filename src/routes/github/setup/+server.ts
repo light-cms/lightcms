@@ -1,4 +1,4 @@
-import { error, isHttpError, redirect, type Cookies } from "@sveltejs/kit";
+import { type Cookies, error, isHttpError, redirect } from "@sveltejs/kit";
 import { db } from "#lib/server/db";
 import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";

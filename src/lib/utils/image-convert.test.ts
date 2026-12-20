@@ -12,15 +12,23 @@ describe("image-convert", () => {
       expect(isConvertibleToWebp({ name: "photo.jpg", type: "image/jpeg" })).toBe(true);
       expect(isConvertibleToWebp({ name: "photo.jpg", type: "image/jpg" })).toBe(true);
       expect(isConvertibleToWebp({ name: "diagram.png", type: "image/png" })).toBe(true);
-      expect(isConvertibleToWebp({ name: "pasted", type: "IMAGE/PNG; charset=utf-8" })).toBe(true);
+      expect(
+        isConvertibleToWebp({
+          name: "pasted",
+          type: "IMAGE/PNG; charset=utf-8",
+        }),
+      ).toBe(true);
     });
 
     it("falls back to file extension when MIME type is empty or generic", () => {
       expect(isConvertibleToWebp({ name: "photo.JPG", type: "" })).toBe(true);
       expect(isConvertibleToWebp({ name: "photo.jpeg", type: "" })).toBe(true);
-      expect(isConvertibleToWebp({ name: "diagram.PNG", type: "application/octet-stream" })).toBe(
-        true,
-      );
+      expect(
+        isConvertibleToWebp({
+          name: "diagram.PNG",
+          type: "application/octet-stream",
+        }),
+      ).toBe(true);
     });
 
     it("ignores webp, animated/vector images, and non-image files", () => {

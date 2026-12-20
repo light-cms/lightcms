@@ -14,7 +14,7 @@ tags:
   - generator
 ---
 
-LightCMS is a Git-based content editor for static sites. Write in a rich-text editor and press Publish; LightCMS commits clean Markdown to your repository. Your build and deployment pipeline—Cloudflare Pages, Netlify, Vercel, GitHub Pages, or a similar service—takes it from there.
+LightCMS is a Git based content editor for static sites. Write in a rich-text editor and press Publish; LightCMS commits clean Markdown to your repository. Your build and deployment pipeline—Cloudflare Pages, Netlify, Vercel, GitHub Pages, or a similar service—takes it from there.
 
 Your content stays in a repository you own, stored as plain Markdown files. Any static site generator that reads Markdown can build your site.
 

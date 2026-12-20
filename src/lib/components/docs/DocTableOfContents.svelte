@@ -85,7 +85,7 @@ onDestroy(() => {
 
 		<ul class="space-y-1 border-l border-border/60 pl-3">
 			{#each headings as heading (heading.id)}
-				{@const isActive = activeId === heading.id}
+				{const isActive = $derived(activeId === heading.id)}
 				<li class={heading.depth === 3 ? "pl-2.5" : ""}>
 					<a
 						href={`#${heading.id}`}

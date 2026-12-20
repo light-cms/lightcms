@@ -62,7 +62,7 @@ const actions = [
 	<!-- Action items -->
 	<div class="flex flex-col gap-0.5 p-1">
 		{#each actions as item, idx (item.id)}
-			{@const Icon = item.icon}
+			{const Icon = $derived(item.icon)}
 			<button
 				type="button"
 				onclick={item.action}
