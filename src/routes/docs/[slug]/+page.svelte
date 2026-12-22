@@ -75,21 +75,19 @@ onMount(() => {
 		<div class="space-y-3 pt-2">
 			<div class="flex items-center gap-3 flex-wrap">
 				<h1
-					class="text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+					class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl lg:text-5xl"
 				>
 					{data.title}
 				</h1>
 				{#if data.badge}
-					<span
-						class="rounded-full border border-primary/30 bg-primary/15 px-2.5 py-0.5 font-mono text-xs font-bold text-primary uppercase"
-					>
+					<span class="badge preset-tonal-primary font-mono text-xs font-bold uppercase">
 						{data.badge}
 					</span>
 				{/if}
 			</div>
 
 			{#if data.description}
-				<p class="text-base sm:text-lg leading-relaxed text-muted-foreground font-normal">
+				<p class="text-base sm:text-lg leading-relaxed text-surface-700-300 font-normal">
 					{data.description}
 				</p>
 			{/if}
@@ -112,13 +110,13 @@ onMount(() => {
 		{#if data.previous}
 			<a
 				href={data.previous.slug}
-				class="group flex flex-col justify-between rounded-xl border border-border/80 bg-card/60 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-xs"
+				class="card preset-outlined-surface-200-800 bg-surface-100-900/60 group flex flex-col justify-between p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-500/40 hover:bg-surface-100-900 hover:shadow-xs"
 			>
-				<span class="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-primary">
+				<span class="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-surface-700-300 group-hover:text-primary-600-400">
 					<ArrowLeft size={13} class="transition-transform group-hover:-translate-x-1" />
 					{m.docs_previous()}
 				</span>
-				<span class="mt-2 text-sm font-bold text-foreground group-hover:text-primary line-clamp-1">
+				<span class="mt-2 text-sm font-bold text-surface-950-50 group-hover:text-primary-600-400 line-clamp-1">
 					{data.previous.title}
 				</span>
 			</a>
@@ -129,13 +127,13 @@ onMount(() => {
 		{#if data.next}
 			<a
 				href={data.next.slug}
-				class="group flex flex-col justify-between rounded-xl border border-border/80 bg-card/60 p-4 text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-card hover:shadow-xs"
+				class="card preset-outlined-surface-200-800 bg-surface-100-900/60 group flex flex-col justify-between p-4 text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-500/40 hover:bg-surface-100-900 hover:shadow-xs"
 			>
-				<span class="flex items-center justify-end gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-hover:text-primary">
+				<span class="flex items-center justify-end gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-surface-700-300 group-hover:text-primary-600-400">
 					{m.docs_next()}
 					<ArrowRight size={13} class="transition-transform group-hover:translate-x-1" />
 				</span>
-				<span class="mt-2 text-sm font-bold text-foreground group-hover:text-primary line-clamp-1">
+				<span class="mt-2 text-sm font-bold text-surface-950-50 group-hover:text-primary-600-400 line-clamp-1">
 					{data.next.title}
 				</span>
 			</a>
@@ -149,7 +147,7 @@ onMount(() => {
 
 <style>
 	.docs-article {
-		color: var(--foreground);
+		color: var(--color-surface-950-50);
 		font-size: 1rem;
 		line-height: 1.8;
 		overflow-wrap: break-word;
@@ -167,7 +165,7 @@ onMount(() => {
 	.docs-article :global(h2),
 	.docs-article :global(h3),
 	.docs-article :global(h4) {
-		color: var(--foreground);
+		color: var(--color-surface-950-50);
 		font-weight: 800;
 		letter-spacing: -0.015em;
 		line-height: 1.25;
@@ -183,7 +181,7 @@ onMount(() => {
 		font-size: 1.5rem;
 		margin: 3rem 0 1rem;
 		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--border);
+		border-bottom: 1px solid var(--color-surface-200-800);
 	}
 
 	.docs-article :global(h3) {
@@ -201,7 +199,7 @@ onMount(() => {
 	}
 
 	.docs-article :global(a) {
-		color: var(--primary);
+		color: var(--color-primary-600-400);
 		text-decoration: underline;
 		text-underline-offset: 4px;
 		text-decoration-thickness: 1.5px;
@@ -214,12 +212,12 @@ onMount(() => {
 	}
 
 	.docs-article :global(strong) {
-		color: var(--foreground);
+		color: var(--color-surface-950-50);
 		font-weight: 700;
 	}
 
 	.docs-article :global(del) {
-		color: var(--muted-foreground);
+		color: var(--color-surface-700-300);
 	}
 
 	.docs-article :global(ul),
@@ -240,7 +238,7 @@ onMount(() => {
 	}
 
 	.docs-article :global(li::marker) {
-		color: var(--primary);
+		color: var(--color-primary-600-400);
 		font-weight: 600;
 	}
 
@@ -255,10 +253,10 @@ onMount(() => {
 	}
 
 	.docs-article :global(:not(pre) > code) {
-		background-color: var(--muted);
-		color: var(--foreground);
-		border: 1px solid var(--border);
-		border-radius: calc(var(--radius) * 0.6);
+		background-color: var(--color-surface-200-800);
+		color: var(--color-surface-950-50);
+		border: 1px solid var(--color-surface-300-700);
+		border-radius: calc(var(--radius-base) * 0.8);
 		padding: 0.15rem 0.4rem;
 		font-weight: 500;
 	}
@@ -266,9 +264,9 @@ onMount(() => {
 	.docs-article :global(pre) {
 		margin: 1.75rem 0;
 		padding: 1.25rem 1.5rem;
-		border-radius: var(--radius-lg);
-		border: 1px solid var(--border);
-		background-color: var(--card);
+		border-radius: var(--radius-container);
+		border: 1px solid var(--color-surface-200-800);
+		background-color: var(--color-surface-100-900);
 		overflow-x: auto;
 		font-size: 0.875rem;
 		line-height: 1.75;
@@ -284,10 +282,10 @@ onMount(() => {
 	.docs-article :global(blockquote) {
 		margin: 1.75rem 0;
 		padding: 0.75rem 1.25rem;
-		border-left: 3px solid var(--primary);
-		border-radius: 0 var(--radius) var(--radius) 0;
-		background-color: color-mix(in oklab, var(--primary) 6%, transparent);
-		color: var(--muted-foreground);
+		border-left: 3px solid var(--color-primary-500);
+		border-radius: 0 var(--radius-base) var(--radius-base) 0;
+		background-color: color-mix(in oklab, var(--color-primary-500) 8%, transparent);
+		color: var(--color-surface-700-300);
 		font-style: normal;
 	}
 
@@ -297,16 +295,16 @@ onMount(() => {
 		border-collapse: separate;
 		border-spacing: 0;
 		font-size: 0.875rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
+		border: 1px solid var(--color-surface-200-800);
+		border-radius: var(--radius-base);
 		overflow: hidden;
 	}
 
 	.docs-article :global(th),
 	.docs-article :global(td) {
 		padding: 0.75rem 1rem;
-		border-bottom: 1px solid var(--border);
-		border-right: 1px solid var(--border);
+		border-bottom: 1px solid var(--color-surface-200-800);
+		border-right: 1px solid var(--color-surface-200-800);
 		text-align: left;
 	}
 
@@ -320,20 +318,20 @@ onMount(() => {
 	}
 
 	.docs-article :global(th) {
-		background-color: var(--muted);
+		background-color: var(--color-surface-200-800);
 		font-weight: 700;
-		color: var(--foreground);
+		color: var(--color-surface-950-50);
 	}
 
 	.docs-article :global(tr:nth-child(even) td) {
-		background-color: color-mix(in oklab, var(--muted) 30%, transparent);
+		background-color: color-mix(in oklab, var(--color-surface-200-800) 30%, transparent);
 	}
 
 	.docs-article :global(img) {
 		max-width: 100%;
 		height: auto;
-		border-radius: var(--radius-lg);
-		border: 1px solid var(--border);
+		border-radius: var(--radius-container);
+		border: 1px solid var(--color-surface-200-800);
 		margin: 1.75rem 0;
 	}
 
@@ -342,7 +340,7 @@ onMount(() => {
 		display: block;
 		position: relative;
 		margin: 1.75rem 0;
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-container);
 		overflow: hidden;
 		text-decoration: none;
 	}
@@ -396,9 +394,9 @@ onMount(() => {
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 0.375rem;
-		border: 1px solid var(--border);
-		background-color: var(--background);
-		color: var(--muted-foreground);
+		border: 1px solid var(--color-surface-200-800);
+		background-color: var(--color-surface-50-950);
+		color: var(--color-surface-700-300);
 		opacity: 0;
 		transition: opacity 150ms ease, color 150ms ease;
 		cursor: pointer;
@@ -409,7 +407,7 @@ onMount(() => {
 	}
 
 	:global(.copy-code-btn:hover) {
-		color: var(--foreground);
-		border-color: var(--primary);
+		color: var(--color-surface-950-50);
+		border-color: var(--color-primary-500);
 	}
 </style>

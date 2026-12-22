@@ -48,7 +48,7 @@ function _closeMobileMenu(): void {
 			aria-label={m.docs_search_label()}
 		>
 			<span class="flex items-center gap-2 truncate">
-				<Search size={13} class="text-primary/80 transition-transform group-hover:scale-110" />
+				<Search size={13} class="text-primary-600-400 transition-transform group-hover:scale-110" />
 				<span class="truncate opacity-75">{m.docs_search_placeholder()}</span>
 			</span>
 			<kbd class="kbd hidden sm:inline-flex font-mono text-[10px]">⌘K</kbd>

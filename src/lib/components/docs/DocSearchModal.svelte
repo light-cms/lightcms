@@ -100,7 +100,7 @@ function selectDoc(slug: string): void {
 										class="btn w-full justify-between gap-3 px-3 py-2.5 text-left text-sm font-normal hover:preset-tonal"
 									>
 										<span class="flex items-center gap-2.5 min-w-0">
-											<FileText size={16} class="text-primary shrink-0" />
+											<FileText size={16} class="text-primary-600-400 shrink-0" />
 											<span class="min-w-0 truncate">
 												<span class="block font-medium truncate">{item.title}</span>
 												{#if item.description}

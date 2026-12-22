@@ -50,16 +50,16 @@ const footerActions: FooterAction[] = [
 </script>
 
 <section class="mx-auto max-w-3xl px-4 py-8 sm:py-12" aria-labelledby="about-title">
-  <p class="eyebrow font-semibold text-primary">{m.about_eyebrow()}</p>
+  <p class="eyebrow font-semibold">{m.about_eyebrow()}</p>
 
   <article
-    class="card preset-outlined-surface-200-800 bg-card mt-6 space-y-6 p-6 leading-7 shadow-xs sm:p-8"
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 mt-6 space-y-6 p-6 leading-7 shadow-xs sm:p-8"
   >
     <header class="space-y-2">
       <h1 id="about-title" class="text-2xl font-bold tracking-tight sm:text-3xl">
         {m.about_title()}
       </h1>
-      <h2 class="text-base font-medium text-muted-foreground sm:text-lg">
+      <h2 class="text-base font-medium text-surface-700-300 sm:text-lg">
         {m.about_subtitle()}
       </h2>
     </header>
@@ -80,7 +80,7 @@ const footerActions: FooterAction[] = [
 
     <p>
       {m.about_jamstack_p1()}{" "}
-      <a href={localizeHref("/docs/building-a-greener-web")} class="underline hover:text-foreground">
+      <a href={localizeHref("/docs/building-a-greener-web")} class="anchor">
         {m.about_jamstack_link()}
       </a>.
     </p>
@@ -93,7 +93,7 @@ const footerActions: FooterAction[] = [
 
     <p>
       {m.about_opensource_p1()}{" "}
-      <a href={localizeHref("/docs/self-hosting-lightcms")} class="underline hover:text-foreground">
+      <a href={localizeHref("/docs/self-hosting-lightcms")} class="anchor">
         {m.about_opensource_guide_link()}
       </a>{" "}
       {m.about_opensource_p2()}
@@ -102,11 +102,11 @@ const footerActions: FooterAction[] = [
     <h2 class="text-xl font-bold tracking-tight sm:text-2xl">{m.about_touch_title()}</h2>
 
     <ul class="list-disc space-y-2 pl-5">
-      <li>Source code: <a href="https://github.com/light-cms/lightcms" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">github.com/light-cms/lightcms</a></li>
-      <li>Contact form: <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">send us a message</a></li>
-      <li>Email: <a href="mailto:hello@lightcms.me" class="underline hover:text-foreground">hello@lightcms.me</a></li>
-      <li>Support the project: <a href="https://upi.pratyay.online/" target="_blank" rel="noopener noreferrer" class="underline hover:text-foreground">upi.pratyay.online</a></li>
-      <li><a href="/privacy" class="underline hover:text-foreground">{m.about_action_privacy()}</a></li>
+      <li>Source code: <a href="https://github.com/light-cms/lightcms" target="_blank" rel="noopener noreferrer" class="anchor">github.com/light-cms/lightcms</a></li>
+      <li>Contact form: <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="anchor">send us a message</a></li>
+      <li>Email: <a href="mailto:hello@lightcms.me" class="anchor">hello@lightcms.me</a></li>
+      <li>Support the project: <a href="https://upi.pratyay.online/" target="_blank" rel="noopener noreferrer" class="anchor">upi.pratyay.online</a></li>
+      <li><a href="/privacy" class="anchor">{m.about_action_privacy()}</a></li>
     </ul>
 
     <footer class="space-y-4 border-t border-surface-200-800 pt-6">
@@ -124,13 +124,13 @@ const footerActions: FooterAction[] = [
         {/each}
       </nav>
 
-      <p class="text-xs text-muted-foreground">
+      <p class="text-xs text-surface-700-300">
         Source code:
         <a
           href={SITE.repository}
           target="_blank"
           rel="noopener noreferrer"
-          class="underline hover:text-foreground"
+          class="anchor"
         >
           {SITE.repository.replace("https://", "")}
         </a>

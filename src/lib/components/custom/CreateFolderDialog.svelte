@@ -66,7 +66,7 @@ $effect(() => {
 							{#if description}
 								{description}
 							{:else}
-								Create a folder inside <span class="font-mono font-medium text-foreground">{targetPath}</span>.
+								Create a folder inside <span class="font-mono font-medium text-surface-950-50">{targetPath}</span>.
 							{/if}
 						</Dialog.Description>
 					</div>

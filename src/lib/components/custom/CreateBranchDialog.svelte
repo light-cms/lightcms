@@ -105,7 +105,7 @@ async function submit(event: SubmitEvent) {
 							{m.branch_dialog_title()}
 						</Dialog.Title>
 						<Dialog.Description class="text-sm opacity-75">
-							Branch <span class="font-mono font-semibold text-foreground">{repository}</span> to safely
+							Branch <span class="font-mono font-semibold text-surface-950-50">{repository}</span> to safely
 							edit, review, and commit changes.
 						</Dialog.Description>
 					</div>
@@ -150,7 +150,7 @@ async function submit(event: SubmitEvent) {
 									<button
 										type="button"
 										class="btn btn-xs font-mono {sourceRef === branch.name
-											? 'preset-tonal-primary ring-2 ring-primary/40 ring-inset'
+											? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset'
 											: 'preset-outlined-surface-200-800 hover:preset-tonal'}"
 										onclick={() => (sourceRef = branch.name)}
 									>

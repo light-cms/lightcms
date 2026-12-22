@@ -28,7 +28,7 @@ const guideLabel = $derived(
 <section class="space-y-10 py-6 sm:py-10">
 	<header class="max-w-2xl space-y-4">
 		<span class="badge preset-outlined-surface-200-800 gap-2 px-3 py-1 text-xs font-semibold">
-			<BookOpen size={13} class="text-primary" />
+			<BookOpen size={13} class="text-primary-600-400" />
 			{title}
 		</span>
 		<span class="badge preset-tonal">
@@ -41,12 +41,12 @@ const guideLabel = $derived(
 			{#each posts as post, i}
 				<a
 					href={localizeHref(post.slug)}
-					class="card preset-outlined-surface-200-800 bg-card group flex h-full flex-col justify-between gap-4 p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
+					class="card preset-outlined-surface-200-800 bg-surface-100-900 group flex h-full flex-col justify-between gap-4 p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
 				>
 					<div class="space-y-3">
 						<div class="flex items-start justify-between gap-3">
 							<span
-								class="flex size-10 items-center justify-center rounded-xl preset-tonal-primary text-primary transition-colors duration-200 group-hover:preset-filled-primary-500"
+								class="flex size-10 items-center justify-center rounded-xl preset-tonal-primary transition-colors duration-200 group-hover:preset-filled-primary-500"
 							>
 								<FileText size={20} />
 							</span>
@@ -54,7 +54,7 @@ const guideLabel = $derived(
 								{String(i + 1).padStart(2, "0")}
 							</span>
 						</div>
-						<h2 class="text-lg font-bold group-hover:text-primary">
+						<h2 class="text-lg font-bold group-hover:text-primary-600-400">
 							{post.title}
 						</h2>
 						{#if post.description}
@@ -64,7 +64,7 @@ const guideLabel = $derived(
 						{/if}
 					</div>
 					<footer class="mt-auto">
-						<span class="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
+						<span class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-600-400">
 							{m.docs_read_guide()}
 							<ArrowRight
 								size={14}

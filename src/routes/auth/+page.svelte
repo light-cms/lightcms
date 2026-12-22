@@ -411,18 +411,18 @@ $effect(() => {
   class="flex min-h-[calc(100vh-12rem)] items-center justify-center py-6 sm:py-12"
 >
   <div
-    class="card preset-outlined-surface-200-800 bg-card relative w-full max-w-md space-y-6 rounded-3xl p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 relative w-full max-w-md space-y-6 rounded-3xl p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
   >
     <div class="text-center">
       <span
-        class="inline-flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/30"
+        class="inline-flex size-12 items-center justify-center rounded-2xl preset-tonal-primary ring-1 ring-primary-500/30"
       >
         <ShieldCheck size={24} />
       </span>
-      <h1 class="mt-4 text-2xl font-bold tracking-tight text-foreground">
+      <h1 class="mt-4 text-2xl font-bold tracking-tight text-surface-950-50">
         {headingTitle}
       </h1>
-      <p class="mt-1.5 text-xs text-muted-foreground">
+      <p class="mt-1.5 text-xs text-surface-700-300">
         {headingDesc}
       </p>
     </div>
@@ -430,7 +430,7 @@ $effect(() => {
     {#if page.url.searchParams.get("error")}
       {const authError = $derived(page.url.searchParams.get("error"))}
       <div
-        class="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-xs font-medium text-destructive"
+        class="card preset-tonal-error rounded-2xl border border-error-300-700 p-4 text-xs font-medium"
         role="alert"
       >
         {#if authError === "account_not_linked"}
@@ -446,7 +446,7 @@ $effect(() => {
         class="card preset-tonal flex items-center gap-3.5 p-4"
       >
         <Avatar class="size-10 shrink-0 rounded-xl">
-          <Avatar.Fallback class="bg-primary/20 text-primary font-extrabold"
+          <Avatar.Fallback class="preset-tonal-primary font-extrabold"
             >{(data.user.name ?? data.user.email ?? "U").charAt(0).toUpperCase()}</Avatar.Fallback
           >
         </Avatar>
@@ -657,7 +657,7 @@ $effect(() => {
           <hr class="hr" />
         </div>
         <span
-          class="relative bg-card px-3 text-[11px] font-semibold tracking-wider opacity-70 uppercase"
+          class="relative bg-surface-100-900 px-3 text-[11px] font-semibold tracking-wider opacity-70 uppercase"
         >
           {m.auth_magic_link_separator()}
         </span>

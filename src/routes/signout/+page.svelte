@@ -58,18 +58,18 @@ $effect(() => {
   class="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 text-center"
 >
   <span
-    class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary shadow-xs"
+    class="grid size-14 place-items-center rounded-2xl preset-tonal-primary shadow-xs"
   >
     <ArrowLeft size={28} />
   </span>
 
   {#if _errorMessage}
-    <h1 class="text-2xl font-bold text-foreground">{_errorMessage}</h1>
+    <h1 class="text-2xl font-bold text-surface-950-50">{_errorMessage}</h1>
   {:else}
-    <h1 class="text-2xl font-bold text-foreground">{m.signout_title()}</h1>
+    <h1 class="text-2xl font-bold text-surface-950-50">{m.signout_title()}</h1>
   {/if}
 
-  <p class="text-sm text-muted-foreground">
+  <p class="text-sm text-surface-700-300">
     {#if _errorMessage}
       {_errorMessage}
     {:else}
@@ -79,7 +79,7 @@ $effect(() => {
 
   {#if !_isSigningOut}
     <a
-      class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs mt-2"
+      class="btn btn-sm preset-filled-primary-500 mt-2 text-xs font-semibold shadow-xs"
       href={localizeHref("/")}
     >
       {m.signout_continue()}

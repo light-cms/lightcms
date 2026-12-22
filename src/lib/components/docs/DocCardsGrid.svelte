@@ -17,22 +17,20 @@ let {
 <div class="my-8 grid gap-5 sm:grid-cols-2">
 	{#each cards as card (card.title)}
 		<div
-			class="group relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+			class="card preset-outlined-surface-200-800 bg-surface-100-900 group relative flex flex-col justify-between rounded-2xl p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary-500/40 hover:shadow-md"
 		>
 			<div class="space-y-3">
 				<div class="flex items-center justify-between gap-3">
-					<h3 class="text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
+					<h3 class="text-xl font-bold tracking-tight text-surface-950-50 group-hover:text-primary-600-400 transition-colors">
 						{card.title}
 					</h3>
 					{#if card.badge}
-						<span
-							class="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary uppercase"
-						>
+						<span class="badge preset-tonal-primary font-mono text-[10px] uppercase">
 							{card.badge}
 						</span>
 					{/if}
 				</div>
-				<p class="text-sm leading-relaxed text-muted-foreground">
+				<p class="text-sm leading-relaxed text-surface-700-300">
 					{card.description}
 				</p>
 			</div>
@@ -41,7 +39,7 @@ let {
 				<div class="mt-4 pt-2">
 					<a
 						href={card.href}
-						class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-primary hover:underline"
+						class="anchor inline-flex items-center gap-1.5 font-mono text-xs font-semibold"
 					>
 						Explore {card.title} &rarr;
 					</a>

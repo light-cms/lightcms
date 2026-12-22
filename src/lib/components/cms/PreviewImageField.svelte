@@ -117,12 +117,12 @@ function handleImageError(): void {
 <div class="space-y-3 font-sans">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex items-center gap-2">
-      <ImageIcon size={14} class="text-primary" aria-hidden="true" />
-      <span class="text-xs font-bold tracking-wider uppercase text-muted-foreground">
+      <ImageIcon size={14} class="text-primary-600-400" aria-hidden="true" />
+      <span class="text-xs font-bold tracking-wider uppercase text-surface-700-300">
         Preview Image
       </span>
     </div>
-    <span class="font-mono text-[11px] text-muted-foreground">
+    <span class="font-mono text-[11px] text-surface-700-300">
       frontmatter.image
     </span>
   </div>
@@ -135,13 +135,13 @@ function handleImageError(): void {
       ondragover={handleDragOver}
       ondragleave={handleDragLeave}
       ondrop={handleDrop}
-      class="relative aspect-video w-full overflow-hidden rounded-xl border bg-muted/30 transition-colors {isDragging
-        ? 'border-primary ring-2 ring-primary/30'
-        : 'border-border'}"
+      class="relative aspect-video w-full overflow-hidden rounded-xl border bg-surface-200-800/30 transition-colors {isDragging
+        ? 'border-primary-500 ring-2 ring-primary-500/30'
+        : 'border-surface-200-800'}"
     >
       {#if isUploading}
-        <div class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-muted-foreground">
-          <LoaderCircle size={20} class="animate-spin text-primary" aria-hidden="true" />
+        <div class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-surface-700-300">
+          <LoaderCircle size={20} class="animate-spin text-primary-600-400" aria-hidden="true" />
           <span>Uploading image...</span>
         </div>
       {:else if showImagePreview && previewSrc}
@@ -152,12 +152,12 @@ function handleImageError(): void {
           onerror={handleImageError}
         />
       {:else if hasValue}
-        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-muted-foreground">
+        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300">
           <ImageIcon size={20} class="opacity-60" aria-hidden="true" />
           <span>Preview unavailable for this URL</span>
         </div>
       {:else}
-        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-muted-foreground">
+        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300">
           <ImageIcon size={20} class="opacity-60" aria-hidden="true" />
           <span>No preview image</span>
         </div>
@@ -167,7 +167,7 @@ function handleImageError(): void {
     <!-- URL Input & Upload Controls -->
     <div class="min-w-0 space-y-2.5">
       <div class="space-y-1">
-        <label for="preview-image-url" class="block text-xs font-semibold text-foreground">
+        <label for="preview-image-url" class="label-text block font-semibold text-surface-950-50">
           Image URL or path
         </label>
         <input
@@ -211,7 +211,7 @@ function handleImageError(): void {
             type="button"
             disabled={isUploading}
             onclick={handleClear}
-            class="btn btn-sm hover:preset-tonal-error h-9 gap-1.5 text-xs font-semibold text-muted-foreground hover:text-error-500"
+            class="btn btn-sm hover:preset-tonal-error h-9 gap-1.5 text-xs font-semibold text-surface-700-300 hover:text-error-500"
           >
             <Trash2 size={14} aria-hidden="true" />
             <span>Remove</span>
@@ -219,7 +219,7 @@ function handleImageError(): void {
         {/if}
       </div>
 
-      <p class="text-[11px] leading-relaxed text-muted-foreground">
+      <p class="text-[11px] leading-relaxed text-surface-700-300">
         Upload or drop an image to convert it to WebP and save it to <span class="font-mono">static/images</span>, or paste an existing URL.
       </p>
     </div>

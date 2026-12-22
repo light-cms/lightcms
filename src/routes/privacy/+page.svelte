@@ -10,12 +10,12 @@ let { data }: { data: PageData } = $props();
 
 <style>
   .privacy-wrap {
-    --privacy-link: light-dark(var(--color-primary-700), var(--color-primary-300));
+    --privacy-link: var(--color-primary-700-300);
     max-width: 46rem;
     margin-inline: auto;
     padding-block: 2.5rem 4rem;
     padding-inline: 1.25rem;
-    color: var(--foreground);
+    color: var(--color-surface-950-50);
     line-height: 1.75;
     overflow-wrap: break-word;
   }
@@ -24,7 +24,7 @@ let { data }: { data: PageData } = $props();
   .privacy-wrap :global(h2),
   .privacy-wrap :global(h3) {
     font-family: inherit;
-    color: var(--foreground);
+    color: var(--color-surface-950-50);
     line-height: 1.3;
     text-wrap: balance;
     scroll-margin-top: 5rem;
@@ -39,7 +39,7 @@ let { data }: { data: PageData } = $props();
     font-weight: 700;
     margin-block: 2.75rem 1rem;
     padding-top: 1.75rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--color-surface-200-800);
   }
   .privacy-wrap :global(h3) {
     font-size: 1.0625rem;
@@ -76,8 +76,8 @@ let { data }: { data: PageData } = $props();
     margin-inline: 0;
     padding: 0.875rem 1.125rem;
     font-size: 0.9375rem;
-    color: var(--foreground);
-    background: var(--muted);
+    color: var(--color-surface-950-50);
+    background: var(--color-surface-200-800);
     border-left: 3px solid var(--privacy-link);
     border-radius: 0 0.5rem 0.5rem 0;
   }
@@ -86,7 +86,7 @@ let { data }: { data: PageData } = $props();
   }
   .privacy-wrap :global(hr) {
     margin-block: 2rem;
-    border-color: var(--border);
+    border-color: var(--color-surface-200-800);
   }
   .privacy-wrap :global(table) {
     width: 100%;
@@ -100,11 +100,11 @@ let { data }: { data: PageData } = $props();
     padding: 0.625rem 0.75rem;
     text-align: left;
     vertical-align: top;
-    border: 1px solid var(--border);
+    border: 1px solid var(--color-surface-200-800);
   }
   .privacy-wrap :global(th) {
     font-weight: 650;
-    background: var(--muted);
+    background: var(--color-surface-200-800);
   }
   .privacy-wrap :global(a) {
     color: var(--privacy-link);
@@ -112,7 +112,7 @@ let { data }: { data: PageData } = $props();
     text-underline-offset: 0.15em;
   }
   .privacy-wrap :global(a:focus-visible) {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
   }
 </style>

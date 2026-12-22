@@ -107,7 +107,7 @@ const triggerAriaLabel = $derived(
 							onclick={() => switchLocale(loc)}
 							class={cn(
 								"btn btn-sm w-full justify-between gap-2 px-2.5 text-xs font-normal",
-								isActive ? "preset-tonal-primary font-bold text-primary" : "hover:preset-tonal",
+								isActive ? "preset-tonal-primary font-bold" : "hover:preset-tonal",
 							)}
 						>
 							<span class="flex min-w-0 items-center gap-2 truncate">
@@ -120,7 +120,7 @@ const triggerAriaLabel = $derived(
 								{/if}
 							</span>
 							{#if isActive}
-								<Check size={14} class="ml-1 shrink-0 text-primary" />
+								<Check size={14} class="ml-1 shrink-0 text-primary-600-400" />
 							{/if}
 						</button>
 					{/each}

@@ -12,7 +12,12 @@ import Save from "@lucide/svelte/icons/save";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
-import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
+import {
+	Dialog,
+	Portal,
+	Progress,
+	SegmentedControl,
+} from "@skeletonlabs/skeleton-svelte";
 import { onMount, tick, untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
@@ -556,7 +561,7 @@ onMount(() => {
 
 <div class="space-y-6">
   <!-- Top Bar -->
-  <header class="flex flex-col gap-4 border-b border-border/50 pb-5 md:flex-row md:items-center md:justify-between">
+  <header class="flex flex-col gap-4 border-b border-surface-200-800 pb-5 md:flex-row md:items-center md:justify-between">
     <div class="flex items-center gap-3">
       <button
         type="button"
@@ -567,11 +572,11 @@ onMount(() => {
         <ArrowLeft size={16} />
       </button>
       <div class="space-y-1">
-        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+        <div class="flex items-center gap-2 text-xs text-surface-700-300">
           <span class="font-mono">{repository}</span>
           <span>&middot;</span>
           <span class="inline-flex items-center gap-1 font-mono">
-            <GitBranch size={12} class="text-primary" />
+            <GitBranch size={12} class="text-primary-600-400" />
             {#if branch}
               {branch}
             {:else}
@@ -579,7 +584,7 @@ onMount(() => {
             {/if}
           </span>
         </div>
-        <h1 class="text-xl font-black text-foreground sm:text-2xl flex items-center gap-2">
+        <h1 class="text-xl font-black text-surface-950-50 sm:text-2xl flex items-center gap-2">
           {displayHeading}
           <span class="badge preset-tonal font-mono font-normal">
             {file.path}
@@ -647,13 +652,13 @@ onMount(() => {
   </form>
 
   <!-- IDE File Tab Header -->
-  <div class="flex items-center justify-between border-b border-border/80 bg-muted/40 px-3 pt-2 rounded-t-xl">
-    <div class="flex items-center gap-2 rounded-t-lg border-t border-x border-border/80 bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs">
-      <FileCode size={14} class="text-primary shrink-0" />
+  <div class="flex items-center justify-between border-b border-surface-200-800 bg-surface-200-800/40 px-3 pt-2 rounded-t-xl">
+    <div class="flex items-center gap-2 rounded-t-lg border-t border-x border-surface-200-800 bg-surface-100-900 px-3.5 py-1.5 text-xs font-medium text-surface-950-50 shadow-2xs">
+      <FileCode size={14} class="text-primary-600-400 shrink-0" />
       <span class="font-mono text-xs font-semibold">{activeFilename}</span>
       <button
         type="button"
-        class="ml-1 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        class="ml-1 rounded p-0.5 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50 transition-colors"
         onclick={handleCloseFile}
         title={backTitle}
         aria-label="Close file"
@@ -662,7 +667,7 @@ onMount(() => {
       </button>
     </div>
 
-    <div class="hidden sm:flex items-center gap-2 pb-1 font-mono text-[11px] text-muted-foreground">
+    <div class="hidden sm:flex items-center gap-2 pb-1 font-mono text-[11px] text-surface-700-300">
       {file.path}
     </div>
   </div>
@@ -689,28 +694,35 @@ onMount(() => {
       <div class="flex flex-wrap items-center gap-3">
         <h3 class="text-lg font-medium">Content</h3>
         {#if file.isMarkdown}
-          <fieldset class="btn-group preset-outlined-surface-200-800 p-0.5">
-            <button
-              type="button"
-              onclick={switchToRich}
-              disabled={editorMode === "rich"}
-              aria-pressed={editorMode === "rich"}
-              class="btn btn-sm gap-1.5 {editorMode === 'rich' ? 'preset-tonal' : 'hover:preset-tonal'}"
-            >
-              <Type class="h-4 w-4" />
-              <span class="hidden sm:inline">Rich Text</span>
-            </button>
-            <button
-              type="button"
-              onclick={switchToMarkdown}
-              disabled={editorMode === "markdown"}
-              aria-pressed={editorMode === "markdown"}
-              class="btn btn-sm gap-1.5 {editorMode === 'markdown' ? 'preset-tonal' : 'hover:preset-tonal'}"
-            >
-              <FileCode class="h-4 w-4" />
-              <span class="hidden sm:inline">Markdown</span>
-            </button>
-          </fieldset>
+          <SegmentedControl
+            value={editorMode}
+            onValueChange={(details) => {
+              if (details.value === "rich" && editorMode !== "rich") {
+                switchToRich();
+              } else if (details.value === "markdown" && editorMode !== "markdown") {
+                switchToMarkdown();
+              }
+            }}
+            aria-label="Editor mode"
+          >
+            <SegmentedControl.Control class="p-1 gap-1">
+              <SegmentedControl.Indicator />
+              <SegmentedControl.Item value="rich" class="btn-sm px-2.5">
+                <SegmentedControl.ItemText class="inline-flex items-center gap-1.5">
+                  <Type class="h-4 w-4" />
+                  <span class="hidden sm:inline">Rich Text</span>
+                </SegmentedControl.ItemText>
+                <SegmentedControl.ItemHiddenInput />
+              </SegmentedControl.Item>
+              <SegmentedControl.Item value="markdown" class="btn-sm px-2.5">
+                <SegmentedControl.ItemText class="inline-flex items-center gap-1.5">
+                  <FileCode class="h-4 w-4" />
+                  <span class="hidden sm:inline">Markdown</span>
+                </SegmentedControl.ItemText>
+                <SegmentedControl.ItemHiddenInput />
+              </SegmentedControl.Item>
+            </SegmentedControl.Control>
+          </SegmentedControl>
         {/if}
       </div>
 
@@ -732,26 +744,26 @@ onMount(() => {
     <div
       id="editor-pane"
       class={[
-        "border rounded-2xl bg-card shadow-xs overflow-hidden",
+        "card preset-outlined-surface-200-800 bg-surface-100-900 rounded-2xl shadow-xs overflow-hidden",
         contentFullscreen
-          ? "fixed inset-0 z-50 bg-background flex flex-col h-dvh rounded-none border-0 animate-in fade-in-0 zoom-in-95 duration-200"
+          ? "fixed inset-0 z-50 bg-surface-50-950 flex flex-col h-dvh rounded-none border-0 animate-in fade-in-0 zoom-in-95 duration-200"
           : "",
       ]}
     >
       {#if contentFullscreen}
         <div
-          class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b bg-background/95 px-4 py-3 sm:px-6 backdrop-blur supports-backdrop-filter:bg-background/60"
+          class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-surface-200-800 bg-surface-50-950/95 px-4 py-3 sm:px-6 backdrop-blur supports-backdrop-filter:bg-surface-50-950/60"
         >
           <div class="flex min-w-0 items-center gap-2.5">
-            <span class="truncate font-bold text-foreground">
+            <span class="truncate font-bold text-surface-950-50">
               {displayHeading}
             </span>
-            <span class="hidden font-mono text-xs text-muted-foreground sm:inline">
+            <span class="hidden font-mono text-xs text-surface-700-300 sm:inline">
               {file.path}
             </span>
           </div>
 
-          <div class="flex items-center gap-3 text-xs font-medium text-muted-foreground">
+          <div class="flex items-center gap-3 text-xs font-medium text-surface-700-300">
             <span class="flex items-center gap-1.5">
               <Type size={13} class="text-primary-500" />
               <span>
@@ -807,8 +819,8 @@ onMount(() => {
             {/if}
             <Edra.Harper />
             <Edra.Toolbar
-              class="shrink-0 scrollbar-none overflow-x-scroll border-b p-1.5 {contentFullscreen
-                ? 'border-muted bg-muted/40 py-3 px-4 sm:px-6 justify-center h-max w-full'
+              class="shrink-0 scrollbar-none overflow-x-scroll border-b border-surface-200-800 p-1.5 {contentFullscreen
+                ? 'bg-surface-200-800/40 py-3 px-4 sm:px-6 justify-center h-max w-full'
                 : 'max-w-full!'}"
             />
             <Edra.BubbleMenu />
@@ -854,18 +866,18 @@ onMount(() => {
 
       {#if contentFullscreen}
         <div
-          class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-background/95 px-4 py-2.5 text-xs text-muted-foreground sm:px-6 backdrop-blur supports-backdrop-filter:bg-background/60"
+          class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 bg-surface-50-950/95 px-4 py-2.5 text-xs text-surface-700-300 sm:px-6 backdrop-blur supports-backdrop-filter:bg-surface-50-950/60"
         >
           <div class="flex items-center gap-4">
             <span>
-              <span class="font-semibold text-foreground">{charCount}</span> characters
+              <span class="font-semibold text-surface-950-50">{charCount}</span> characters
             </span>
             <span class="hidden sm:inline">
-              <span class="font-semibold text-foreground">{wordCount}</span> words
+              <span class="font-semibold text-surface-950-50">{wordCount}</span> words
             </span>
           </div>
           <div class="flex items-center gap-1.5 font-mono">
-            <CloudCheck size={13} class="text-emerald-500" />
+            <CloudCheck size={13} class="text-success-500" />
             <span>
               {#if isSaving}
                 Saving to repository…
@@ -930,7 +942,7 @@ onMount(() => {
               <div class="space-y-1">
                 <Dialog.Title class="text-lg font-bold">Delete File</Dialog.Title>
                 <Dialog.Description class="text-sm opacity-75">
-                  Are you sure you want to delete <span class="font-mono font-bold text-foreground">{activeFilename}</span>?
+                  Are you sure you want to delete <span class="font-mono font-bold text-surface-950-50">{activeFilename}</span>?
                   This will commit the deletion to the repository.
                 </Dialog.Description>
               </div>

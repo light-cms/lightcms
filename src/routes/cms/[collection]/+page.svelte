@@ -233,30 +233,30 @@ onMount(() => {
 </svelte:head>
 
 <section class="space-y-8">
-	<header class="flex flex-col gap-6 border-b border-border/50 pb-6 sm:flex-row sm:items-center sm:justify-between">
+	<header class="flex flex-col gap-6 border-b border-surface-200-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
 		<div class="space-y-2">
 			<div class="flex items-center gap-2">
 				<a
 					href={`/cms?${query}`}
-					class="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-500 transition-colors bg-muted/50 hover:bg-muted border px-2.5 py-1.5 rounded-lg"
+					class="btn btn-xs preset-outlined-surface-200-800 bg-surface-100-900 gap-1.5 font-bold hover:preset-tonal"
 				>
 					<ArrowLeft size={14} /> Dashboard
 				</a>
 				<a
 					href={`/cms/tree/${currentPath}?${query}`}
-					class="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-primary-500 transition-colors bg-muted/50 hover:bg-muted border px-2.5 py-1.5 rounded-lg"
+					class="btn btn-xs preset-outlined-surface-200-800 bg-surface-100-900 gap-1.5 font-bold hover:preset-tonal"
 				>
 					<FolderOpen size={14} /> Explorer View
 				</a>
 			</div>
 			<div class="space-y-1">
-				<h1 class="text-3xl font-black tracking-tight text-foreground">
+				<h1 class="text-3xl font-black tracking-tight text-surface-950-50">
 					{collection.label ?? collection.name}
 				</h1>
-				<p class="font-mono text-xs text-muted-foreground flex items-center gap-1">
+				<p class="font-mono text-xs text-surface-700-300 flex items-center gap-1">
 					<FileText size={12} class="text-primary-500" />
 					<span>Path:</span>
-					<span class="text-foreground">
+					<span class="text-surface-950-50">
 						{currentPath}
 					</span>
 				</p>
@@ -293,7 +293,7 @@ onMount(() => {
 	<nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs font-semibold">
 		<a
 			href={folderUrl("")}
-			class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground {dropFolderTarget === '__root__' ? 'bg-primary/10 ring-2 ring-primary/40' : ''}"
+			class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-surface-700-300 transition-colors hover:preset-tonal hover:text-surface-950-50 {dropFolderTarget === '__root__' ? 'preset-tonal-primary ring-2 ring-primary-500/40' : ''}"
 			aria-current={isRoot ? "page" : undefined}
 			ondragover={(e) => handleDragOverFolder(e, '__root__')}
 			ondragleave={() => handleDragLeaveFolder('__root__')}
@@ -303,9 +303,9 @@ onMount(() => {
 			<span class="font-mono">{collection.path}</span>
 		</a>
 		{#each segments as segment, index (segment)}
-			<ChevronRight size={13} class="text-muted-foreground/50" />
+			<ChevronRight size={13} class="opacity-50" />
 			{#if index === segments.length - 1}
-				<span class="inline-flex items-center gap-1 rounded-md px-2 py-1 bg-primary/10 text-primary">
+				<span class="inline-flex items-center gap-1 rounded-md px-2 py-1 preset-tonal-primary">
 					<FolderOpen size={13} />
 					<span class="font-mono">{segment}</span>
 				</span>
@@ -313,7 +313,7 @@ onMount(() => {
 				{const targetCrumbFolder = $derived(segments.slice(0, index + 1).join("/"))}
 				<a
 					href={folderUrl(targetCrumbFolder)}
-					class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground {dropFolderTarget === targetCrumbFolder ? 'bg-primary/10 ring-2 ring-primary/40' : ''}"
+					class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-surface-700-300 transition-colors hover:preset-tonal hover:text-surface-950-50 {dropFolderTarget === targetCrumbFolder ? 'preset-tonal-primary ring-2 ring-primary-500/40' : ''}"
 					ondragover={(e) => handleDragOverFolder(e, targetCrumbFolder)}
 					ondragleave={() => handleDragLeaveFolder(targetCrumbFolder)}
 					ondrop={(e) => handleDropOnFolder(e, targetCrumbFolder)}
@@ -325,33 +325,33 @@ onMount(() => {
 	</nav>
 
 	{#if folderError && (folders.length > 0 || entries.length > 0)}
-		<div class="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-semibold text-destructive flex items-center gap-2">
+		<div class="card preset-tonal-error border border-error-300-700 px-4 py-3 text-xs font-semibold flex items-center gap-2">
 			<TriangleAlert size={14} />
 			<span>{folderError}</span>
 		</div>
 	{/if}
 	{#if deleteError}
-		<div class="rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-xs font-semibold text-destructive flex items-center gap-2">
+		<div class="card preset-tonal-error border border-error-300-700 px-4 py-3 text-xs font-semibold flex items-center gap-2">
 			<TriangleAlert size={14} />
 			<span>{deleteError}</span>
 		</div>
 	{/if}
 
 	{#if folders.length === 0 && entries.length === 0}
-		<div class="rounded-2xl border border-dashed border-border bg-card/50 flex flex-col items-center justify-center p-12 text-center max-w-2xl mx-auto shadow-xs">
-			<div class="grid size-14 place-items-center rounded-2xl bg-primary-500/10 text-primary-500 shadow-inner">
+		<div class="card border border-dashed border-surface-300-700 bg-surface-100-900/50 rounded-2xl flex flex-col items-center justify-center p-12 text-center max-w-2xl mx-auto shadow-xs">
+			<div class="grid size-14 place-items-center rounded-2xl preset-tonal-primary shadow-inner">
 				<LoaderCircle size={26} />
 			</div>
-			<h3 class="mt-5 text-xl font-bold text-foreground">
+			<h3 class="mt-5 text-xl font-bold text-surface-950-50">
 				{isRoot ? `Setup ${collection.label ?? collection.name}` : "This folder is empty"}
 			</h3>
-			<p class="mt-2 max-w-md text-sm text-muted-foreground leading-relaxed">
+			<p class="mt-2 max-w-md text-sm text-surface-700-300 leading-relaxed">
 				{isRoot
 					? `Start your workspace on GitHub by initializing the ${collection.path}/ directory, organizing folders, or creating your first entry.`
 					: "Create a subfolder to organize your posts, or start writing an entry."}
 			</p>
 			{#if folderError}
-				<div class="mt-4 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-2 text-xs font-semibold text-destructive">
+				<div class="mt-4 card preset-tonal-error border border-error-300-700 px-4 py-2 text-xs font-semibold">
 					{folderError}
 				</div>
 			{/if}
@@ -382,7 +382,7 @@ onMount(() => {
 					{const targetChildFolder = $derived(folder ? `${folder}/${folderEntry.name}` : folderEntry.name)}
 					<span
 						role="group"
-						class="group relative rounded-2xl border border-border bg-card p-5 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:border-primary-500/40 {dropFolderTarget === targetChildFolder ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : ''}"
+						class="card preset-outlined-surface-200-800 bg-surface-100-900 group relative rounded-2xl p-5 flex items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:border-primary-500/40 {dropFolderTarget === targetChildFolder ? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset' : ''}"
 						aria-label={`Folder ${folderEntry.name}`}
 						ondragover={(e) => handleDragOverFolder(e, targetChildFolder)}
 						ondragleave={() => handleDragLeaveFolder(targetChildFolder)}
@@ -394,15 +394,15 @@ onMount(() => {
 							aria-label={`Open folder ${folderEntry.name}`}
 						>
 							<div
-								class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-500/10 text-primary-500 transition-all duration-300 group-hover:bg-primary-500 group-hover:text-white"
+								class="grid size-11 shrink-0 place-items-center rounded-xl preset-tonal-primary transition-all duration-300 group-hover:preset-filled-primary-500"
 							>
 								<Folder size={20} />
 							</div>
 							<div class="min-w-0 flex-1">
-								<h3 class="text-sm font-extrabold text-foreground truncate group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+								<h3 class="text-sm font-extrabold text-surface-950-50 truncate group-hover:text-primary-600-400 transition-colors">
 									{folderEntry.name}
 								</h3>
-								<p class="mt-0.5 font-mono text-[10px] text-muted-foreground truncate">
+								<p class="mt-0.5 font-mono text-[10px] text-surface-700-300 truncate">
 									{folderEntry.path}
 								</p>
 							</div>
@@ -418,7 +418,7 @@ onMount(() => {
 							</button>
 							<ChevronRight
 								size={16}
-								class="shrink-0 text-muted-foreground transition-all group-hover:text-primary-500 group-hover:translate-x-0.5 pointer-events-none"
+								class="shrink-0 text-surface-700-300 transition-all group-hover:text-primary-500 group-hover:translate-x-0.5 pointer-events-none"
 							/>
 						</div>
 					</span>
@@ -429,8 +429,8 @@ onMount(() => {
 		<!-- Entries -->
 		{#if entries.length > 0}
 			<div class="flex items-center gap-2">
-				<File size={13} class="text-muted-foreground" />
-				<span class="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+				<File size={13} class="text-surface-700-300" />
+				<span class="text-xs font-bold uppercase tracking-wider text-surface-700-300">
 					{entries.length} {entries.length === 1 ? "entry" : "entries"}
 				</span>
 			</div>
@@ -440,7 +440,7 @@ onMount(() => {
 					{const showEntryPreview = $derived(entryPreviewSrc !== null && !failedPreviewSlugs[entry.slug])}
 					<span
 						role="group"
-						class="group rounded-2xl border border-border bg-card flex flex-col justify-between p-5 transition-all duration-350 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40 cursor-grab active:cursor-grabbing {draggedSlug === entry.slug ? 'opacity-40' : ''}"
+						class="card preset-outlined-surface-200-800 bg-surface-100-900 group rounded-2xl flex flex-col justify-between p-5 transition-all duration-350 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40 cursor-grab active:cursor-grabbing {draggedSlug === entry.slug ? 'opacity-40' : ''}"
 						aria-label={`Entry ${entry.slug}`}
 						draggable="true"
 						ondragstart={(e) => handleDragStart(e, entry.slug)}
@@ -448,7 +448,7 @@ onMount(() => {
 					>
 						<a href={entryUrl(entry)} class="space-y-3 block focus:outline-none">
 							{#if showEntryPreview && entryPreviewSrc}
-								<div class="aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-muted/30">
+								<div class="aspect-video w-full overflow-hidden rounded-xl border border-surface-200-800 bg-surface-200-800/30">
 									<img
 										src={entryPreviewSrc}
 										alt=""
@@ -459,15 +459,15 @@ onMount(() => {
 								</div>
 							{/if}
 
-							<h3 class="text-base font-extrabold text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">
+							<h3 class="text-base font-extrabold text-surface-950-50 group-hover:text-primary-600-400 transition-colors line-clamp-2">
 								{String(entry.frontMatter?.[primaryField] ?? entry.slug)}
 							</h3>
-							<p class="font-mono text-[10px] text-muted-foreground bg-muted border px-2 py-0.5 rounded inline-block max-w-full truncate">
+							<p class="badge preset-outlined-surface-200-800 bg-surface-50-950 font-mono text-[10px] max-w-full truncate">
 								{entry.slug}
 							</p>
 						</a>
 
-						<div class="mt-5 flex items-center justify-between border-t border-border/50 pt-3 text-[10px] text-muted-foreground">
+						<div class="mt-5 flex items-center justify-between border-t border-surface-200-800 pt-3 text-[10px] text-surface-700-300">
 							<span class="truncate font-mono">{entry.path.split('/').pop()}</span>
 							<div class="flex items-center gap-1">
 								<button
@@ -484,7 +484,7 @@ onMount(() => {
 								</button>
 								<a
 									href={entryUrl(entry)}
-									class="p-1 text-muted-foreground group-hover:text-primary-500 group-hover:translate-x-0.5 transition-all"
+									class="p-1 text-surface-700-300 group-hover:text-primary-500 group-hover:translate-x-0.5 transition-all"
 									aria-label={`Edit ${entry.slug}`}
 								>
 									<ChevronRight size={14} />
@@ -519,7 +519,7 @@ onMount(() => {
 						</Dialog.Title>
 						<Dialog.Description class="text-sm opacity-75">
 							{#if deleteTarget}
-								This will permanently delete <span class="font-mono font-semibold text-foreground">{deleteTarget.path}</span> and all its contents from the repository. This action cannot be undone.
+								This will permanently delete <span class="font-mono font-semibold text-surface-950-50">{deleteTarget.path}</span> and all its contents from the repository. This action cannot be undone.
 							{:else}
 								Delete this folder and all its contents?
 							{/if}
@@ -588,7 +588,7 @@ onMount(() => {
 							<div class="space-y-1">
 								<Dialog.Title class="text-lg font-bold">Move Markdown Entry</Dialog.Title>
 								<Dialog.Description class="text-sm opacity-75">
-									Move <span class="font-mono font-bold text-foreground">{moveEntryTarget.slug}.md</span> to another folder in this collection.
+									Move <span class="font-mono font-bold text-surface-950-50">{moveEntryTarget.slug}.md</span> to another folder in this collection.
 								</Dialog.Description>
 							</div>
 							<Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
@@ -616,7 +616,7 @@ onMount(() => {
 											<button
 												type="button"
 												class="btn btn-xs font-mono {destinationFolder === ''
-													? 'preset-tonal-primary ring-2 ring-primary/40 ring-inset'
+													? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset'
 													: 'preset-outlined-surface-200-800 hover:preset-tonal'}"
 												onclick={() => (destinationFolder = "")}
 											>
@@ -628,7 +628,7 @@ onMount(() => {
 											<button
 												type="button"
 												class="btn btn-xs font-mono {destinationFolder === optionFolder
-													? 'preset-tonal-primary ring-2 ring-primary/40 ring-inset'
+													? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset'
 													: 'preset-outlined-surface-200-800 hover:preset-tonal'}"
 												onclick={() => (destinationFolder = optionFolder)}
 											>

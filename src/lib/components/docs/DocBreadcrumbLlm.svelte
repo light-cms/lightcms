@@ -65,10 +65,10 @@ function handleActionSelect(value: string): void {
 </script>
 
 <div class="flex items-center justify-between gap-4 py-1">
-	<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-mono text-xs text-muted-foreground/80">
+	<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-mono text-xs text-surface-700-300">
 		<span class="tracking-wide uppercase">{section}</span>
-		<ChevronRight size={12} class="text-muted-foreground/40" />
-		<span class="font-semibold text-foreground">{title}</span>
+		<ChevronRight size={12} class="opacity-50" />
+		<span class="font-semibold text-surface-950-50">{title}</span>
 	</nav>
 
 	<Menu
@@ -78,7 +78,7 @@ function handleActionSelect(value: string): void {
 		<Menu.Trigger
 			class="btn btn-xs preset-outlined-surface-200-800 h-7 gap-1.5 px-2.5 font-mono font-semibold shadow-xs hover:preset-tonal"
 		>
-			<FileCode size={13} class="text-primary" />
+			<FileCode size={13} class="text-primary-600-400" />
 			<span>LLM</span>
 			<ChevronDown size={12} class="opacity-70" />
 		</Menu.Trigger>

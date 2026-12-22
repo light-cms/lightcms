@@ -161,18 +161,18 @@ onMount(() => {
 </svelte:head>
 
 <div class="space-y-6">
-  <div class="flex flex-col gap-4 border-b border-border/50 pb-6 md:flex-row md:items-center md:justify-between">
+  <div class="flex flex-col gap-4 border-b border-surface-200-800 pb-6 md:flex-row md:items-center md:justify-between">
     <div class="space-y-2">
-      <div class="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-        <a href="/cms" class="hover:text-foreground transition-colors">Repositories</a>
+      <div class="flex items-center gap-2 text-xs font-semibold text-surface-700-300">
+        <a href="/cms" class="hover:text-surface-950-50 transition-colors">Repositories</a>
         <ChevronRight size={14} />
-        <span class="font-mono text-foreground font-bold">{selection.repository}</span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-mono border">
-          <GitBranch size={12} class="text-primary" />
+        <span class="font-mono text-surface-950-50 font-bold">{selection.repository}</span>
+        <span class="badge preset-outlined-surface-200-800 bg-surface-100-900 gap-1 text-[11px] font-mono">
+          <GitBranch size={12} class="text-primary-600-400" />
           {selection.branch ?? "default"}
         </span>
       </div>
-      <h1 class="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+      <h1 class="text-2xl font-black tracking-tight text-surface-950-50 sm:text-3xl">
         Repository Explorer
       </h1>
     </div>
@@ -196,19 +196,19 @@ onMount(() => {
   </div>
 
   <!-- Breadcrumbs Bar -->
-  <nav class="flex items-center gap-1.5 overflow-x-auto rounded-xl border bg-card px-4 py-3 text-xs font-medium shadow-xs">
+  <nav class="card preset-outlined-surface-200-800 bg-surface-100-900 flex items-center gap-1.5 overflow-x-auto px-4 py-3 text-xs font-medium shadow-xs">
     {#each breadcrumbs as crumb, i}
       {#if i > 0}
-        <ChevronRight size={14} class="text-muted-foreground shrink-0" />
+        <ChevronRight size={14} class="text-surface-700-300 shrink-0" />
       {/if}
       <a
         href={treePathUrl(crumb.path)}
-        class="flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors hover:bg-muted {i === breadcrumbs.length - 1 ? 'font-bold text-foreground bg-muted/60' : 'text-muted-foreground'}"
+        class="flex items-center gap-1.5 rounded-md px-2 py-1 transition-colors hover:preset-tonal {i === breadcrumbs.length - 1 ? 'font-bold text-surface-950-50 preset-tonal' : 'text-surface-700-300'}"
       >
         {#if i === 0}
-          <Home size={14} class="text-primary" />
+          <Home size={14} class="text-primary-600-400" />
         {:else}
-          <Folder size={14} class="text-primary/70" />
+          <Folder size={14} class="text-primary-600-400/80" />
         {/if}
         <span>{crumb.name}</span>
       </a>
@@ -217,14 +217,14 @@ onMount(() => {
 
   <!-- Error feedback if any -->
   {#if form?.error || data.error}
-    <div class="rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-xs font-semibold text-destructive">
+    <div class="card preset-tonal-error border border-error-300-700 p-4 text-xs font-semibold">
       {form?.error ?? data.error}
     </div>
   {/if}
 
   <!-- Directory Contents Table/List -->
-  <div class="overflow-hidden rounded-2xl border bg-card shadow-xs">
-    <div class="border-b bg-muted/40 px-5 py-3 text-xs font-bold text-muted-foreground flex items-center justify-between">
+  <div class="card preset-outlined-surface-200-800 bg-surface-100-900 overflow-hidden rounded-2xl shadow-xs">
+    <div class="border-b border-surface-200-800 bg-surface-200-800/40 px-5 py-3 text-xs font-bold text-surface-700-300 flex items-center justify-between">
       <span>Files & Folders ({folders.length + files.length})</span>
       <span class="font-mono text-[11px]">{currentPath || "/"}</span>
     </div>
@@ -232,28 +232,28 @@ onMount(() => {
     {#if parentPath !== null}
       <a
         href={treePathUrl(parentPath)}
-        class="flex items-center gap-3 border-b px-5 py-3 text-xs font-semibold text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors {dropTargetFolder === parentPath ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : ''}"
+        class="flex items-center gap-3 border-b border-surface-200-800 px-5 py-3 text-xs font-semibold text-surface-700-300 hover:bg-surface-200-800/40 hover:text-surface-950-50 transition-colors {dropTargetFolder === parentPath ? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset' : ''}"
         ondragover={(e) => handleDragOverFolder(e, parentPath)}
         ondragleave={() => handleDragLeaveFolder(parentPath)}
         ondrop={(e) => handleDropOnFolder(e, parentPath)}
       >
-        <ArrowLeft size={16} class="text-muted-foreground" />
+        <ArrowLeft size={16} class="text-surface-700-300" />
         <span>.. (Parent Directory)</span>
       </a>
     {/if}
 
     {#if folders.length === 0 && files.length === 0}
-      <div class="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
-        <Folder size={36} class="mb-3 opacity-30 text-primary" />
+      <div class="flex flex-col items-center justify-center py-16 text-center text-surface-700-300">
+        <Folder size={36} class="mb-3 opacity-30 text-primary-500" />
         <p class="text-sm font-semibold">This directory is empty</p>
         <p class="mt-1 text-xs">Create a file or folder above to start managing content here.</p>
       </div>
     {:else}
-      <div class="divide-y divide-border/60">
+      <div class="divide-y divide-surface-200-800">
         <!-- Folders List -->
         {#each folders as folderItem}
           <section
-            class="group flex items-center justify-between px-5 py-3 hover:bg-muted/40 transition-colors {dropTargetFolder === folderItem.path ? 'bg-primary/10 ring-2 ring-primary/40 ring-inset' : ''}"
+            class="group flex items-center justify-between px-5 py-3 hover:bg-surface-200-800/40 transition-colors {dropTargetFolder === folderItem.path ? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset' : ''}"
             aria-label={`Folder ${folderItem.name}`}
             ondragover={(e) => handleDragOverFolder(e, folderItem.path)}
             ondragleave={() => handleDragLeaveFolder(folderItem.path)}
@@ -263,10 +263,10 @@ onMount(() => {
               href={treePathUrl(folderItem.path)}
               class="flex items-center gap-3 min-w-0 flex-1"
             >
-              <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <div class="flex size-8 shrink-0 items-center justify-center rounded-lg preset-tonal-primary">
                 <Folder size={16} />
               </div>
-              <span class="font-semibold text-xs text-foreground truncate group-hover:text-primary transition-colors">
+              <span class="font-semibold text-xs text-surface-950-50 truncate group-hover:text-primary-600-400 transition-colors">
                 {folderItem.name}
               </span>
             </a>
@@ -286,7 +286,7 @@ onMount(() => {
         {#each files as fileItem}
           {const editUrl = $derived(getFileEditUrl(fileItem))}
           <section
-            class="group flex items-center justify-between px-5 py-3 hover:bg-muted/40 transition-colors cursor-grab active:cursor-grabbing {draggedFilePath === fileItem.path ? 'opacity-40' : ''}"
+            class="group flex items-center justify-between px-5 py-3 hover:bg-surface-200-800/40 transition-colors cursor-grab active:cursor-grabbing {draggedFilePath === fileItem.path ? 'opacity-40' : ''}"
             aria-label={`File ${fileItem.name}`}
             draggable="true"
             ondragstart={(e) => handleDragStart(e, fileItem)}
@@ -297,7 +297,7 @@ onMount(() => {
               href={editUrl}
               class="flex items-center gap-3 min-w-0 flex-1 {editUrl ? 'cursor-pointer' : 'cursor-default'}"
             >
-              <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+              <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-surface-200-800 text-surface-700-300 group-hover:preset-tonal-primary transition-colors">
                 {#if fileItem.extension === "md" || fileItem.extension === "mdx" || fileItem.extension === "markdown"}
                   <FileText size={16} />
                 {:else}
@@ -306,11 +306,11 @@ onMount(() => {
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold text-xs text-foreground truncate group-hover:text-primary transition-colors">
+                  <span class="font-semibold text-xs text-surface-950-50 truncate group-hover:text-primary-600-400 transition-colors">
                     {fileItem.name}
                   </span>
                   {#if fileItem.extension}
-                    <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border">
+                    <span class="badge preset-outlined-surface-200-800 bg-surface-50-950 font-mono text-[10px]">
                       .{fileItem.extension}
                     </span>
                   {/if}
@@ -322,7 +322,7 @@ onMount(() => {
               {#if editUrl}
                 <a
                   href={editUrl}
-                  class="inline-flex items-center rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-all"
+                  class="btn btn-xs preset-tonal-primary font-semibold hover:preset-filled-primary-500"
                 >
                   Edit
                 </a>
@@ -365,7 +365,7 @@ onMount(() => {
             <div class="space-y-1">
               <Dialog.Title class="text-lg font-bold">Create New Folder</Dialog.Title>
               <Dialog.Description class="text-sm opacity-75">
-                Add a folder inside <span class="font-mono text-foreground">{currentPath || "/"}</span>.
+                Add a folder inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
               </Dialog.Description>
             </div>
             <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
@@ -410,7 +410,7 @@ onMount(() => {
             <div class="space-y-1">
               <Dialog.Title class="text-lg font-bold">Create New File</Dialog.Title>
               <Dialog.Description class="text-sm opacity-75">
-                Create a file inside <span class="font-mono text-foreground">{currentPath || "/"}</span>.
+                Create a file inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
               </Dialog.Description>
             </div>
             <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
@@ -472,7 +472,7 @@ onMount(() => {
                   Delete {deleteItemTarget.type === "file" ? "File" : "Folder"}
                 </Dialog.Title>
                 <Dialog.Description class="text-sm opacity-75">
-                  Are you sure you want to delete <span class="font-mono font-bold text-foreground">{deleteItemTarget.name}</span>?
+                  Are you sure you want to delete <span class="font-mono font-bold text-surface-950-50">{deleteItemTarget.name}</span>?
                   This will create a commit removing it from GitHub.
                 </Dialog.Description>
               </div>
@@ -515,7 +515,7 @@ onMount(() => {
               <div class="space-y-1">
                 <Dialog.Title class="text-lg font-bold">Move File</Dialog.Title>
                 <Dialog.Description class="text-sm opacity-75">
-                  Move <span class="font-mono font-bold text-foreground">{moveFileTarget.name}</span> to another folder.
+                  Move <span class="font-mono font-bold text-surface-950-50">{moveFileTarget.name}</span> to another folder.
                 </Dialog.Description>
               </div>
               <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">

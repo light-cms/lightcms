@@ -268,8 +268,8 @@ async function copyYaml() {
 				<header class="flex items-center justify-between border-b border-surface-200-800 px-6 py-4">
 					<div class="space-y-1">
 						<div class="flex items-center gap-2">
-							<Settings2 size={18} class="text-primary" />
-							<Dialog.Title class="text-base font-bold text-foreground">
+							<Settings2 size={18} class="text-primary-600-400" />
+							<Dialog.Title class="text-base font-bold text-surface-950-50">
 								Additional Fields
 							</Dialog.Title>
 							<span class="badge preset-tonal font-mono text-[10px]">
@@ -492,7 +492,7 @@ async function copyYaml() {
 						<!-- Add Field Form -->
 						<div class="card border border-dashed border-surface-300-700 p-4 space-y-3">
 							<div class="text-xs font-bold flex items-center gap-1.5">
-								<Plus size={14} class="text-primary" />
+								<Plus size={14} class="text-primary-600-400" />
 								Add Custom Field
 							</div>
 							<div class="space-y-2">

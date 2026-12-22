@@ -32,15 +32,13 @@ describe("preview image frontmatter helpers", () => {
     ];
 
     expect(getPreviewImageRowValue(rows)).toBe("/og-image.png");
-    expect(getPreviewImageRowValue([{ id: "1", key: "title", type: "string", value: "Hello" }])).toBe(
-      "",
-    );
+    expect(
+      getPreviewImageRowValue([{ id: "1", key: "title", type: "string", value: "Hello" }]),
+    ).toBe("");
   });
 
   it("inserts, updates, and removes the image frontmatter row cleanly", () => {
-    const initial: FrontmatterRow[] = [
-      { id: "1", key: "title", type: "string", value: "Post" },
-    ];
+    const initial: FrontmatterRow[] = [{ id: "1", key: "title", type: "string", value: "Post" }];
 
     const inserted = upsertFrontmatterImageRow(initial, "https://example.com/cover.webp");
     expect(inserted).toHaveLength(2);

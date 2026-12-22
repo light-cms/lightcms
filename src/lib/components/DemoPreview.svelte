@@ -13,6 +13,7 @@ import List from "@lucide/svelte/icons/list";
 import Mic from "@lucide/svelte/icons/mic";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import TextQuote from "@lucide/svelte/icons/text-quote";
+import { Tabs } from "@skeletonlabs/skeleton-svelte";
 import { tick } from "svelte";
 
 type PreviewTab = "editor" | "markdown";
@@ -202,14 +203,6 @@ async function applyFormat(kind: FormatKind): Promise<void> {
 	textareaEl.setSelectionRange(cursorOffsetStart, cursorOffsetEnd);
 }
 
-function handleTabKeydown(event: KeyboardEvent): void {
-	if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
-		return;
-	}
-	event.preventDefault();
-	activeTab = activeTab === "editor" ? "markdown" : "editor";
-}
-
 function triggerDemoSave(): void {
 	demoSaved = true;
 	setTimeout(() => {
@@ -231,29 +224,29 @@ async function copyMarkdown(): Promise<void> {
 
 function getCollectionNavClass(key: CollectionKey): string {
 	const base =
-		"flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors";
+		"btn btn-sm min-h-11 w-full justify-between px-3 py-2 text-left text-xs font-medium";
 	if (activeCollection === key) {
-		return `${base} bg-accent text-foreground font-semibold`;
+		return `${base} preset-tonal font-semibold text-surface-950-50`;
 	}
-	return `${base} text-muted-foreground hover:bg-accent/60 hover:text-foreground`;
+	return `${base} text-surface-700-300 hover:preset-tonal hover:text-surface-950-50`;
 }
 </script>
 
 <div
-  class="min-w-0 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm"
+  class="card preset-outlined-surface-200-800 bg-surface-100-900 min-w-0 overflow-hidden rounded-2xl shadow-sm"
 >
   <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr]">
     <!-- Workspace Sidebar -->
     <aside
       aria-label="Preview workspace navigation"
-      class="flex flex-col justify-between border-b border-border bg-muted/35 p-4 lg:border-r lg:border-b-0"
+      class="flex flex-col justify-between border-b border-surface-200-800 bg-surface-200-800/35 p-4 lg:border-r lg:border-b-0"
     >
       <div class="space-y-5">
         <!-- Repository & Branch selector preview -->
-        <div class="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2">
+        <div class="flex items-center justify-between gap-2 rounded-lg border border-surface-200-800 bg-surface-50-950 px-3 py-2">
           <div class="flex min-w-0 items-center gap-2.5">
             <span
-              class="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-card p-1"
+              class="grid size-7 shrink-0 place-items-center rounded-md border border-surface-200-800 bg-surface-100-900 p-1"
             >
               <img
                 src="/logo-mark.png"
@@ -264,9 +257,9 @@ function getCollectionNavClass(key: CollectionKey): string {
               />
             </span>
             <div class="min-w-0">
-              <p class="truncate text-xs font-semibold text-foreground">Journal Site</p>
-              <p class="flex items-center gap-1 truncate font-mono text-[11px] text-muted-foreground">
-                <GitBranch size={11} class="shrink-0 text-primary" aria-hidden="true" />
+              <p class="truncate text-xs font-semibold text-surface-950-50">Journal Site</p>
+              <p class="flex items-center gap-1 truncate font-mono text-[11px] text-surface-700-300">
+                <GitBranch size={11} class="shrink-0 text-primary-600-400" aria-hidden="true" />
                 <span>main</span>
               </p>
             </div>
@@ -275,7 +268,7 @@ function getCollectionNavClass(key: CollectionKey): string {
 
         <!-- Collections list -->
         <div class="space-y-1.5">
-          <p class="px-2 text-[11px] font-semibold tracking-wide text-muted-foreground">
+          <p class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300">
             Collections
           </p>
           <div class="grid grid-cols-3 gap-1 lg:grid-cols-1">
@@ -285,10 +278,10 @@ function getCollectionNavClass(key: CollectionKey): string {
               class={getCollectionNavClass("posts")}
             >
               <span class="flex items-center gap-2 truncate">
-                <FileText size={14} class="shrink-0 text-primary" aria-hidden="true" />
+                <FileText size={14} class="shrink-0 text-primary-600-400" aria-hidden="true" />
                 <span>Posts</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-muted-foreground lg:inline">12</span>
+              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">12</span>
             </button>
             <button
               type="button"
@@ -299,7 +292,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <FolderOpen size={14} class="shrink-0" aria-hidden="true" />
                 <span>Docs</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-muted-foreground lg:inline">8</span>
+              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">8</span>
             </button>
             <button
               type="button"
@@ -310,17 +303,17 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <FileCode size={14} class="shrink-0" aria-hidden="true" />
                 <span>Pages</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-muted-foreground lg:inline">4</span>
+              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">4</span>
             </button>
           </div>
         </div>
 
         <!-- Workspace capabilities summary -->
         <div class="hidden space-y-1.5 lg:block">
-          <p class="px-2 text-[11px] font-semibold tracking-wide text-muted-foreground">
+          <p class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300">
             Workspace Tools
           </p>
-          <ul class="space-y-1 text-xs text-muted-foreground">
+          <ul class="space-y-1 text-xs text-surface-700-300">
             <li class="flex items-center gap-2 rounded-lg px-3 py-1.5">
               <ImageIcon size={14} class="shrink-0" aria-hidden="true" />
               <span>/static/images (.webp)</span>
@@ -337,69 +330,59 @@ function getCollectionNavClass(key: CollectionKey): string {
         </div>
       </div>
 
-      <div class="mt-4 hidden border-t border-border pt-3 lg:block">
-        <p class="font-mono text-[11px] text-muted-foreground">
+      <div class="mt-4 hidden border-t border-surface-200-800 pt-3 lg:block">
+        <p class="font-mono text-[11px] text-surface-700-300">
           {currentDoc.folderPath}/{slug}.md
         </p>
       </div>
     </aside>
 
     <!-- Main Editor Pane -->
-    <div class="flex min-w-0 flex-col justify-between">
+    <Tabs
+      value={activeTab}
+      onValueChange={(details) => {
+        if (details.value === "editor" || details.value === "markdown") {
+          activeTab = details.value;
+        }
+      }}
+      class="flex min-w-0 flex-col justify-between"
+    >
       <!-- Top Bar -->
       <div
-        class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6"
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-200-800 bg-surface-100-900 px-4 py-3 sm:px-6"
       >
         <div class="flex min-w-0 items-center gap-2 text-xs">
-          <span class="text-muted-foreground">{currentDoc.collectionLabel}</span>
-          <span class="text-muted-foreground" aria-hidden="true">/</span>
-          <span class="truncate font-semibold text-foreground">
+          <span class="text-surface-700-300">{currentDoc.collectionLabel}</span>
+          <span class="text-surface-700-300" aria-hidden="true">/</span>
+          <span class="truncate font-semibold text-surface-950-50">
             Editing "{title.trim() || "Untitled entry"}"
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div
-            role="tablist"
+          <Tabs.List
             aria-label="Preview mode"
-            class="inline-flex rounded-lg border border-border bg-background p-0.5"
+            class="mb-0 gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5 pb-0.5"
           >
-            <button
-              type="button"
-              role="tab"
-              id="preview-tab-editor"
-              aria-selected={activeTab === "editor"}
-              aria-controls="preview-panel-editor"
-              tabindex={activeTab === "editor" ? 0 : -1}
-              onclick={() => (activeTab = "editor")}
-              onkeydown={handleTabKeydown}
-              class="min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors {activeTab === 'editor'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'}"
+            <Tabs.Trigger
+              value="editor"
+              class="btn-xs min-h-10 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
             >
               Editor
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="preview-tab-markdown"
-              aria-selected={activeTab === "markdown"}
-              aria-controls="preview-panel-markdown"
-              tabindex={activeTab === "markdown" ? 0 : -1}
-              onclick={() => (activeTab = "markdown")}
-              onkeydown={handleTabKeydown}
-              class="min-h-11 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors {activeTab === 'markdown'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'}"
+            </Tabs.Trigger>
+            <Tabs.Trigger
+              value="markdown"
+              class="btn-xs min-h-10 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
             >
               Source (.md)
-            </button>
-          </div>
+            </Tabs.Trigger>
+            <Tabs.Indicator />
+          </Tabs.List>
 
           <button
             type="button"
             onclick={triggerDemoSave}
-            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            class="btn btn-sm preset-filled-primary-500 min-h-11 gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
           >
             {#if demoSaved}
               <Check size={14} aria-hidden="true" />
@@ -411,22 +394,16 @@ function getCollectionNavClass(key: CollectionKey): string {
         </div>
       </div>
 
-      {#if activeTab === "editor"}
-        <div
-          id="preview-panel-editor"
-          role="tabpanel"
-          aria-labelledby="preview-tab-editor"
-          class="space-y-5 p-4 sm:p-6"
-        >
+      <Tabs.Content value="editor" class="space-y-5 p-4 sm:p-6">
           <!-- Frontmatter fields -->
           <div class="space-y-4">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="preview-title" class="text-xs font-semibold text-foreground">
+                  <label for="preview-title" class="label-text font-semibold text-surface-950-50">
                     Title
                   </label>
-                  <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  <span class="badge preset-tonal font-mono text-[10px]">
                     Required
                   </span>
                 </div>
@@ -434,37 +411,37 @@ function getCollectionNavClass(key: CollectionKey): string {
                   id="preview-title"
                   type="text"
                   bind:value={title}
-                  class="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  class="input min-h-11 text-sm"
                 />
               </div>
 
               <div class="space-y-1.5">
-                <label for="preview-author" class="block text-xs font-semibold text-foreground">
+                <label for="preview-author" class="label-text block font-semibold text-surface-950-50">
                   Author
                 </label>
                 <input
                   id="preview-author"
                   type="text"
                   bind:value={author}
-                  class="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                  class="input min-h-11 text-sm"
                 />
               </div>
             </div>
 
             <div class="space-y-1.5">
-              <label for="preview-description" class="block text-xs font-semibold text-foreground">
+              <label for="preview-description" class="label-text block font-semibold text-surface-950-50">
                 Description
               </label>
               <input
                 id="preview-description"
                 type="text"
                 bind:value={description}
-                class="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground"
+                class="input min-h-11 text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <span class="block text-xs font-semibold text-foreground">Tags</span>
+              <span class="label-text block font-semibold text-surface-950-50">Tags</span>
               <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
                 {#each AVAILABLE_TAGS as tag (tag)}
                   {const isSelected = $derived(selectedTags.includes(tag))}
@@ -472,9 +449,9 @@ function getCollectionNavClass(key: CollectionKey): string {
                     type="button"
                     aria-pressed={isSelected}
                     onclick={() => toggleTag(tag)}
-                    class="min-h-11 rounded-md border px-3 py-1.5 font-mono text-xs font-medium transition-colors {isSelected
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground'}"
+                    class="chip min-h-11 px-3 py-1.5 font-mono text-xs font-medium {isSelected
+                      ? 'preset-filled-primary-500'
+                      : 'preset-outlined-surface-200-800 bg-surface-50-950 hover:preset-tonal'}"
                   >
                     {tag}
                   </button>
@@ -486,11 +463,11 @@ function getCollectionNavClass(key: CollectionKey): string {
           <!-- Formatting toolbar + editable body -->
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="preview-body" class="text-xs font-semibold text-foreground">
+              <label for="preview-body" class="label-text font-semibold text-surface-950-50">
                 Body
               </label>
               <div
-                class="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-background p-0.5"
+                class="flex flex-wrap items-center gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5"
                 role="toolbar"
                 aria-label="Markdown formatting"
               >
@@ -498,7 +475,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                   type="button"
                   aria-label="Insert bold syntax"
                   onclick={() => applyFormat("bold")}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Bold size={14} aria-hidden="true" />
                 </button>
@@ -506,7 +483,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                   type="button"
                   aria-label="Insert italic syntax"
                   onclick={() => applyFormat("italic")}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Italic size={14} aria-hidden="true" />
                 </button>
@@ -514,7 +491,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                   type="button"
                   aria-label="Insert heading syntax"
                   onclick={() => applyFormat("heading")}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Heading2 size={14} aria-hidden="true" />
                 </button>
@@ -522,7 +499,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                   type="button"
                   aria-label="Insert blockquote syntax"
                   onclick={() => applyFormat("quote")}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <TextQuote size={14} aria-hidden="true" />
                 </button>
@@ -530,7 +507,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                   type="button"
                   aria-label="Insert list item syntax"
                   onclick={() => applyFormat("list")}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <List size={14} aria-hidden="true" />
                 </button>
@@ -542,25 +519,19 @@ function getCollectionNavClass(key: CollectionKey): string {
               bind:this={textareaEl}
               bind:value={body}
               rows={6}
-              class="w-full rounded-lg border border-border bg-background p-3.5 text-sm leading-relaxed text-foreground"
+              class="textarea p-3.5 text-sm leading-relaxed"
             ></textarea>
           </div>
-        </div>
-      {:else}
-        <div
-          id="preview-panel-markdown"
-          role="tabpanel"
-          aria-labelledby="preview-tab-markdown"
-          class="space-y-3 p-4 sm:p-6"
-        >
+      </Tabs.Content>
+      <Tabs.Content value="markdown" class="space-y-3 p-4 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="font-mono text-xs text-muted-foreground">
+            <p class="font-mono text-xs text-surface-700-300">
               {currentDoc.folderPath}/{slug}.md
             </p>
             <button
               type="button"
               onclick={copyMarkdown}
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
+              class="btn btn-xs preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-1.5 px-3 py-1.5 font-semibold hover:preset-tonal"
             >
               {#if copyState === "copied"}
                 <Check size={14} aria-hidden="true" />
@@ -573,31 +544,30 @@ function getCollectionNavClass(key: CollectionKey): string {
           </div>
 
           {#if copyState === "failed"}
-            <p class="text-xs font-medium text-destructive" role="status">
+            <p class="text-xs font-medium text-error-600-400" role="status">
               Clipboard access is unavailable in this browser. Select the text below to copy.
             </p>
           {/if}
 
           <pre
-            class="max-h-96 overflow-auto rounded-lg border border-border bg-background p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground"
+            class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50"
           >{markdownDocument}</pre>
-        </div>
-      {/if}
+      </Tabs.Content>
 
       <!-- Workspace Footer -->
       <div
-        class="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/25 px-4 py-2.5 text-xs text-muted-foreground sm:px-6"
+        class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 bg-surface-200-800/25 px-4 py-2.5 text-xs text-surface-700-300 sm:px-6"
       >
         <span class="font-mono">
           {wordCount} {wordCount === 1 ? "word" : "words"} · YAML frontmatter
         </span>
         <a
           href="/demo"
-          class="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+          class="anchor inline-flex min-h-11 items-center font-semibold"
         >
           Open full TipTap editor
         </a>
       </div>
-    </div>
+    </Tabs>
   </div>
 </div>

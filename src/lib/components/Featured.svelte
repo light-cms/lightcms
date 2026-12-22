@@ -8,7 +8,7 @@ let open = $state(false);
 
 <button
   type="button"
-  class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-input bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+  class="btn btn-sm preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 px-4 py-2 text-sm font-semibold hover:preset-tonal"
   onclick={() => (open = true)}
 >
   Featured on

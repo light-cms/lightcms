@@ -1,6 +1,7 @@
 <script lang="ts">
 import Minus from "@lucide/svelte/icons/minus";
 import Plus from "@lucide/svelte/icons/plus";
+import { Accordion } from "@skeletonlabs/skeleton-svelte";
 
 interface FaqItem {
 	id: string;
@@ -58,61 +59,40 @@ const FAQ_ITEMS: readonly FaqItem[] = [
 			"Yes. You can deploy your own LightCMS instance using any serverless platform, a GitHub App, and optional SMTP, speech to text, and OpenAI compatible endpoints by following the self hosting guide.",
 	},
 ] as const;
-
-let openId = $state<string | null>("what-is-lightcms");
-
-function toggleItem(id: string): void {
-	if (openId === id) {
-		openId = null;
-		return;
-	}
-	openId = id;
-}
 </script>
 
 <section class="mx-auto max-w-3xl space-y-8" aria-labelledby="faq-section-title">
   <div class="space-y-2 text-center">
     <h2
       id="faq-section-title"
-      class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl"
+      class="text-2xl font-bold tracking-tight text-surface-950-50 sm:text-3xl lg:text-4xl"
     >
       Questions people ask.
     </h2>
   </div>
 
-  <div class="divide-y divide-border border-y border-border">
+  <Accordion
+    collapsible
+    defaultValue={["what-is-lightcms"]}
+    class="gap-0 divide-y divide-surface-200-800 border-y border-surface-200-800"
+  >
     {#each FAQ_ITEMS as item (item.id)}
-      {const isOpen = $derived(openId === item.id)}
-      <div>
-        <button
-          type="button"
-          id={`faq-trigger-${item.id}`}
-          aria-expanded={isOpen}
-          aria-controls={`faq-panel-${item.id}`}
-          onclick={() => toggleItem(item.id)}
-          class="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-sm font-medium text-foreground transition-colors hover:text-primary sm:text-base"
-        >
-          <span>{item.question}</span>
-          <span class="shrink-0 text-muted-foreground" aria-hidden="true">
-            {#if isOpen}
-              <Minus size={16} />
-            {:else}
-              <Plus size={16} />
-            {/if}
-          </span>
-        </button>
-
-        {#if isOpen}
-          <div
-            id={`faq-panel-${item.id}`}
-            role="region"
-            aria-labelledby={`faq-trigger-${item.id}`}
-            class="pb-5 text-sm leading-relaxed text-muted-foreground"
+      <Accordion.Item value={item.id} class="gap-0">
+        <h3>
+          <Accordion.ItemTrigger
+            class="flex min-h-14 w-full items-center justify-between gap-4 rounded-none px-2 py-4 text-left text-sm font-medium text-surface-950-50 transition-colors hover:preset-tonal sm:text-base"
           >
-            {item.answer}
-          </div>
-        {/if}
-      </div>
+            <span>{item.question}</span>
+            <Accordion.ItemIndicator class="group shrink-0 text-surface-700-300">
+              <Minus size={16} class="hidden group-data-[state=open]:block" aria-hidden="true" />
+              <Plus size={16} class="block group-data-[state=open]:hidden" aria-hidden="true" />
+            </Accordion.ItemIndicator>
+          </Accordion.ItemTrigger>
+        </h3>
+        <Accordion.ItemContent class="px-2 pb-5 pt-0 text-sm leading-relaxed text-surface-700-300">
+          {item.answer}
+        </Accordion.ItemContent>
+      </Accordion.Item>
     {/each}
-  </div>
+  </Accordion>
 </section>

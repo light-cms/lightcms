@@ -79,7 +79,7 @@ onMount(() => {
     type="button"
     disabled={status === "loading"}
     aria-busy={status === "loading"}
-    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-70 sm:w-auto"
+    class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
     onclick={handleOpenTour}
   >
     {#if status === "loading"}
@@ -90,9 +90,9 @@ onMount(() => {
   </button>
 
   {#if status === "error"}
-    <p class="text-xs text-muted-foreground" role="status">
+    <p class="text-xs text-surface-700-300" role="status">
       Guided tour script is unavailable.
-      <a href="/demo" class="font-semibold text-primary underline underline-offset-4">
+      <a href="/demo" class="anchor font-semibold">
         Open the interactive editor instead
       </a>.
     </p>

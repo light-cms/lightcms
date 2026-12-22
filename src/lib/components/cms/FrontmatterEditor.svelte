@@ -208,14 +208,14 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
   <div class="flex items-center justify-between">
     <button
       type="button"
-      class="group inline-flex items-center gap-2 py-1 text-xs font-bold tracking-wider uppercase text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring rounded"
+      class="group inline-flex items-center gap-2 py-1 text-xs font-bold tracking-wider uppercase text-surface-700-300 hover:text-surface-950-50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 rounded"
       onclick={() => (isCollapsed = !isCollapsed)}
       aria-expanded={!isCollapsed}
     >
       {#if isCollapsed}
-        <ChevronRight size={14} class="text-muted-foreground group-hover:text-foreground transition-colors" />
+        <ChevronRight size={14} class="text-surface-700-300 group-hover:text-surface-950-50 transition-colors" />
       {:else}
-        <ChevronDown size={14} class="text-muted-foreground group-hover:text-foreground transition-colors" />
+        <ChevronDown size={14} class="text-surface-700-300 group-hover:text-surface-950-50 transition-colors" />
       {/if}
       <span>FRONTMATTER ({rows.length})</span>
     </button>
@@ -260,7 +260,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
             <ChevronDown
               size={14}
               aria-hidden="true"
-              class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-surface-700-300"
             />
           </div>
 
@@ -370,7 +370,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
           <div class="flex shrink-0 items-center justify-end">
             <button
               type="button"
-              class="btn-icon btn-icon-sm hover:preset-tonal-error text-muted-foreground hover:text-error-500"
+              class="btn-icon btn-icon-sm hover:preset-tonal-error text-surface-700-300 hover:text-error-500"
               onclick={() => removeField(row.id)}
               title="Delete field"
               aria-label={`Delete ${row.key || "field"}`}

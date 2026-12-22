@@ -24,15 +24,15 @@ function describeScope(scope: string): string {
 </svelte:head>
 
 <div class="mx-auto max-w-lg py-10">
-  <div class="card preset-outlined-surface-200-800 bg-card p-6 sm:p-8 space-y-6 shadow-sm">
+  <div class="card preset-outlined-surface-200-800 bg-surface-100-900 p-6 sm:p-8 space-y-6 shadow-sm">
     {#if !data.valid}
       <div class="flex items-start gap-3">
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-destructive/10 text-destructive">
+        <span class="grid size-10 shrink-0 place-items-center rounded-xl preset-tonal-error">
           <ShieldAlert size={20} />
         </span>
         <div class="space-y-1">
-          <h1 class="text-xl font-bold text-foreground">Authorization Unavailable</h1>
-          <p class="text-sm text-muted-foreground">{data.error}</p>
+          <h1 class="text-xl font-bold text-surface-950-50">Authorization Unavailable</h1>
+          <p class="text-sm text-surface-700-300">{data.error}</p>
         </div>
       </div>
       <div>
@@ -40,31 +40,31 @@ function describeScope(scope: string): string {
       </div>
     {:else}
       <header class="space-y-2">
-        <div class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+        <div class="badge preset-tonal-primary gap-2 px-3 py-1 text-xs font-bold">
           <ShieldCheck size={14} />
           <span>Authorization Request</span>
         </div>
-        <h1 class="text-2xl font-black tracking-tight text-foreground">
+        <h1 class="text-2xl font-black tracking-tight text-surface-950-50">
           {data.clientName ? `${data.clientName} requests access` : "Application requests access"}
         </h1>
-        <p class="text-sm text-muted-foreground leading-relaxed">
+        <p class="text-sm text-surface-700-300 leading-relaxed">
           {#if data.clientName && data.clientIdHost}
-            The application identifies itself as <strong class="text-foreground">{data.clientName}</strong>
+            The application identifies itself as <strong class="text-surface-950-50">{data.clientName}</strong>
             (<span class="font-mono text-xs">{data.clientIdHost}</span>).
           {:else if data.clientIdHost}
-            Client host: <span class="font-mono text-xs text-foreground">{data.clientIdHost}</span>.
+            Client host: <span class="font-mono text-xs text-surface-950-50">{data.clientIdHost}</span>.
           {:else}
-            Client ID: <span class="font-mono text-xs text-foreground">{data.clientId}</span>.
+            Client ID: <span class="font-mono text-xs text-surface-950-50">{data.clientId}</span>.
           {/if}
           {#if data.userEmail}
-            Signed in as <strong class="text-foreground">{data.userEmail}</strong>.
+            Signed in as <strong class="text-surface-950-50">{data.userEmail}</strong>.
           {/if}
         </p>
       </header>
 
-      <div class="rounded-xl border border-border bg-muted/40 p-4 text-xs space-y-1.5">
-        <div class="text-muted-foreground">Authorization response will be sent to:</div>
-        <div class="font-mono font-semibold text-foreground break-all">{data.redirectTarget}</div>
+      <div class="rounded-xl border border-surface-200-800 bg-surface-200-800/40 p-4 text-xs space-y-1.5">
+        <div class="text-surface-700-300">Authorization response will be sent to:</div>
+        <div class="font-mono font-semibold text-surface-950-50 break-all">{data.redirectTarget}</div>
         {#if data.clientUri || data.tosUri || data.policyUri}
           <div class="flex flex-wrap gap-3 pt-1">
             {#if data.clientUri}
@@ -72,7 +72,7 @@ function describeScope(scope: string): string {
                 href={data.clientUri}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-primary hover:underline"
+                class="anchor inline-flex items-center gap-1"
               >
                 Website <ExternalLink size={11} />
               </a>
@@ -82,7 +82,7 @@ function describeScope(scope: string): string {
                 href={data.policyUri}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-primary hover:underline"
+                class="anchor inline-flex items-center gap-1"
               >
                 Privacy Policy <ExternalLink size={11} />
               </a>
@@ -92,7 +92,7 @@ function describeScope(scope: string): string {
                 href={data.tosUri}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-primary hover:underline"
+                class="anchor inline-flex items-center gap-1"
               >
                 Terms <ExternalLink size={11} />
               </a>
@@ -102,7 +102,7 @@ function describeScope(scope: string): string {
       </div>
 
       {#if form?.error}
-        <div class="rounded-xl border border-destructive/20 bg-destructive/10 p-3 text-xs font-semibold text-destructive" role="alert">
+        <div class="card preset-tonal-error border border-error-300-700 p-3 text-xs font-semibold" role="alert">
           {form.error}
         </div>
       {/if}
@@ -112,12 +112,12 @@ function describeScope(scope: string): string {
 
         {#if data.scopes.length > 0}
           <div class="space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-surface-700-300">
               Requested Permissions
             </h2>
             <ul class="space-y-2">
               {#each data.scopes as scope (scope)}
-                <li class="flex items-start gap-2.5 rounded-lg border border-border/70 bg-background/60 p-3">
+                <li class="flex items-start gap-2.5 rounded-lg border border-surface-200-800 bg-surface-50-950/60 p-3">
                   <input
                     type="checkbox"
                     id={`scope-${scope}`}
@@ -127,8 +127,8 @@ function describeScope(scope: string): string {
                     class="checkbox mt-0.5"
                   />
                   <label for={`scope-${scope}`} class="text-sm leading-snug cursor-pointer">
-                    <span class="block font-medium text-foreground">{describeScope(scope)}</span>
-                    <span class="block font-mono text-[11px] text-muted-foreground">{scope}</span>
+                    <span class="block font-medium text-surface-950-50">{describeScope(scope)}</span>
+                    <span class="block font-mono text-[11px] text-surface-700-300">{scope}</span>
                   </label>
                 </li>
               {/each}

@@ -269,9 +269,7 @@ export function resolvePreviewImageSrc(rawValue: unknown): string | null {
  * Reads the current preview image string value from frontmatter rows.
  */
 export function getPreviewImageRowValue(rows: readonly FrontmatterRow[]): string {
-  const match = rows.find(
-    (row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY,
-  );
+  const match = rows.find((row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY);
   if (!match || match.value === null || match.value === undefined) {
     return "";
   }
@@ -292,9 +290,7 @@ export function upsertFrontmatterImageRow(
   nextImageValue: string,
 ): FrontmatterRow[] {
   const trimmed = nextImageValue.trim();
-  const matchIndex = rows.findIndex(
-    (row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY,
-  );
+  const matchIndex = rows.findIndex((row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY);
 
   if (trimmed.length === 0) {
     if (matchIndex === -1) {

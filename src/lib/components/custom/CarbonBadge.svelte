@@ -68,7 +68,7 @@ $effect(() => {
 {#if badgeState === "error"}
   <a
     href={localizeHref("/docs/building-a-greener-web")}
-    class="inline-flex min-h-11 items-center rounded-lg border border-input bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
+    class="btn btn-sm preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 px-3 py-1.5 text-xs font-medium hover:preset-tonal"
   >
     Static site carbon guide
   </a>

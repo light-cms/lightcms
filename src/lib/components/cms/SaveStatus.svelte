@@ -17,7 +17,7 @@ let {
 </script>
 
 {#if saving}
-  <span class="flex items-center gap-1.5 text-sm font-medium text-primary">
+  <span class="flex items-center gap-1.5 text-sm font-medium text-primary-600-400">
     <Progress class="w-fit items-center" value={null}>
       <Progress.Circle class="[--size:--spacing(4)] [--thickness:2px]">
         <Progress.CircleTrack />

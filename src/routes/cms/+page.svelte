@@ -130,24 +130,24 @@ onMount(() => {
 
 <div class="space-y-10">
   <header
-    class="flex flex-col gap-6 border-b border-border/50 pb-8 md:flex-row md:items-end md:justify-between"
+    class="flex flex-col gap-6 border-b border-surface-200-800 pb-8 md:flex-row md:items-end md:justify-between"
   >
     <div class="space-y-2">
-      <div class="inline-flex items-center gap-1.5 rounded-full bg-primary-500/10 px-2.5 py-1 text-xs font-bold text-primary-600 dark:text-primary-400">
+      <div class="badge preset-tonal-primary gap-1.5 px-2.5 py-1 text-xs font-bold">
         <Sparkles size={12} />
         <span>Workspace</span>
       </div>
-      <h1 class="text-3xl font-black tracking-tight text-foreground sm:text-4xl">Publishing Console</h1>
+      <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl">Publishing Console</h1>
       <button
         type="button"
-        class="group inline-flex items-center gap-2 rounded-full border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold text-foreground transition-all hover:border-primary-500 hover:bg-primary-500/10"
+        class="btn btn-sm group rounded-full border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold hover:border-primary-500 hover:bg-primary-500/10"
         onclick={() => (_templatesOpen = true)}
       >
         <LayoutTemplate size={14} class="text-primary-500" />
         <span>Get one from template</span>
         <ArrowUpRight
           size={14}
-          class="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          class="text-surface-700-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
       </button>
     </div>
@@ -175,20 +175,20 @@ onMount(() => {
     </div>
   </header>
   <div
-    class="rounded-2xl border border-border bg-card p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden"
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden"
   >
     <div class="absolute top-0 left-0 w-1.5 h-full bg-linear-to-b from-primary-500 to-tertiary-500"></div>
     <div
       class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
     >
       <div class="flex-1 min-w-0 max-w-2xl space-y-2">
-        <label class="text-xs font-bold uppercase tracking-wider text-muted-foreground" for="repo-select"
+        <label class="label-text font-bold uppercase tracking-wider text-surface-700-300" for="repo-select"
           >Active Repository</label
         >
         <div class="relative">
           <select
             id="repo-select"
-            class="select w-full appearance-none font-semibold bg-background border border-border rounded-xl pl-3 pr-9 py-2.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
+            class="select w-full appearance-none font-semibold rounded-xl pl-3 pr-9 py-2.5"
             onchange={_selectRepository}
             disabled={_selectingRepository}
             aria-busy={_selectingRepository}
@@ -214,7 +214,7 @@ onMount(() => {
           <ChevronDown
             size={16}
             aria-hidden="true"
-            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-surface-700-300"
           />
         </div>
       </div>
@@ -223,7 +223,7 @@ onMount(() => {
       </a>
     </div>
     {#if data.selection}
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-muted-foreground border-t pt-4 border-border/50">
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-surface-700-300 border-t pt-4 border-surface-200-800">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
           <div class="flex items-center gap-1.5 shrink-0">
             <GitBranch size={14} class="text-primary-500" />
@@ -231,7 +231,7 @@ onMount(() => {
           </div>
           <div class="relative flex-1 min-w-[12rem] max-w-sm">
             <select
-              class="select w-full font-mono text-xs font-semibold bg-background border border-border rounded-lg pl-2.5 pr-7 py-1.5 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all appearance-none"
+              class="select field-xs w-full font-mono font-semibold rounded-lg pl-2.5 pr-7 py-1.5 appearance-none"
               onchange={_selectBranch}
               disabled={_selectingBranch || branches.length === 0}
               aria-busy={_selectingBranch}
@@ -250,7 +250,7 @@ onMount(() => {
             <ChevronDown
               size={13}
               aria-hidden="true"
-              class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+              class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-surface-700-300"
             />
           </div>
           <button
@@ -273,16 +273,16 @@ onMount(() => {
   </div>
 
   {#if _repositoryWarnings.length > 0}
-    <aside class="rounded-2xl border border-warning-500/20 bg-warning-500/5 p-4 shadow-sm" role="status">
+    <aside class="card preset-tonal-warning border border-warning-300-700 rounded-2xl p-4 shadow-sm" role="status">
       <div class="flex items-start gap-3">
-        <CircleAlert class="mt-0.5 shrink-0 text-warning-500" size={20} />
+        <CircleAlert class="mt-0.5 shrink-0 text-warning-600-400" size={20} />
         <div>
-          <p class="font-bold text-warning-800 dark:text-warning-300">Some GitHub repositories are unavailable</p>
+          <p class="font-bold">Some GitHub repositories are unavailable</p>
           {#each _repositoryWarnings as warning}
-            <p class="mt-1 text-sm text-warning-700 dark:text-warning-400">{warning}</p>
+            <p class="mt-1 text-sm opacity-90">{warning}</p>
           {/each}
           <a
-            class="mt-2.5 inline-flex items-center gap-1 text-sm font-semibold text-warning-600 dark:text-warning-400 hover:underline"
+            class="anchor mt-2.5 inline-flex items-center gap-1 text-sm font-semibold"
             href="/github/install">Review GitHub access &rarr;</a
           >
         </div>
@@ -292,19 +292,19 @@ onMount(() => {
 
   {#if !data.selection}
     <div
-      class="rounded-2xl border border-dashed border-border bg-card/50 flex flex-col items-center justify-center px-6 py-16 text-center shadow-xs"
+      class="card border border-dashed border-surface-300-700 bg-surface-100-900/50 rounded-2xl flex flex-col items-center justify-center px-6 py-16 text-center shadow-xs"
     >
-      <div class="grid size-16 place-items-center rounded-2xl bg-primary-500/10 text-primary-500 shadow-inner">
+      <div class="grid size-16 place-items-center rounded-2xl preset-tonal-primary shadow-inner">
         <FolderOpen size={30} />
       </div>
-      <h2 class="mt-5 text-xl font-bold text-foreground">
+      <h2 class="mt-5 text-xl font-bold text-surface-950-50">
         {#if _installationCount === 0}
           Install the GitHub App
         {:else}
           Mount your GitHub Workspace
         {/if}
       </h2>
-      <p class="mx-auto mt-2 max-w-lg text-sm text-muted-foreground leading-relaxed">
+      <p class="mx-auto mt-2 max-w-lg text-sm text-surface-700-300 leading-relaxed">
         {#if _installationCount === 0}
           Link LightCMS to your GitHub account to grant repository access. You can configure which repositories LightCMS can access at any time.
         {:else}
@@ -312,7 +312,7 @@ onMount(() => {
         {/if}
       </p>
       {#if _installationCount === 0 || _repositoryCount === 0}
-        <a class="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-xs mt-6 hover:opacity-90 transition-all" href="/github/install">
+        <a class="btn preset-filled-primary-500 mt-6 rounded-xl px-4 py-2.5 text-sm font-bold shadow-xs" href="/github/install">
           {#if _installationCount === 0}
             Connect to GitHub
           {:else}
@@ -326,38 +326,38 @@ onMount(() => {
       {#each _collections as collection}
         <a
           href={collection.href}
-          class="group relative rounded-2xl border border-border bg-card p-6 flex flex-col justify-between min-h-60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40"
+          class="card preset-outlined-surface-200-800 bg-surface-100-900 group relative rounded-2xl p-6 flex flex-col justify-between min-h-60 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40"
         >
           <div class="space-y-4">
             <div class="flex items-start justify-between">
-              <div class="flex size-11 items-center justify-center rounded-xl bg-primary-500/5 text-primary-500 transition-all duration-300 group-hover:bg-primary-500 group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary-500/25">
+              <div class="flex size-11 items-center justify-center rounded-xl preset-tonal-primary transition-all duration-300 group-hover:preset-filled-primary-500 group-hover:shadow-lg group-hover:shadow-primary-500/25">
                 <FolderOpen size={20} />
               </div>
               <ArrowUpRight
-                class="text-muted-foreground transition-all duration-200 group-hover:text-primary-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                class="text-surface-700-300 transition-all duration-200 group-hover:text-primary-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 size={18}
               />
             </div>
             <div class="space-y-1.5">
-              <h2 class="text-lg font-bold text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+              <h2 class="text-lg font-bold text-surface-950-50 group-hover:text-primary-600-400 transition-colors">
                 {collection.label}
               </h2>
-              <p class="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+              <p class="flex items-center gap-1.5 font-mono text-[10px] text-surface-700-300">
                 <FileText size={12} class="text-primary-500 shrink-0" />
                 <span class="truncate">{collection.path}</span>
               </p>
             </div>
           </div>
           <div
-            class="mt-6 flex flex-wrap gap-1.5 border-t border-border/50 pt-4"
+            class="mt-6 flex flex-wrap gap-1.5 border-t border-surface-200-800 pt-4"
           >
             {#each collection.fields.slice(0, 3) as field}
-              <span class="inline-flex items-center rounded-md bg-muted border px-2 py-0.5 text-[10px] font-semibold text-foreground"
+              <span class="badge preset-outlined-surface-200-800 bg-surface-50-950 text-[10px] font-semibold"
                 >{field.label ?? field.name}</span
               >
             {/each}
             {#if collection.fields.length > 3}
-              <span class="inline-flex items-center rounded-md bg-primary-500/10 px-2 py-0.5 text-[10px] font-bold text-primary-600 dark:text-primary-400"
+              <span class="badge preset-tonal-primary text-[10px] font-bold"
                 >+{collection.fields.length - 3}</span
               >
             {/if}

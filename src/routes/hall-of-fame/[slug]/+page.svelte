@@ -18,18 +18,18 @@ const entry = $derived(data.entry);
 <article class="mx-auto max-w-4xl space-y-8 py-4 sm:py-8">
   <a
     href="/hall-of-fame"
-    class="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+    class="btn btn-sm min-h-10 gap-2 px-0 text-sm font-semibold text-surface-700-300 hover:text-surface-950-50"
   >
     <ArrowLeft size={16} aria-hidden="true" />
     All projects
   </a>
 
-  <header class="space-y-5 border-b border-border/70 pb-7">
+  <header class="space-y-5 border-b border-surface-200-800 pb-7">
       <div class="space-y-3">
-      <h1 class="text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+      <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl lg:text-5xl">
         {entry.title}
       </h1>
-      <p class="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+      <p class="max-w-2xl text-base leading-relaxed text-surface-700-300 sm:text-lg">
         {entry.description}
       </p>
     </div>
@@ -38,7 +38,7 @@ const entry = $derived(data.entry);
       <a
         href={entry.website}
         target="_blank"
-        class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        class="btn btn-sm preset-outlined-surface-200-800 bg-surface-100-900 min-h-10 gap-2 px-4 py-2 text-sm font-semibold hover:preset-tonal"
       >
         <Globe size={16} aria-hidden="true" />
         Visit website
@@ -54,7 +54,7 @@ const entry = $derived(data.entry);
 
 <style>
   .showcase-content {
-    color: var(--foreground);
+    color: var(--color-surface-950-50);
     font-size: 1rem;
     line-height: 1.8;
     overflow-wrap: break-word;
@@ -65,7 +65,7 @@ const entry = $derived(data.entry);
   }
 
   .showcase-content :global(a) {
-    color: var(--primary);
+    color: var(--color-primary-600-400);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -75,16 +75,16 @@ const entry = $derived(data.entry);
     width: 100%;
     max-height: 70vh;
     margin: 1.75rem 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-surface-200-800);
+    border-radius: var(--radius-container);
     object-fit: cover;
   }
 
   .showcase-content :global(blockquote) {
     margin: 1.75rem 0;
-    border-left: 3px solid var(--primary);
+    border-left: 3px solid var(--color-primary-500);
     padding: 0.75rem 1.25rem;
-    color: var(--muted-foreground);
+    color: var(--color-surface-700-300);
   }
 
   .showcase-content :global(ul),

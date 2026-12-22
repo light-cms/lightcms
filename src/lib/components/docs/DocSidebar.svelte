@@ -29,7 +29,7 @@ function isActive(slug: string): boolean {
 	{#each sections as section (section.title)}
 		<div class="space-y-1.5">
 			<h3
-				class="px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70"
+				class="px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-surface-600-400"
 			>
 				{section.title}
 			</h3>
@@ -43,15 +43,15 @@ function isActive(slug: string): boolean {
 							class={cn(
 								"group flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm transition-all duration-150",
 								active
-									? "bg-primary/15 font-semibold text-primary shadow-xs ring-1 ring-primary/25"
-									: "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+									? "preset-tonal-primary font-semibold shadow-xs"
+									: "text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
 							)}
 							aria-current={active ? "page" : undefined}
 						>
 							<span class="truncate">{item.title}</span>
 							{#if item.badge}
 								<span
-									class="rounded-full border border-primary/30 bg-primary/20 px-1.5 py-0.2 font-mono text-[10px] font-semibold tracking-wide text-primary uppercase"
+									class="badge preset-tonal-primary font-mono text-[10px] tracking-wide uppercase"
 								>
 									{item.badge}
 								</span>
