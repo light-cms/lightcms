@@ -436,7 +436,7 @@ onMount(() => {
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each entries as entry}
-					{const entryPreviewSrc = $derived(resolvePreviewImageSrc(entry.frontMatter?.image))}
+					{const entryPreviewSrc = $derived(resolvePreviewImageSrc(entry.frontMatter?.cover))}
 					{const showEntryPreview = $derived(entryPreviewSrc !== null && !failedPreviewSlugs[entry.slug])}
 					<span
 						role="group"

@@ -123,7 +123,7 @@ function handleImageError(): void {
       </span>
     </div>
     <span class="font-mono text-[11px] text-surface-700-300">
-      frontmatter.image
+      frontmatter.cover
     </span>
   </div>
 
@@ -215,10 +215,6 @@ function handleImageError(): void {
           </button>
         {/if}
       </div>
-
-      <p class="text-[11px] leading-relaxed text-surface-700-300">
-        Upload or drop an image to convert it to WebP and save it to <span class="font-mono">static/images</span>, or paste an existing URL.
-      </p>
     </div>
   </div>
 </div>

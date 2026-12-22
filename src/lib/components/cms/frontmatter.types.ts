@@ -237,12 +237,7 @@ export function frontmatterRowsToRecord(rows: FrontmatterRow[]): Record<string, 
   return result;
 }
 
-export const PREVIEW_IMAGE_KEY = "image";
-
-/**
- * Validates and normalizes an image URL or root-relative path for preview rendering.
- * Rejects protocol-relative URLs and non-image data URIs or script schemes.
- */
+export const PREVIEW_IMAGE_KEY = "cover";
 export function resolvePreviewImageSrc(rawValue: unknown): string | null {
   if (typeof rawValue !== "string") {
     return null;
@@ -265,9 +260,6 @@ export function resolvePreviewImageSrc(rawValue: unknown): string | null {
   return null;
 }
 
-/**
- * Reads the current preview image string value from frontmatter rows.
- */
 export function getPreviewImageRowValue(rows: readonly FrontmatterRow[]): string {
   const match = rows.find((row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY);
   if (!match || match.value === null || match.value === undefined) {
@@ -283,7 +275,7 @@ export function getPreviewImageRowValue(rows: readonly FrontmatterRow[]): string
 }
 
 /**
- * Updates or inserts the `image` frontmatter row when non-empty, or removes it when cleared.
+ * Updates or inserts the `cover` frontmatter row when non-empty, or removes it when cleared.
  */
 export function upsertFrontmatterImageRow(
   rows: readonly FrontmatterRow[],

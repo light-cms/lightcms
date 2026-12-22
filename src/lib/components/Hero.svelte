@@ -143,7 +143,6 @@ const selfHostChecklist = [
 
       <!-- Middle Row 1: 3 Cards -->
       <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Card 3: WebP Image Optimization -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
