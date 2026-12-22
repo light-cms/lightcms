@@ -5,6 +5,7 @@ import FileText from "@lucide/svelte/icons/file-text";
 import { DocsBlogBanner } from "#lib/components/custom";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
+import { Button } from "bits-ui";
 
 interface DocPost {
 	slug: string;
@@ -39,7 +40,7 @@ const guideLabel = $derived(
 	{#if posts.length > 0}
 		<div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 			{#each posts as post, i}
-				<a
+				<Button.Root
 					href={localizeHref(post.slug)}
 					class="card preset-outlined-surface-200-800 bg-surface-100-900 group flex h-full flex-col justify-between gap-4 p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-md"
 				>
@@ -72,7 +73,7 @@ const guideLabel = $derived(
 							/>
 						</span>
 					</footer>
-				</a>
+				</Button.Root>
 			{/each}
 		</div>
 	{:else}

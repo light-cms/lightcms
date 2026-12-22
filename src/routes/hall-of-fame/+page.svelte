@@ -4,6 +4,7 @@ import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
 import Trophy from "@lucide/svelte/icons/trophy";
 import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
+import { Button } from "bits-ui";
 
 let { data }: { data: { entries: HallOfFameEntry[] } } = $props();
 
@@ -31,18 +32,18 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
             The Hall of Fame
           </h1>
           <p class="max-w-2xl text-base leading-relaxed text-surface-700-300 sm:text-lg">
-            Real websites, built by the community. Take a look at what people are creating with LightCMS—and find a little inspiration for your next project.
+            Real websites, built by the community. Take a look at what people are creating with LightCMS and find a little inspiration for your next project.
           </p>
         </div>
 
-        <a
+        <Button.Root
           href="https://github.com/light-cms/hall-of-fame"
           target="_blank"
           class="btn preset-filled-primary-500 min-h-11 gap-2 rounded-xl px-5 py-2.5 text-sm font-bold shadow-sm"
         >
           Add your project
           <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
+        </Button.Root>
       </div>
 
       <div class="flex items-center gap-4 self-start rounded-2xl border border-surface-200-800 bg-surface-50-950/70 p-4 sm:self-auto lg:min-w-48">
@@ -72,7 +73,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
       <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {#each entries as entry, index (entry.slug)}
           <article class="card preset-outlined-surface-200-800 bg-surface-100-900 group flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:border-primary-500/30 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none">
-            <a
+            <Button.Root
               href={`/hall-of-fame/${entry.slug}`}
               class="relative block aspect-16/10 overflow-hidden border-b border-surface-200-800 bg-surface-200-800 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-primary-500"
               aria-label={`View ${entry.title} showcase`}
@@ -92,14 +93,14 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
               <span class="badge preset-outlined-surface-200-800 bg-surface-50-950/90 absolute left-4 top-4 font-mono text-[10px] font-semibold tracking-wide text-surface-700-300 backdrop-blur">
                 {String(index + 1).padStart(2, "0")}
               </span>
-            </a>
+            </Button.Root>
 
             <div class="flex flex-1 flex-col p-5 sm:p-6">
               <div class="flex-1 space-y-3">
                 <h3 class="text-lg font-bold leading-snug tracking-tight text-surface-950-50 transition-colors group-hover:text-primary-600-400">
-                  <a href={`/hall-of-fame/${entry.slug}`} class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
+                  <Button.Root href={`/hall-of-fame/${entry.slug}`} class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
                     {entry.title}
-                  </a>
+                  </Button.Root>
                 </h3>
                 <p class="line-clamp-3 text-sm leading-relaxed text-surface-700-300">
                   {entry.description}
@@ -107,15 +108,15 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
               </div>
 
               <div class="mt-6 flex items-center justify-between gap-3 border-t border-surface-200-800 pt-4">
-                <a
+                <Button.Root
                   href={`/hall-of-fame/${entry.slug}`}
                   class="anchor inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold"
                 >
                   View showcase
                   <ArrowRight size={15} class="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </a>
+                </Button.Root>
                 {#if entry.website}
-                  <a
+                  <Button.Root
                     href={entry.website}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -123,7 +124,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
                     class="btn-icon btn-icon-sm preset-outlined-surface-200-800 shrink-0 text-surface-700-300 hover:preset-tonal hover:text-primary-600-400"
                   >
                     <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
+                  </Button.Root>
                 {/if}
               </div>
             </div>
@@ -136,10 +137,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
           <Trophy size={22} aria-hidden="true" />
         </span>
         <h3 class="text-lg font-bold text-surface-950-50">The first showcase is on its way</h3>
-        <p class="mt-2 max-w-md text-sm leading-relaxed text-surface-700-300">
-          Have a site made with LightCMS? Add it to the collection and inspire the next builder.
-        </p>
-        <a
+        <Button.Root
           href="https://github.com/light-cms/hall-of-fame"
           target="_blank"
           rel="noopener noreferrer"
@@ -147,7 +145,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
         >
           Submit a project
           <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        </Button.Root>
       </div>
     {/if}
   </section>

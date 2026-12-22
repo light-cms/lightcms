@@ -1,5 +1,6 @@
 <script lang="ts">
 import ArrowUp from "@lucide/svelte/icons/arrow-up";
+import { Button } from "#lib/components/ui/button/index";
 import ExternalLink from "@lucide/svelte/icons/external-link";
 import { onDestroy, onMount } from "svelte";
 import * as m from "#lib/i18n/messages";
@@ -91,7 +92,7 @@ onDestroy(() => {
 						href={`#${heading.id}`}
 						onclick={(e) => scrollToHeading(heading.id, e)}
 						class={cn(
-							"group ml-[-13px] flex items-center gap-2 border-l-2 py-1 pl-3 text-xs transition-colors duration-150",
+							"group ml-3.25 flex items-center gap-2 border-l-2 py-1 pl-3 text-xs transition-colors duration-150",
 							isActive
 								? "border-primary-500 font-semibold text-primary-600-400"
 								: "border-transparent text-surface-700-300 hover:border-surface-300-700 hover:text-surface-950-50"
@@ -115,14 +116,14 @@ onDestroy(() => {
 					<span>{m.docs_edit_github()}</span>
 				</a>
 			{/if}
-			<button
+			<Button
 				type="button"
 				onclick={scrollToTop}
 				class="flex cursor-pointer items-center gap-1.5 text-surface-700-300 transition-colors hover:text-primary-600-400"
 			>
 				<ArrowUp size={12} />
 				<span>{m.docs_back_to_top()}</span>
-			</button>
+			</Button>
 		</div>
 	</div>
 {/if}

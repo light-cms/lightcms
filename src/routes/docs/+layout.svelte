@@ -24,8 +24,6 @@ function _closeMobileMenu(): void {
 </script>
 
 <DocSearchModal bind:open={searchOpen} {sections} />
-
-<!-- Docs Sub-Header / Secondary Toolbar -->
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-surface-200-800 pb-4">
 	<div class="flex items-center gap-2">
 		<button
@@ -40,7 +38,6 @@ function _closeMobileMenu(): void {
 	</div>
 
 	<div class="flex items-center gap-2">
-		<!-- Command Search input trigger -->
 		<button
 			type="button"
 			onclick={() => (searchOpen = true)}

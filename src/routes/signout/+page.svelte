@@ -4,6 +4,7 @@ import { authClient, signOut } from "#lib/auth-client";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { goto } from "$app/navigation";
+import { Button } from "bits-ui";
 
 let _isSigningOut = $state(true);
 let _errorMessage = $state<string>("");
@@ -39,7 +40,7 @@ $effect(() => {
 				_isSigningOut = false;
 			}
 		} catch (err) {
-			console.error("Sign-out error:", err);
+			console.error("Sign out error:", err);
 			if (!cancelled) {
 				_errorMessage =
 					"Something went wrong. You can try again or continue manually.";
@@ -78,11 +79,11 @@ $effect(() => {
   </p>
 
   {#if !_isSigningOut}
-    <a
+    <Button.Root
       class="btn btn-sm preset-filled-primary-500 mt-2 text-xs font-semibold shadow-xs"
       href={localizeHref("/")}
     >
       {m.signout_continue()}
-    </a>
+    </Button.Root>
   {/if}
 </section>

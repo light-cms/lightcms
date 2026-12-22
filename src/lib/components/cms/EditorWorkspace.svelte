@@ -12,14 +12,11 @@ import Save from "@lucide/svelte/icons/save";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
-import {
-	Dialog,
-	Portal,
-	Progress,
-	SegmentedControl,
-} from "@skeletonlabs/skeleton-svelte";
+
+import { Button } from "bits-ui";
+
+import { Dialog, Progress, Tabs } from "bits-ui";
 import { onMount, tick, untrack } from "svelte";
-import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
 import {
@@ -44,8 +41,8 @@ import {
 	registerWebMcpTools,
 	setEditorUnsavedGuard,
 } from "#lib/webmcp";
-import { enhance, type SubmitFunction } from "$app/forms";
 import { goto } from "$app/navigation";
+import { createLightCmsClient } from "#lib/orpc-client";
 
 interface EditorFile {
 	path: string;
@@ -64,9 +61,10 @@ interface Props {
 	branch?: string | null;
 	backUrl: string;
 	backTitle?: string;
-	saveUrl: string;
+
 	deleteUrl?: string;
 	moveUrl?: string;
+	installationId?: number;
 	reloadOnSave?: boolean;
 	savedMessage?: string;
 	callAI?: EdraEditorProps["callAI"];
@@ -81,9 +79,9 @@ let {
 	branch = null,
 	backUrl,
 	backTitle = "Back to folder",
-	saveUrl,
 	deleteUrl,
 	moveUrl,
+	installationId,
 	reloadOnSave = true,
 	savedMessage = "Saved successfully",
 	callAI,
@@ -391,12 +389,17 @@ async function applyWebMcpEditorUpdate(update: EditorUpdateInput): Promise<Edito
 	return getEditorSnapshot();
 }
 
-const handleSave: SubmitFunction = ({ formData, cancel }) => {
+async function handleSave(): Promise<void> {
 	const missingFieldError = findMissingRequiredFieldMessage();
 	if (missingFieldError) {
 		toast.error(missingFieldError);
 		resolvePendingSave({ ok: false, error: missingFieldError });
-		cancel();
+		return;
+	}
+	if (!installationId && reloadOnSave) {
+		const errorMessage = "Repository selection is unavailable.";
+		toast.error(errorMessage);
+		resolvePendingSave({ ok: false, error: errorMessage });
 		return;
 	}
 
@@ -408,38 +411,41 @@ const handleSave: SubmitFunction = ({ formData, cancel }) => {
 		contentToSave = rawMarkdown;
 		bodyContent = rawMarkdown;
 	}
-	formData.set("content", contentToSave);
-	formData.set("frontMatter", frontMatterJson);
-	formData.set("frontMatterFormat", file.frontMatterFormat ?? "yaml");
+
 	isSaving = true;
-	return async ({ result, update }) => {
-		isSaving = false;
-		await update({ reset: false, refreshAll: reloadOnSave });
-		if (result.type === "success" || result.type === "redirect") {
-			hasUnsavedChanges = false;
-			lastSaved = new Date();
-			toast.success(savedMessage);
-			resolvePendingSave({ ok: true });
-		} else if (result.type === "failure") {
-			const errorMessage =
-				(result.data as { error?: string } | undefined)?.error ?? "Save failed";
-			toast.error(errorMessage);
-			resolvePendingSave({ ok: false, error: errorMessage });
-		} else if (result.type === "error") {
-			const errorMessage = result.error?.message ?? "An unexpected error occurred.";
-			toast.error(errorMessage);
-			resolvePendingSave({ ok: false, error: errorMessage });
+	try {
+		if (installationId) {
+			const client = createLightCmsClient();
+			await client.cms.saveFile({
+				installationId,
+				repository,
+				branch: branch ?? undefined,
+				filePath: file.path,
+				content: contentToSave,
+				frontMatter: frontMatterJson,
+				frontMatterFormat: file.frontMatterFormat ?? "yaml",
+			});
 		}
-	};
-};
+		hasUnsavedChanges = false;
+		lastSaved = new Date();
+		toast.success(savedMessage);
+		resolvePendingSave({ ok: true });
+		if (reloadOnSave) {
+			await goto(window.location.href, { invalidateAll: true, replaceState: true });
+		}
+	} catch (cause) {
+		const errorMessage = cause instanceof Error ? cause.message : "Save failed.";
+		toast.error(errorMessage);
+		resolvePendingSave({ ok: false, error: errorMessage });
+	} finally {
+		isSaving = false;
+	}
+}
 
 function handleGlobalKeydown(e: KeyboardEvent) {
 	if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
 		e.preventDefault();
-		const formElement = document.getElementById(
-			"workspace-save-form",
-		) as HTMLFormElement | null;
-		formElement?.requestSubmit();
+		void handleSave();
 	}
 }
 
@@ -534,15 +540,9 @@ onMount(() => {
 				if (missingFieldError) {
 					return { ok: false, error: missingFieldError };
 				}
-				const formElement = document.getElementById(
-					"workspace-save-form",
-				) as HTMLFormElement | null;
-				if (!formElement) {
-					return { ok: false, error: "Save form is unavailable." };
-				}
 				return await new Promise<EditorSaveResult>((resolve) => {
 					pendingSaveResolver = resolve;
-					formElement.requestSubmit();
+					void handleSave();
 				});
 			},
 		}),
@@ -560,7 +560,6 @@ onMount(() => {
 <svelte:window onkeydown={handleGlobalKeydown} />
 
 <div class="space-y-6">
-  <!-- Top Bar -->
   <header class="flex flex-col gap-4 border-b border-surface-200-800 pb-5 md:flex-row md:items-center md:justify-between">
     <div class="flex items-center gap-3">
       <button
@@ -618,19 +617,18 @@ onMount(() => {
       {/if}
 
       <button
-        type="submit"
-        form="workspace-save-form"
+        type="button"
+        onclick={() => void handleSave()}
         class="btn btn-sm preset-filled gap-1.5 font-semibold"
         disabled={isSaving}
       >
-        {#if isSaving}
-          <Progress class="w-fit items-center" value={null}>
-            <Progress.Circle class="[--size:--spacing(3.5)] [--thickness:2px]">
-              <Progress.CircleTrack />
-              <Progress.CircleRange />
-            </Progress.Circle>
-          </Progress>
-          Saving...
+        		{#if isSaving}
+        			<Progress.Root
+        				value={null}
+        				aria-label="Saving"
+        				class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+        			/>
+        			Saving...
         {:else}
           <Save size={14} /> Save
         {/if}
@@ -638,25 +636,12 @@ onMount(() => {
     </div>
   </header>
 
-  <!-- Hidden Save Form -->
-  <form
-    id="workspace-save-form"
-    method="POST"
-    action={saveUrl}
-    class="hidden"
-    {@attach fromAction(enhance, () => handleSave)}
-  >
-    <input type="hidden" name="content" value={bodyContent} />
-    <input type="hidden" name="frontMatter" value={frontMatterJson} />
-    <input type="hidden" name="frontMatterFormat" value={file.frontMatterFormat ?? "yaml"} />
-  </form>
 
-  <!-- IDE File Tab Header -->
   <div class="flex items-center justify-between border-b border-surface-200-800 bg-surface-200-800/40 px-3 pt-2 rounded-t-xl">
     <div class="flex items-center gap-2 rounded-t-lg border-t border-x border-surface-200-800 bg-surface-100-900 px-3.5 py-1.5 text-xs font-medium text-surface-950-50 shadow-2xs">
       <FileCode size={14} class="text-primary-600-400 shrink-0" />
       <span class="font-mono text-xs font-semibold">{activeFilename}</span>
-      <button
+      <Button.Root
         type="button"
         class="ml-1 rounded p-0.5 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50 transition-colors"
         onclick={handleCloseFile}
@@ -664,7 +649,7 @@ onMount(() => {
         aria-label="Close file"
       >
         <X size={13} />
-      </button>
+      </Button.Root>
     </div>
 
     <div class="hidden sm:flex items-center gap-2 pb-1 font-mono text-[11px] text-surface-700-300">
@@ -672,7 +657,6 @@ onMount(() => {
     </div>
   </div>
 
-  <!-- Preview Image & Front Matter Editor -->
   {#if file.isMarkdown}
     <div class="card preset-outlined-surface-200-800 space-y-5 p-4 sm:p-5 shadow-2xs">
       <PreviewImageField
@@ -688,41 +672,38 @@ onMount(() => {
     </div>
   {/if}
 
-  <!-- Main Content Card (Matching the Main CMS Editor) -->
   <div class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div class="flex flex-wrap items-center gap-3">
         <h3 class="text-lg font-medium">Content</h3>
         {#if file.isMarkdown}
-          <SegmentedControl
+          <Tabs.Root
             value={editorMode}
-            onValueChange={(details) => {
-              if (details.value === "rich" && editorMode !== "rich") {
+            onValueChange={(value) => {
+              if (value === "rich" && editorMode !== "rich") {
                 switchToRich();
-              } else if (details.value === "markdown" && editorMode !== "markdown") {
+              } else if (value === "markdown" && editorMode !== "markdown") {
                 switchToMarkdown();
               }
             }}
             aria-label="Editor mode"
+            class="inline-flex gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-1"
           >
-            <SegmentedControl.Control class="p-1 gap-1">
-              <SegmentedControl.Indicator />
-              <SegmentedControl.Item value="rich" class="btn-sm px-2.5">
-                <SegmentedControl.ItemText class="inline-flex items-center gap-1.5">
+            <Tabs.List class="flex gap-1">
+              <Tabs.Trigger value="rich" class="btn-sm min-h-10 px-2.5 data-[state=active]:preset-filled-primary-500">
+                <span class="inline-flex items-center gap-1.5">
                   <Type class="h-4 w-4" />
                   <span class="hidden sm:inline">Rich Text</span>
-                </SegmentedControl.ItemText>
-                <SegmentedControl.ItemHiddenInput />
-              </SegmentedControl.Item>
-              <SegmentedControl.Item value="markdown" class="btn-sm px-2.5">
-                <SegmentedControl.ItemText class="inline-flex items-center gap-1.5">
+                </span>
+              </Tabs.Trigger>
+              <Tabs.Trigger value="markdown" class="btn-sm min-h-10 px-2.5 data-[state=active]:preset-filled-primary-500">
+                <span class="inline-flex items-center gap-1.5">
                   <FileCode class="h-4 w-4" />
                   <span class="hidden sm:inline">Markdown</span>
-                </SegmentedControl.ItemText>
-                <SegmentedControl.ItemHiddenInput />
-              </SegmentedControl.Item>
-            </SegmentedControl.Control>
-          </SegmentedControl>
+                </span>
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs.Root>
         {/if}
       </div>
 
@@ -739,8 +720,6 @@ onMount(() => {
     </div>
 
     <hr class="hr" />
-
-    <!-- Main Editor Pane -->
     <div
       id="editor-pane"
       class={[
@@ -787,8 +766,8 @@ onMount(() => {
             <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
             <button
-              type="submit"
-              form="workspace-save-form"
+              type="button"
+              onclick={() => void handleSave()}
               class="btn btn-sm preset-filled gap-1.5"
               disabled={isSaving}
             >
@@ -891,8 +870,6 @@ onMount(() => {
         </div>
       {/if}
     </div>
-
-    <!-- Bottom Actions Card Footer (matching screenshot [Cancel] & [Save entry]) -->
     <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-surface-200-800 pt-4">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <button
@@ -912,8 +889,8 @@ onMount(() => {
 
       <div class="flex items-center gap-2 justify-end">
         <button
-          type="submit"
-          form="workspace-save-form"
+          type="button"
+          onclick={() => void handleSave()}
           class="btn preset-filled gap-2"
           disabled={isSaving}
         >
@@ -930,13 +907,11 @@ onMount(() => {
   </div>
 </div>
 
-<!-- Delete File Confirmation Dialog -->
 {#if deleteUrl}
-  <Dialog open={deleteDialogOpen} onOpenChange={(details) => (deleteDialogOpen = details.open)}>
-    <Portal>
-      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
+  <Dialog.Root bind:open={deleteDialogOpen}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
           <form method="POST" action={deleteUrl} class="space-y-4">
             <header class="flex items-start justify-between gap-4">
               <div class="space-y-1">
@@ -946,9 +921,9 @@ onMount(() => {
                   This will commit the deletion to the repository.
                 </Dialog.Description>
               </div>
-              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+              <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
                 <X class="size-4" />
-              </Dialog.CloseTrigger>
+              </Dialog.Close>
             </header>
             <footer class="flex justify-end gap-2 pt-2">
               <button
@@ -961,19 +936,15 @@ onMount(() => {
               <button type="submit" class="btn preset-filled-error-500">Confirm Delete</button>
             </footer>
           </form>
-        </Dialog.Content>
-      </Dialog.Positioner>
-    </Portal>
-  </Dialog>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
 {/if}
-
-<!-- Move File Dialog -->
 {#if moveUrl}
-  <Dialog open={moveDialogOpen} onOpenChange={(details) => (moveDialogOpen = details.open)}>
-    <Portal>
-      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
+  <Dialog.Root bind:open={moveDialogOpen}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
           <form method="POST" action={moveUrl} class="space-y-4">
             <header class="flex items-start justify-between gap-4">
               <div class="space-y-1">
@@ -982,9 +953,9 @@ onMount(() => {
                   Change the folder location or filename for this file.
                 </Dialog.Description>
               </div>
-              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+              <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
                 <X class="size-4" />
-              </Dialog.CloseTrigger>
+              </Dialog.Close>
             </header>
             <div class="space-y-3 py-2">
               <div class="card preset-tonal p-3 text-xs space-y-1">
@@ -1030,8 +1001,7 @@ onMount(() => {
               <button type="submit" class="btn preset-filled">Move File</button>
             </footer>
           </form>
-        </Dialog.Content>
-      </Dialog.Positioner>
-    </Portal>
-  </Dialog>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
 {/if}

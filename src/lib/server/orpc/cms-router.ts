@@ -20,6 +20,7 @@ import {
   moveRepoFile,
   resolveRepository,
   saveRepoFile,
+  serializeEntry,
   updateCollectionEntry,
 } from "#lib/server/cms";
 
@@ -59,9 +60,6 @@ async function resolveCollectionCtx(sessionUserId: string, input: z.infer<typeof
   return { collection, ctx };
 }
 
-/**
- * Resolve CMS context from session + input params. Shared by all file/folder/dir handlers.
- */
 async function resolveCtx(
   sessionUserId: string,
   input: { installationId: number; repository: string; branch?: string },
@@ -315,6 +313,8 @@ const saveFileInput = z.object({
   branch: z.string().trim().optional(),
   filePath: z.string().trim().min(1),
   content: z.string(),
+  frontMatter: z.string(),
+  frontMatterFormat: z.enum(["yaml", "toml"]),
   message: z.string().trim().optional(),
 });
 
@@ -348,8 +348,27 @@ const getFile = authedProcedure
 const saveFile = authedProcedure.input(saveFileInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
   const commitMessage = input.message ?? `Update ${input.filePath}`;
+  let finalContent = input.content;
+
+  if (input.frontMatter.trim()) {
+    let frontMatter: unknown;
+    try {
+      frontMatter = JSON.parse(input.frontMatter);
+    } catch {
+      throw new ORPCError("BAD_REQUEST", { message: "Invalid front matter format." });
+    }
+
+    const frontMatterSchema = z.record(z.string(), z.unknown());
+    const parsedFrontMatter = frontMatterSchema.safeParse(frontMatter);
+    if (!parsedFrontMatter.success) {
+      throw new ORPCError("BAD_REQUEST", { message: "Front matter must be an object." });
+    }
+
+    finalContent = serializeEntry(parsedFrontMatter.data, input.content, input.frontMatterFormat);
+  }
+
   return orpcTry(
-    () => saveRepoFile(input.filePath, input.content, commitMessage, ctx),
+    () => saveRepoFile(input.filePath, finalContent, commitMessage, ctx),
     "INTERNAL_SERVER_ERROR",
     "Could not save file.",
   );

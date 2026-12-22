@@ -5,7 +5,7 @@ import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { SITE } from "#lib/seo";
 import { page } from "$app/state";
-
+import { Button } from "bits-ui";
 const status = $derived(page.status);
 const message = $derived(page.error?.message);
 
@@ -50,17 +50,17 @@ const primaryActionLabel = $derived(
 		</p>
 	</div>
 	<div class="mt-2 flex flex-wrap items-center justify-center gap-3">
-		<a
+		<Button.Root
 			class="btn btn-sm preset-filled-primary-500 gap-2 text-xs font-semibold shadow-xs"
 			href={primaryActionHref}
 		>
 			<ArrowLeft size={16} /> {primaryActionLabel}
-		</a>
-		<a
+		</Button.Root>
+		<Button.Root
 			class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
 			href={localizeHref("/")}
 		>
 			{m.error_home()}
-		</a>
+		</Button.Root>
 	</div>
 </section>

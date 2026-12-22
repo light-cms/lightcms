@@ -92,10 +92,11 @@ const pageTitle = $derived.by(() => {
   {file}
   title={data.isNew ? `New ${data.collection.label}` : undefined}
   repository={data.selection.repository}
+  installationId={data.selection.installationId}
   branch={data.selection.branch}
   backUrl={collectionUrl()}
   backTitle={`Back to ${data.collection.label}`}
-  saveUrl={`?/save${payloadQuery ? `&${payloadQuery}` : ""}`}
+
   deleteUrl={data.isNew ? undefined : `?/delete${payloadQuery ? `&${payloadQuery}` : ""}`}
   moveUrl={data.isNew ? undefined : `?/move${payloadQuery ? `&${payloadQuery}` : ""}`}
   {callAI}

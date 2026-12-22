@@ -128,7 +128,6 @@ function handleImageError(): void {
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-[200px_1fr] sm:items-start">
-    <!-- Thumbnail Preview / Dropzone -->
     <div
       role="region"
       aria-label="Preview image thumbnail"
@@ -163,8 +162,6 @@ function handleImageError(): void {
         </div>
       {/if}
     </div>
-
-    <!-- URL Input & Upload Controls -->
     <div class="min-w-0 space-y-2.5">
       <div class="space-y-1">
         <label for="preview-image-url" class="label-text block font-semibold text-surface-950-50">

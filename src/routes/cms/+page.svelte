@@ -229,7 +229,7 @@ onMount(() => {
             <GitBranch size={14} class="text-primary-500" />
             <span>Branch:</span>
           </div>
-          <div class="relative flex-1 min-w-[12rem] max-w-sm">
+          <div class="relative flex-1 min-w-48 max-w-sm">
             <select
               class="select field-xs w-full font-mono font-semibold rounded-lg pl-2.5 pr-7 py-1.5 appearance-none"
               onchange={_selectBranch}

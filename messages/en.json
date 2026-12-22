@@ -117,7 +117,7 @@
   "auth_passkey_device_bound": "This device only",
   "auth_magic_link_separator": "or continue with magic link",
   "auth_email_label": "Email address",
-  "auth_email_submit": "Emailing a sign-in link",
+  "auth_email_submit": "Emailing a sign in link",
   "auth_email_submitting": "Sending secure link...",
 
   "signout_title": "Signing you out",

@@ -54,6 +54,6 @@ export const actions = {
       return message(form, "Failed to send magic link", { status: 500 });
     }
 
-    return message(form, "Check your inbox for a secure sign-in link.");
+    return message(form, "Check your inbox for a secure sign in link.");
   },
 } satisfies Actions;

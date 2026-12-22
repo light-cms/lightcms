@@ -2,6 +2,7 @@
 import { autoUpdate } from "@floating-ui/dom";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import X from "@lucide/svelte/icons/x";
+import { Button } from "#lib/components/ui/button/index";
 import { onMount } from "svelte";
 import { cn } from "#lib/utils";
 import { getEditor } from "../tiptap/components/editorContext";
@@ -125,7 +126,7 @@ function getSuggestionClass(index: number): string {
         <!-- <Sparkles class="size-3.5 text-primary" /> -->
         <!-- <span>Suggestion</span> -->
       </div>
-      <button
+      <Button
         type="button"
         onclick={controller.dismiss}
         class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
@@ -133,7 +134,7 @@ function getSuggestionClass(index: number): string {
         title="Dismiss suggestion"
       >
         <X class="size-3.5" />
-      </button>
+      </Button>
     </div>
     {#if hasDetails}
       <p class="text-xs leading-relaxed text-muted-foreground">
@@ -146,7 +147,7 @@ function getSuggestionClass(index: number): string {
     {/if}
     <div class="flex flex-wrap gap-1.5">
       {#each readSuggestions as suggestion, index (suggestion)}
-        <button
+        <Button
           type="button"
           onclick={() => controller.accept(suggestion)}
           class={cn(
@@ -159,7 +160,7 @@ function getSuggestionClass(index: number): string {
           {:else}
             {suggestion}
           {/if}
-        </button>
+        </Button>
       {:else}
         <span class="text-xs text-muted-foreground">No suggestions available.</span>
       {/each}

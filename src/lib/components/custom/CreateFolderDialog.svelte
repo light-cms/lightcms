@@ -32,7 +32,7 @@ const dialogTitle = $derived(title ?? m.folder_dialog_title());
 let folderName = $state("");
 let submitting = $state(false);
 
-const handleSubmit: SubmitFunction = () => {
+const handleSubmit: SubmitFunction<Record<string, unknown> | undefined, Record<string, unknown> | undefined> = () => {
 	submitting = true;
 	return async ({ result, update }) => {
 		await update();

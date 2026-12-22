@@ -3,6 +3,7 @@ import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
 import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
+import { Button } from "bits-ui";
 
 type ShowcaseEntry = HallOfFameEntry & { content: string };
 
@@ -16,13 +17,13 @@ const entry = $derived(data.entry);
 </svelte:head>
 
 <article class="mx-auto max-w-4xl space-y-8 py-4 sm:py-8">
-  <a
+  <Button.Root
     href="/hall-of-fame"
     class="btn btn-sm min-h-10 gap-2 px-0 text-sm font-semibold text-surface-700-300 hover:text-surface-950-50"
   >
     <ArrowLeft size={16} aria-hidden="true" />
     All projects
-  </a>
+  </Button.Root>
 
   <header class="space-y-5 border-b border-surface-200-800 pb-7">
       <div class="space-y-3">
@@ -35,7 +36,7 @@ const entry = $derived(data.entry);
     </div>
 
     {#if entry.website}
-      <a
+      <Button.Root
         href={entry.website}
         target="_blank"
         class="btn btn-sm preset-outlined-surface-200-800 bg-surface-100-900 min-h-10 gap-2 px-4 py-2 text-sm font-semibold hover:preset-tonal"
@@ -43,7 +44,7 @@ const entry = $derived(data.entry);
         <Globe size={16} aria-hidden="true" />
         Visit website
         <ArrowUpRight size={15} aria-hidden="true" />
-      </a>
+      </Button.Root>
     {/if}
   </header>
 

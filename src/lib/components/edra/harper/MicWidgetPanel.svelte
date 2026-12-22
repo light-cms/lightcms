@@ -2,6 +2,7 @@
 import GripHorizontal from "@lucide/svelte/icons/grip-horizontal";
 import Loader2Icon from "@lucide/svelte/icons/loader-2";
 import MicAudioLines from "@lucide/svelte/icons/mic-audio-lines";
+import { Button } from "#lib/components/ui/button/index";
 import type { DraggableWidget } from "./draggable-widget.svelte";
 import { SPEECH_PROVIDERS, type SpeechProvider } from "./speech-recognition";
 import type { SpeechRecognitionInstance } from "./speech-recognition.svelte";
@@ -107,13 +108,13 @@ const handleProviderChange = (event: Event) => {
 			<option value={SPEECH_PROVIDERS.assemblyai}>AssemblyAI</option>
 			<option value={SPEECH_PROVIDERS.openaiCompatible}>OpenAI</option>
 		</select>
-		<button
+		<Button
 			type="button"
 			onclick={onStop}
 			disabled={speech.isTranscribing}
 			class="cursor-pointer rounded px-2 py-0.5 font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
 		>
 			Stop
-		</button>
+		</Button>
 	</div>
 </div>

@@ -43,9 +43,10 @@ function getBackUrl(): string {
 <EditorWorkspace
   file={file}
   repository={data.selection.repository}
+  installationId={data.selection.installationId}
   branch={data.selection.branch}
   backUrl={getBackUrl()}
-  saveUrl={`?/save${query ? `&${query}` : ""}`}
+
   deleteUrl={`?/delete${query ? `&${query}` : ""}`}
   moveUrl={`?/move${query ? `&${query}` : ""}`}
   {callAI}

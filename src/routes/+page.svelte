@@ -4,8 +4,18 @@ import DemoPreview from "#lib/components/DemoPreview.svelte";
 import Hero from "#lib/components/Hero.svelte";
 import LandingFaq from "#lib/components/LandingFaq.svelte";
 import Supademo from "#lib/components/Supademo.svelte";
+import { Button } from "bits-ui";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
+
+async function copySetupPrompt(event: MouseEvent): Promise<void> {
+	event.preventDefault();
+	const response = await fetch("/llms.txt");
+	if (!response.ok) {
+		throw new Error("Could not load the AI setup prompt.");
+	}
+	await navigator.clipboard.writeText(await response.text());
+}
 </script>
 
 <div class="space-y-20 py-6 sm:space-y-28 sm:py-10 lg:py-14">
@@ -24,19 +34,26 @@ import * as m from "#lib/i18n/messages";
       </div>
 
       <div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-        <a
+        <Button.Root
           class="btn preset-filled-primary-500 min-h-11 w-full gap-2 px-5 py-2.5 text-sm font-semibold sm:w-auto"
           href="/demo"
         >
           <span>{m.hero_cta_demo()}</span>
           <ArrowRight size={16} aria-hidden="true" />
-        </a>
-        <a
+        </Button.Root>
+        <Button.Root
+          class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
+          aria-label="Copy AI setup prompt"
+          onclick={copySetupPrompt}
+        >
+          <span>Copy AI setup prompt</span>
+        </Button.Root>
+        <Button.Root
           class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
           href={localizeHref("/docs/getting-started-with-lightcms")}
         >
           {m.hero_cta_docs()}
-        </a>
+        </Button.Root>
         <Supademo />
       </div>
     </div>

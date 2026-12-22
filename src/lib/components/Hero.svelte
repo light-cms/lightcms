@@ -51,7 +51,6 @@ const selfHostChecklist = [
 </script>
 
 <div class="space-y-20 sm:space-y-28">
-  <!-- Section 1: Feature Showcase Grid -->
   <section id="features" class="space-y-10 sm:space-y-12" aria-labelledby="features-section-title">
     <div class="mx-auto max-w-2xl space-y-3 text-center">
       <h2
@@ -66,9 +65,7 @@ const selfHostChecklist = [
     </div>
 
     <div class="space-y-4 sm:space-y-5">
-      <!-- Top Row: 2 Flagship Wide Cards -->
       <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
-        <!-- Card 1: Rich Editor + Source Toggle -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
         >
@@ -105,9 +102,7 @@ const selfHostChecklist = [
               </p>
             </div>
           </div>
-        </article>
-
-        <!-- Card 2: Voice Dictation & Harper Proofreading -->
+</article>
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
         >

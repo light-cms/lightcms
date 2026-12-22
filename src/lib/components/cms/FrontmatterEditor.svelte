@@ -5,6 +5,8 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
+import { Button } from "bits-ui";
+
 import type {
 	FrontmatterRow,
 	FrontmatterType,
@@ -204,7 +206,6 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
 </script>
 
 <div class="space-y-3 font-sans">
-  <!-- Collapsible Section Header -->
   <div class="flex items-center justify-between">
     <button
       type="button"
@@ -228,7 +229,6 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
         {const isDateKey = $derived(row.key.trim().toLowerCase() === "date")}
 
         <div class="card preset-outlined-surface-200-800 group flex flex-col gap-2 p-2.5 shadow-2xs sm:flex-row sm:items-center">
-          <!-- Column 1: Key Input -->
           <div class="w-full sm:w-48 sm:shrink-0">
             <input
               type="text"
@@ -242,8 +242,6 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               <p class="mt-1 text-[10px] text-error-500">Duplicate key name</p>
             {/if}
           </div>
-
-          <!-- Column 2: Type Selector Dropdown -->
           <div class="relative w-full sm:w-40 sm:shrink-0">
             <select
               value={row.type}
@@ -263,8 +261,6 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-surface-700-300"
             />
           </div>
-
-          <!-- Column 3: Value Control -->
           <div class="min-w-0 flex-1">
             {#if row.type === "string"}
               <div class="flex items-center gap-1.5">
@@ -365,10 +361,8 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               ></textarea>
             {/if}
           </div>
-
-          <!-- Column 4: Trash Button -->
           <div class="flex shrink-0 items-center justify-end">
-            <button
+            <Button.Root
               type="button"
               class="btn-icon btn-icon-sm hover:preset-tonal-error text-surface-700-300 hover:text-error-500"
               onclick={() => removeField(row.id)}
@@ -376,21 +370,20 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               aria-label={`Delete ${row.key || "field"}`}
             >
               <Trash2 size={15} />
-            </button>
+            </Button.Root>
           </div>
         </div>
       {/each}
 
-      <!-- + Add Field Button -->
       <div>
-        <button
+        <Button.Root
           type="button"
           class="btn btn-sm border border-dashed border-surface-300-700 hover:preset-tonal text-xs font-medium"
           onclick={addField}
         >
           <Plus size={14} />
           <span>Add field</span>
-        </button>
+        </Button.Root>
       </div>
     </div>
   {/if}

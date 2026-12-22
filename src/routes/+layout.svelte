@@ -11,6 +11,7 @@ import Trophy from "@lucide/svelte/icons/trophy";
 import X from "@lucide/svelte/icons/x";
 import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit-next";
 import { ModeWatcher } from "mode-watcher";
+import { Button } from "bits-ui";
 import {
 	getTextDirection,
 	locales,
@@ -389,7 +390,7 @@ function _dismissStarDialog() {
             <BookOpen size={16} class="text-primary-500" aria-hidden="true" />
             <span>{m.nav_docs()}</span>
           </a>
-          <a
+          <Button.Root
             class={`btn min-h-11 justify-start gap-2.5 px-3 py-2 text-sm font-semibold ${isHallOfFameActive ? "preset-tonal-primary" : "hover:preset-tonal"}`}
             href={localizeHref("/hall-of-fame")}
             aria-label="Hall of Fame"
@@ -397,8 +398,8 @@ function _dismissStarDialog() {
           >
             <Trophy size={16} class="text-primary-500" aria-hidden="true" />
             <span>Hall of Fame</span>
-          </a>
-          <a
+          </Button.Root>
+          <Button.Root
             class="btn min-h-11 justify-start gap-2.5 px-3 py-2 text-sm font-semibold hover:preset-tonal"
             href={SITE.blogUrl}
             target="_blank"
@@ -406,21 +407,21 @@ function _dismissStarDialog() {
           >
             <Newspaper size={16} class="text-primary-500" aria-hidden="true" />
             <span>{m.blog_banner_cta()}</span>
-          </a>
-          <a
+          </Button.Root>
+          <Button.Root
             class={`btn min-h-11 justify-start gap-2.5 px-3 py-2 text-sm font-semibold ${isAboutActive ? "preset-tonal-primary" : "hover:preset-tonal"}`}
             href={localizeHref("/about")}
             aria-current={isAboutActive ? "page" : undefined}
           >
             <Info size={16} class="text-primary-500" aria-hidden="true" />
             <span>{m.nav_about()}</span>
-          </a>
+          </Button.Root>
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 pt-3">
             <div class="flex flex-wrap items-center gap-2">
               <LanguageSwitcher />
               <ToggleMode />
             </div>
-            <a
+            <Button.Root
               class="btn btn-sm preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 gap-2 px-3.5 text-xs font-semibold hover:preset-tonal"
               href="/auth"
             >
@@ -430,7 +431,7 @@ function _dismissStarDialog() {
                 <LogIn size={14} aria-hidden="true" />
                 <span>{m.error_sign_in()}</span>
               {/if}
-            </a>
+            </Button.Root>
           </div>
         </div>
       </nav>
@@ -448,7 +449,7 @@ function _dismissStarDialog() {
     <div class="mx-auto {containerMaxWidthClass} space-y-10 px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div class="space-y-4">
-          <a href={localizeHref("/")} class="inline-flex items-center gap-2.5 text-sm font-bold text-surface-950-50">
+          <Button.Root href={localizeHref("/")} class="inline-flex items-center gap-2.5 text-sm font-bold text-surface-950-50">
             <img
               src="/logo-mark.png"
               alt=""
@@ -457,7 +458,7 @@ function _dismissStarDialog() {
               class="size-6 rounded-md object-contain"
             />
             <span>LightCMS</span>
-          </a>
+          </Button.Root>
           <p class="max-w-xs text-xs leading-relaxed text-surface-700-300">
             Open source, Git based CMS for any static site generator.
           </p>
@@ -470,34 +471,34 @@ function _dismissStarDialog() {
         <div class="space-y-2.5">
           <h3 class="text-xs font-semibold text-surface-950-50">Product</h3>
           <ul class="space-y-2">
-            <li><a href="/demo" class="transition-colors hover:text-surface-950-50">{m.hero_cta_demo()}</a></li>
-            <li><a href={workspaceHref} class="transition-colors hover:text-surface-950-50">{m.nav_cms()}</a></li>
-            <li><a href="/auth" class="transition-colors hover:text-surface-950-50">{m.auth_title()}</a></li>
-            <li><a href={localizeHref("/about")} class="transition-colors hover:text-surface-950-50">{m.nav_about()}</a></li>
-            <li><a href="/privacy" class="transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</a></li>
+            <li><Button.Root href="/demo" class="transition-colors hover:text-surface-950-50">{m.hero_cta_demo()}</Button.Root></li>
+            <li><Button.Root href={workspaceHref} class="transition-colors hover:text-surface-950-50">{m.nav_cms()}</Button.Root></li>
+            <li><Button.Root href="/auth" class="transition-colors hover:text-surface-950-50">{m.auth_title()}</Button.Root></li>
+            <li><Button.Root href={localizeHref("/about")} class="transition-colors hover:text-surface-950-50">{m.nav_about()}</Button.Root></li>
+            <li><Button.Root href="/privacy" class="transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</Button.Root></li>
           </ul>
         </div>
 
         <div class="space-y-2.5">
           <h3 class="text-xs font-semibold text-surface-950-50">{m.nav_docs()}</h3>
           <ul class="space-y-2">
-            <li><a href={localizeHref("/docs/getting-started-with-lightcms")} class="transition-colors hover:text-surface-950-50">Getting started</a></li>
-            <li><a href={localizeHref("/docs/how-to-start-a-blog")} class="transition-colors hover:text-surface-950-50">How to start a blog</a></li>
-            <li><a href={localizeHref("/docs/image-handling")} class="transition-colors hover:text-surface-950-50">Image handling</a></li>
-            <li><a href={localizeHref("/docs/self-hosting-lightcms")} class="transition-colors hover:text-surface-950-50">Self-hosting guide</a></li>
-            <li><a href={localizeHref("/docs/building-a-greener-web")} class="transition-colors hover:text-surface-950-50">Greener web</a></li>
+            <li><Button.Root href={localizeHref("/docs/getting-started-with-lightcms")} class="transition-colors hover:text-surface-950-50">Getting started</Button.Root></li>
+            <li><Button.Root href={localizeHref("/docs/how-to-start-a-blog")} class="transition-colors hover:text-surface-950-50">How to start a blog</Button.Root></li>
+            <li><Button.Root href={localizeHref("/docs/image-handling")} class="transition-colors hover:text-surface-950-50">Image handling</Button.Root></li>
+            <li><Button.Root href={localizeHref("/docs/self-hosting-lightcms")} class="transition-colors hover:text-surface-950-50">Self-hosting guide</Button.Root></li>
+            <li><Button.Root href={localizeHref("/docs/building-a-greener-web")} class="transition-colors hover:text-surface-950-50">Greener web</Button.Root></li>
           </ul>
         </div>
 
         <div class="space-y-2.5">
           <h3 class="text-xs font-semibold text-surface-950-50">Project</h3>
           <ul class="space-y-2">
-            <li><a href={SITE.repository} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">GitHub</a></li>
-            <li><a href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">Starter templates</a></li>
-            <li><a href={localizeHref("/hall-of-fame")} class="transition-colors hover:text-surface-950-50">Hall of Fame</a></li>
-            <li><a href={SITE.blogUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">{m.blog_banner_cta()}</a></li>
-            <li><a href="https://newsy.lightcms.me" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">Newsy newsletters</a></li>
-            <li><a href={SITE.contactFormUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">{m.footer_contact()}</a></li>
+            <li><Button.Root href={SITE.repository} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">GitHub</Button.Root></li>
+            <li><Button.Root href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">Starter templates</Button.Root></li>
+            <li><Button.Root href={localizeHref("/hall-of-fame")} class="transition-colors hover:text-surface-950-50">Hall of Fame</Button.Root></li>
+            <li><Button.Root href={SITE.blogUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">{m.blog_banner_cta()}</Button.Root></li>
+            <li><Button.Root href="https://newsy.lightcms.me" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">Newsy newsletters</Button.Root></li>
+            <li><Button.Root href={SITE.contactFormUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-surface-950-50">{m.footer_contact()}</Button.Root></li>
           </ul>
         </div>
       </div>
@@ -505,8 +506,8 @@ function _dismissStarDialog() {
       <div class="flex flex-col items-start justify-between gap-4 border-t border-surface-200-800 pt-6 sm:flex-row sm:items-center">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span>LightCMS</span>
-          <a href="/privacy" class="transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</a>
-          <a href={`mailto:${SITE.contactEmail}`} class="transition-colors hover:text-surface-950-50">{SITE.contactEmail}</a>
+          <Button.Root href="/privacy" class="transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</Button.Root>
+          <Button.Root href={`mailto:${SITE.contactEmail}`} class="transition-colors hover:text-surface-950-50">{SITE.contactEmail}</Button.Root>
         </div>
         <div class="flex items-center gap-2">
           <LanguageSwitcher />
@@ -519,6 +520,6 @@ function _dismissStarDialog() {
 
 <div style="display:none">
   {#each locales as locale (locale)}
-    <a href={localizeHref(page.url.pathname, { locale })}>{locale}</a>
+    <Button.Root href={localizeHref(page.url.pathname, { locale })}>{locale}</Button.Root>
   {/each}
 </div>

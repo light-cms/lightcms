@@ -10,21 +10,21 @@ import { sveltekitCookies } from "better-auth/svelte-kit";
 import { db } from "#lib/server/db";
 import * as schema from "#lib/server/db/schema";
 import { sendMail } from "#lib/utils/mail";
-import { agentAuth } from "@better-auth/agent-auth";
+// import { agentAuth } from "@better-auth/agent-auth";
 import { getRequestEvent } from "$app/server";
 
 // const DEV_ORIGIN = "http://localhost:5173";
 
-function parseList(value: string | undefined): string[] {
-  if (!value) {
-    return [];
-  }
-
-  return value
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0);
-}
+// function parseList(value: string | undefined): string[] {
+//   if (!value) {
+//     return [];
+//   }
+//
+//   return value
+//     .split(",")
+//     .map((entry) => entry.trim())
+//     .filter((entry) => entry.length > 0);
+// }
 
 export function resolveAuthOrigin(): string {
   const configuredURL = process.env.BETTER_AUTH_URL;

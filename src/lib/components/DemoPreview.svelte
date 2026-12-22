@@ -13,7 +13,9 @@ import List from "@lucide/svelte/icons/list";
 import Mic from "@lucide/svelte/icons/mic";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import TextQuote from "@lucide/svelte/icons/text-quote";
-import { Tabs } from "@skeletonlabs/skeleton-svelte";
+
+import { Button } from "bits-ui";
+import { Tabs } from "bits-ui";
 import { tick } from "svelte";
 
 type PreviewTab = "editor" | "markdown";
@@ -236,13 +238,11 @@ function getCollectionNavClass(key: CollectionKey): string {
   class="card preset-outlined-surface-200-800 bg-surface-100-900 min-w-0 overflow-hidden rounded-2xl shadow-sm"
 >
   <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr]">
-    <!-- Workspace Sidebar -->
     <aside
       aria-label="Preview workspace navigation"
       class="flex flex-col justify-between border-b border-surface-200-800 bg-surface-200-800/35 p-4 lg:border-r lg:border-b-0"
     >
       <div class="space-y-5">
-        <!-- Repository & Branch selector preview -->
         <div class="flex items-center justify-between gap-2 rounded-lg border border-surface-200-800 bg-surface-50-950 px-3 py-2">
           <div class="flex min-w-0 items-center gap-2.5">
             <span
@@ -266,7 +266,6 @@ function getCollectionNavClass(key: CollectionKey): string {
           </div>
         </div>
 
-        <!-- Collections list -->
         <div class="space-y-1.5">
           <p class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300">
             Collections
@@ -337,14 +336,8 @@ function getCollectionNavClass(key: CollectionKey): string {
       </div>
     </aside>
 
-    <!-- Main Editor Pane -->
-    <Tabs
-      value={activeTab}
-      onValueChange={(details) => {
-        if (details.value === "editor" || details.value === "markdown") {
-          activeTab = details.value;
-        }
-      }}
+    <Tabs.Root
+      bind:value={activeTab}
       class="flex min-w-0 flex-col justify-between"
     >
       <!-- Top Bar -->
@@ -362,7 +355,7 @@ function getCollectionNavClass(key: CollectionKey): string {
         <div class="flex flex-wrap items-center gap-2">
           <Tabs.List
             aria-label="Preview mode"
-            class="mb-0 gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5 pb-0.5"
+            class="mb-0 flex gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5 pb-0.5"
           >
             <Tabs.Trigger
               value="editor"
@@ -376,7 +369,7 @@ function getCollectionNavClass(key: CollectionKey): string {
             >
               Source (.md)
             </Tabs.Trigger>
-            <Tabs.Indicator />
+
           </Tabs.List>
 
           <button
@@ -459,8 +452,6 @@ function getCollectionNavClass(key: CollectionKey): string {
               </div>
             </div>
           </div>
-
-          <!-- Formatting toolbar + editable body -->
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label for="preview-body" class="label-text font-semibold text-surface-950-50">
@@ -528,7 +519,7 @@ function getCollectionNavClass(key: CollectionKey): string {
             <p class="font-mono text-xs text-surface-700-300">
               {currentDoc.folderPath}/{slug}.md
             </p>
-            <button
+            <Button.Root
               type="button"
               onclick={copyMarkdown}
               class="btn btn-xs preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-1.5 px-3 py-1.5 font-semibold hover:preset-tonal"
@@ -540,7 +531,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <Copy size={14} aria-hidden="true" />
                 <span>Copy Markdown</span>
               {/if}
-            </button>
+            </Button.Root>
           </div>
 
           {#if copyState === "failed"}
@@ -553,21 +544,16 @@ function getCollectionNavClass(key: CollectionKey): string {
             class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50"
           >{markdownDocument}</pre>
       </Tabs.Content>
-
-      <!-- Workspace Footer -->
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 bg-surface-200-800/25 px-4 py-2.5 text-xs text-surface-700-300 sm:px-6"
       >
         <span class="font-mono">
           {wordCount} {wordCount === 1 ? "word" : "words"} · YAML frontmatter
         </span>
-        <a
-          href="/demo"
-          class="anchor inline-flex min-h-11 items-center font-semibold"
-        >
+        <a href="/demo" class="anchor inline-flex min-h-11 items-center font-semibold">
           Open full TipTap editor
         </a>
       </div>
-    </Tabs>
+    </Tabs.Root>
   </div>
 </div>
