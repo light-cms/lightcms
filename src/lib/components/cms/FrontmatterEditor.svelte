@@ -360,7 +360,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 value={row.rawComplexText ?? JSON.stringify(row.value, null, 2)}
                 placeholder="&#123; ... &#125;"
                 aria-label={`Complex JSON value for ${row.key || "field"}`}
-                class="textarea field-xs min-h-[72px] font-mono"
+                class="textarea field-xs min-h-18 font-mono"
                 oninput={(e) => handleComplexValueChange(row, e.currentTarget.value)}
               ></textarea>
             {/if}

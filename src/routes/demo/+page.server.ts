@@ -45,6 +45,7 @@ export const load: PageServerLoad = () => {
       frontMatter: {
         title: "Hello, LightCMS",
         description: "A sample post for trying the LightCMS editor.",
+        image: "/og-image.png",
         date: "2026-10-22",
         author: "LightCMS Team",
         tags: ["demo", "editor"],

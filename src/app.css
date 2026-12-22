@@ -44,7 +44,7 @@
   --popover: var(--color-surface-100);
   --popover-foreground: var(--color-surface-950);
   --primary: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--color-white);
   --secondary: var(--color-secondary-500);
   --secondary-foreground: var(--color-secondary-contrast-500);
   --muted: var(--color-surface-200);
@@ -52,7 +52,7 @@
   --accent: var(--color-surface-200);
   --accent-foreground: var(--color-surface-950);
   --destructive: var(--color-error-700);
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: var(--color-white);
   --border: var(--color-surface-400);
   --input: var(--color-surface-700);
   --ring: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
@@ -65,7 +65,7 @@
   --sidebar: var(--color-surface-100);
   --sidebar-foreground: var(--color-surface-950);
   --sidebar-primary: color-mix(in oklab, var(--color-primary-700) 30%, var(--color-surface-950));
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: var(--color-white);
   --sidebar-accent: var(--color-surface-200);
   --sidebar-accent-foreground: var(--color-surface-950);
   --sidebar-border: var(--color-surface-300);
@@ -214,18 +214,6 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--primary) 35%, transparent);
-  }
-
-  form:tool-form-active {
-    outline: light-dark(#1a73e8, #8ab4f8) dashed 2px;
-    outline-offset: 2px;
-    background-color: color-mix(in oklab, var(--primary) 5%, transparent);
-  }
-
-  button:tool-submit-active,
-  input:tool-submit-active {
-    outline: light-dark(#d93025, #f28b82) solid 2px;
-    outline-offset: 2px;
+    background: color-mix(in oklab, var(--primary) 35%, var(--tw-ring-color));
   }
 }

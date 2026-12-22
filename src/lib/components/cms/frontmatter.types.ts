@@ -236,3 +236,95 @@ export function frontmatterRowsToRecord(rows: FrontmatterRow[]): Record<string, 
 
   return result;
 }
+
+export const PREVIEW_IMAGE_KEY = "image";
+
+/**
+ * Validates and normalizes an image URL or root-relative path for preview rendering.
+ * Rejects protocol-relative URLs and non-image data URIs or script schemes.
+ */
+export function resolvePreviewImageSrc(rawValue: unknown): string | null {
+  if (typeof rawValue !== "string") {
+    return null;
+  }
+  const trimmed = rawValue.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith("https://") || lower.startsWith("http://")) {
+    return trimmed;
+  }
+  if (lower.startsWith("data:image/")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+  return null;
+}
+
+/**
+ * Reads the current preview image string value from frontmatter rows.
+ */
+export function getPreviewImageRowValue(rows: readonly FrontmatterRow[]): string {
+  const match = rows.find(
+    (row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY,
+  );
+  if (!match || match.value === null || match.value === undefined) {
+    return "";
+  }
+  if (typeof match.value === "string") {
+    return match.value;
+  }
+  if (typeof match.value === "number" || typeof match.value === "boolean") {
+    return String(match.value);
+  }
+  return "";
+}
+
+/**
+ * Updates or inserts the `image` frontmatter row when non-empty, or removes it when cleared.
+ */
+export function upsertFrontmatterImageRow(
+  rows: readonly FrontmatterRow[],
+  nextImageValue: string,
+): FrontmatterRow[] {
+  const trimmed = nextImageValue.trim();
+  const matchIndex = rows.findIndex(
+    (row) => row.key.trim().toLowerCase() === PREVIEW_IMAGE_KEY,
+  );
+
+  if (trimmed.length === 0) {
+    if (matchIndex === -1) {
+      return [...rows];
+    }
+    return rows.filter((_, index) => index !== matchIndex);
+  }
+
+  if (matchIndex >= 0) {
+    return rows.map((row, index) => {
+      if (index !== matchIndex) {
+        return row;
+      }
+      return {
+        ...row,
+        key: PREVIEW_IMAGE_KEY,
+        type: "string",
+        value: nextImageValue,
+        rawComplexText: undefined,
+      };
+    });
+  }
+
+  return [
+    ...rows,
+    {
+      id: crypto.randomUUID(),
+      key: PREVIEW_IMAGE_KEY,
+      type: "string",
+      value: nextImageValue,
+    },
+  ];
+}

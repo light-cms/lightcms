@@ -6,6 +6,7 @@ import GitBranch from "@lucide/svelte/icons/git-branch";
 import Info from "@lucide/svelte/icons/info";
 import LogIn from "@lucide/svelte/icons/log-in";
 import Menu from "@lucide/svelte/icons/menu";
+import Newspaper from "@lucide/svelte/icons/newspaper";
 import Trophy from "@lucide/svelte/icons/trophy";
 import X from "@lucide/svelte/icons/x";
 import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit-next";
@@ -33,6 +34,7 @@ import MetaTags from "#lib/components/custom/MetaTags.svelte";
 import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
 import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
 import Featured from "#lib/components/Featured.svelte";
+import { SITE } from "#lib/seo";
 import {
 	DEFAULT_THEME_ID,
 	MODE_STORAGE_KEY,
@@ -73,11 +75,12 @@ const mainContainerClass = $derived(
 );
 
 function getNavLinkClass(isActive: boolean): string {
-	const base = "btn btn-sm min-h-11 gap-2 rounded-xl px-3 text-xs font-bold";
+	const base =
+		"inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors";
 	if (isActive) {
-		return `${base} preset-tonal-primary text-primary`;
+		return `${base} text-foreground font-semibold bg-accent/60`;
 	}
-	return `${base} hover:preset-tonal text-muted-foreground`;
+	return `${base} text-muted-foreground hover:text-foreground hover:bg-accent/40`;
 }
 
 $effect(() => {
@@ -218,37 +221,91 @@ function _dismissStarDialog() {
   >
   <header
     bind:this={headerElement}
-    class="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md transition-colors"
+    class="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md transition-colors"
   >
     <div
-      class="mx-auto flex h-16 {containerMaxWidthClass} items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8"
+      class="mx-auto flex h-16 {containerMaxWidthClass} items-center justify-between gap-4 px-4 sm:px-6 lg:px-8"
     >
-      <a
-        class="group flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-primary sm:gap-2.5"
-        href={localizeHref("/")}
-        aria-label={m.nav_home_label()}
-      >
-        <span
-          class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-card p-1"
+      <div class="flex min-w-0 items-center gap-6">
+        <a
+          class="group flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-primary"
+          href={localizeHref("/")}
+          aria-label={m.nav_home_label()}
         >
-          <img
-            src="/logo-mark.png"
-            alt="LightCMS logo"
-            class="size-full object-contain"
-            width="36"
-            height="36"
-          />
-        </span>
-        <span
-          class="text-xs font-black tracking-wide uppercase text-foreground sm:text-sm"
-          >LightCMS</span
-        >
-      </a>
+          <span
+            class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-card p-1"
+          >
+            <img
+              src="/logo-mark.png"
+              alt="LightCMS logo"
+              class="size-full object-contain"
+              width="32"
+              height="32"
+            />
+          </span>
+          <span class="text-sm font-bold tracking-tight text-foreground">
+            LightCMS
+          </span>
+        </a>
+
+        <!-- Desktop primary links (>= 1024px) -->
+        <nav class="hidden items-center gap-1 lg:flex" aria-label={m.nav_primary_label()}>
+
+          <a
+            class={getNavLinkClass(isCmsActive)}
+            href={workspaceHref}
+            aria-label={m.nav_cms_label()}
+            aria-current={isCmsActive ? "page" : undefined}
+          >
+            {m.nav_cms()}
+          </a>
+          <a
+            class={getNavLinkClass(isDocs)}
+            href={localizeHref("/docs/getting-started-with-lightcms")}
+            aria-label={m.nav_docs_label()}
+            aria-current={isDocs ? "page" : undefined}
+          >
+            {m.nav_docs()}
+          </a>
+          <a
+            class={getNavLinkClass(isHallOfFameActive)}
+            href={localizeHref("/hall-of-fame")}
+            aria-label="Hall of Fame"
+            aria-current={isHallOfFameActive ? "page" : undefined}
+          >
+            Hall of Fame
+          </a>
+          <a
+            class={getNavLinkClass(false)}
+            href={SITE.blogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {m.blog_banner_cta()}
+          </a>
+          <a
+            class={getNavLinkClass(isAboutActive)}
+            href={localizeHref("/about")}
+            aria-label={m.nav_about_label()}
+            aria-current={isAboutActive ? "page" : undefined}
+          >
+            {m.nav_about()}
+          </a>
+          <a
+            class={getNavLinkClass(false)}
+            href={SITE.repository}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
 
       <!-- Mobile & tablet actions (< 1024px): Open workspace button and mobile menu toggle -->
       <div class="flex shrink-0 items-center gap-2 lg:hidden">
         <a
-          class="btn btn-sm min-h-11 gap-1.5 bg-primary px-3 text-xs font-bold text-primary-foreground"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           href={workspaceHref}
         >
           <span>{m.hero_cta_workspace()}</span>
@@ -258,7 +315,7 @@ function _dismissStarDialog() {
         <button
           bind:this={mobileMenuTrigger}
           type="button"
-          class="btn btn-sm min-h-11 min-w-11 gap-1.5 preset-outlined-surface-200-800 bg-card px-2.5 text-foreground hover:preset-tonal"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-foreground transition-colors hover:bg-accent"
           onclick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
@@ -273,55 +330,21 @@ function _dismissStarDialog() {
         </button>
       </div>
 
-      <!-- Desktop nav (>= 1024px) -->
-      <nav class="hidden items-center gap-1.5 lg:flex xl:gap-2" aria-label={m.nav_primary_label()}>
-        <a
-          class={getNavLinkClass(isCmsActive)}
-          href={workspaceHref}
-          aria-label={m.nav_cms_label()}
-          aria-current={isCmsActive ? "page" : undefined}
-        >
-          <Blocks size={15} aria-hidden="true" />
-          <span>{m.nav_cms()}</span>
-        </a>
-        <a
-          class={getNavLinkClass(isDocs)}
-          href={localizeHref("/docs/getting-started-with-lightcms")}
-          aria-label={m.nav_docs_label()}
-          aria-current={isDocs ? "page" : undefined}
-        >
-          <BookOpen size={15} aria-hidden="true" />
-          <span>{m.nav_docs()}</span>
-        </a>
-        <a
-          class={getNavLinkClass(isHallOfFameActive)}
-          href={localizeHref("/hall-of-fame")}
-          aria-label="Hall of Fame"
-          aria-current={isHallOfFameActive ? "page" : undefined}
-        >
-          <Trophy size={15} aria-hidden="true" />
-          <span>Hall of Fame</span>
-        </a>
-        <a
-          class={getNavLinkClass(isAboutActive)}
-          href={localizeHref("/about")}
-          aria-label={m.nav_about_label()}
-          aria-current={isAboutActive ? "page" : undefined}
-        >
-          <Info size={15} aria-hidden="true" />
-          <span>{m.nav_about()}</span>
-        </a>
+      <!-- Desktop right actions (>= 1024px) -->
+      <div class="hidden items-center gap-1.5 lg:flex">
+        <LanguageSwitcher />
+        <ToggleMode />
 
-        <span class="vr mx-1 h-5" aria-hidden="true"></span>
+        <span class="mx-1 h-4 w-px bg-border" aria-hidden="true"></span>
 
         <a
-          class="btn btn-sm min-h-11 gap-2 bg-primary px-3.5 text-xs font-bold text-primary-foreground"
+          class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
           href="/auth"
           aria-label={m.auth_title()}
         >
           {#if session}
-            <Avatar class="size-5 shrink-0 border border-primary-foreground/20">
-              <Avatar.Fallback class="bg-primary-foreground text-xs font-black text-primary"
+            <Avatar class="size-5 shrink-0 border border-border">
+              <Avatar.Fallback class="bg-primary text-[10px] font-bold text-primary-foreground"
                 >{userInitial}</Avatar.Fallback
               >
             </Avatar>
@@ -332,9 +355,13 @@ function _dismissStarDialog() {
           {/if}
         </a>
 
-        <LanguageSwitcher />
-        <ToggleMode />
-      </nav>
+        <a
+          class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          href="/demo"
+        >
+          {m.hero_cta_demo()}
+        </a>
+      </div>
     </div>
 
     <!-- Mobile & tablet dropdown panel -->
@@ -372,6 +399,15 @@ function _dismissStarDialog() {
             <span>Hall of Fame</span>
           </a>
           <a
+            class="flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent"
+            href={SITE.blogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Newspaper size={16} class="text-primary" aria-hidden="true" />
+            <span>{m.blog_banner_cta()}</span>
+          </a>
+          <a
             class={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-accent ${isAboutActive ? "bg-primary/10 text-primary" : ""}`}
             href={localizeHref("/about")}
             aria-current={isAboutActive ? "page" : undefined}
@@ -385,7 +421,7 @@ function _dismissStarDialog() {
               <ToggleMode />
             </div>
             <a
-              class="btn btn-sm min-h-11 gap-2 preset-outlined-surface-200-800 px-3.5 text-xs font-semibold hover:preset-tonal"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:bg-accent"
               href="/auth"
             >
               {#if session}
@@ -408,27 +444,75 @@ function _dismissStarDialog() {
       {@render children()}
     </main>
   </div>
-  <footer class="border-t border-border bg-muted/20 py-8 text-center text-xs text-muted-foreground">
-    <div class="mx-auto flex {containerMaxWidthClass} flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:flex-row lg:px-8">
-      <div class="flex items-center gap-2 font-bold text-foreground">
-        <img
-          src="/logo-mark.png"
-          alt=""
-          width="20"
-          height="20"
-          class="size-5 rounded-sm object-contain"
-        />
-        <span>LightCMS</span>
+  <footer class="border-t border-border bg-card/40 py-12 text-xs text-muted-foreground sm:py-16">
+    <div class="mx-auto {containerMaxWidthClass} space-y-10 px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div class="space-y-4">
+          <a href={localizeHref("/")} class="inline-flex items-center gap-2.5 text-sm font-bold text-foreground">
+            <img
+              src="/logo-mark.png"
+              alt=""
+              width="24"
+              height="24"
+              class="size-6 rounded-md object-contain"
+            />
+            <span>LightCMS</span>
+          </a>
+          <p class="max-w-xs text-xs leading-relaxed text-muted-foreground">
+            Open source, Git based CMS for any static site generator.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <Featured />
+            <Carbonbadge />
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold text-foreground">Product</h3>
+          <ul class="space-y-2">
+            <li><a href="/demo" class="transition-colors hover:text-foreground">{m.hero_cta_demo()}</a></li>
+            <li><a href={workspaceHref} class="transition-colors hover:text-foreground">{m.nav_cms()}</a></li>
+            <li><a href="/auth" class="transition-colors hover:text-foreground">{m.auth_title()}</a></li>
+            <li><a href={localizeHref("/about")} class="transition-colors hover:text-foreground">{m.nav_about()}</a></li>
+            <li><a href="/privacy" class="transition-colors hover:text-foreground">{m.about_action_privacy()}</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold text-foreground">{m.nav_docs()}</h3>
+          <ul class="space-y-2">
+            <li><a href={localizeHref("/docs/getting-started-with-lightcms")} class="transition-colors hover:text-foreground">Getting started</a></li>
+            <li><a href={localizeHref("/docs/how-to-start-a-blog")} class="transition-colors hover:text-foreground">How to start a blog</a></li>
+            <li><a href={localizeHref("/docs/image-handling")} class="transition-colors hover:text-foreground">Image handling</a></li>
+            <li><a href={localizeHref("/docs/self-hosting-lightcms")} class="transition-colors hover:text-foreground">Self-hosting guide</a></li>
+            <li><a href={localizeHref("/docs/building-a-greener-web")} class="transition-colors hover:text-foreground">Greener web</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold text-foreground">Project</h3>
+          <ul class="space-y-2">
+            <li><a href={SITE.repository} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">GitHub</a></li>
+            <li><a href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">Starter templates</a></li>
+            <li><a href={localizeHref("/hall-of-fame")} class="transition-colors hover:text-foreground">Hall of Fame</a></li>
+            <li><a href={SITE.blogUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">{m.blog_banner_cta()}</a></li>
+            <li><a href="https://newsy.lightcms.me" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">Newsy newsletters</a></li>
+            <li><a href={SITE.contactFormUrl} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">{m.footer_contact()}</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3">
-        <a href={localizeHref("/docs/getting-started-with-lightcms")} class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.nav_docs()}</a>
-        <a href={localizeHref("/about")} class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.nav_about()}</a>
-        <a href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">GitHub</a>
-        <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center px-2 transition-colors hover:text-foreground">{m.footer_contact()}</a>
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-border pt-6 sm:flex-row sm:items-center">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span>LightCMS</span>
+          <a href="/privacy" class="transition-colors hover:text-foreground">{m.about_action_privacy()}</a>
+          <a href={`mailto:${SITE.contactEmail}`} class="transition-colors hover:text-foreground">{SITE.contactEmail}</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <LanguageSwitcher />
+          <ToggleMode />
+        </div>
       </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3"><Featured /> <Carbonbadge /></div>
     </div>
   </footer>
 </div>

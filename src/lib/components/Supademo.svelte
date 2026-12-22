@@ -79,7 +79,7 @@ onMount(() => {
     type="button"
     disabled={status === "loading"}
     aria-busy={status === "loading"}
-    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-input bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-70 sm:w-auto"
+    class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-70 sm:w-auto"
     onclick={handleOpenTour}
   >
     {#if status === "loading"}

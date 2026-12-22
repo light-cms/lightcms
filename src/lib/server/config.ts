@@ -79,6 +79,13 @@ export const collection: LightCmsCollection = {
       placeholder: "Summary or teaser",
     },
     {
+      name: "image",
+      type: "text",
+      label: "Preview Image",
+      description: "Preview or cover image URL",
+      placeholder: "https://... or /images/cover.webp",
+    },
+    {
       name: "date",
       type: "datetime",
       required: true,

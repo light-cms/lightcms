@@ -18,6 +18,7 @@ import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
 import { onMount } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
+import { resolvePreviewImageSrc } from "#lib/components/cms/frontmatter.types";
 import { CreateFolderDialog } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
 import {
@@ -43,6 +44,11 @@ const query = $derived(data.query);
 const selection = $derived(data.selection);
 const primaryField = $derived(data.primaryField);
 const folder = $derived(data.folder ?? "");
+let failedPreviewSlugs = $state<Record<string, boolean>>({});
+
+function markPreviewFailed(slug: string): void {
+	failedPreviewSlugs = { ...failedPreviewSlugs, [slug]: true };
+}
 const segments = $derived(folder ? folder.split("/") : []);
 const isRoot = $derived(folder === "");
 const currentPath = $derived.by(() => {
@@ -430,6 +436,8 @@ onMount(() => {
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each entries as entry}
+					{const entryPreviewSrc = $derived(resolvePreviewImageSrc(entry.frontMatter?.image))}
+					{const showEntryPreview = $derived(entryPreviewSrc !== null && !failedPreviewSlugs[entry.slug])}
 					<span
 						role="group"
 						class="group rounded-2xl border border-border bg-card flex flex-col justify-between p-5 transition-all duration-350 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40 cursor-grab active:cursor-grabbing {draggedSlug === entry.slug ? 'opacity-40' : ''}"
@@ -439,6 +447,17 @@ onMount(() => {
 						ondragend={handleDragEnd}
 					>
 						<a href={entryUrl(entry)} class="space-y-3 block focus:outline-none">
+							{#if showEntryPreview && entryPreviewSrc}
+								<div class="aspect-video w-full overflow-hidden rounded-xl border border-border/60 bg-muted/30">
+									<img
+										src={entryPreviewSrc}
+										alt=""
+										loading="lazy"
+										class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+										onerror={() => markPreviewFailed(entry.slug)}
+									/>
+								</div>
+							{/if}
 
 							<h3 class="text-base font-extrabold text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors line-clamp-2">
 								{String(entry.frontMatter?.[primaryField] ?? entry.slug)}

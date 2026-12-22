@@ -22,8 +22,11 @@ import {
 	type FrontmatterRow,
 	frontmatterRecordToRows,
 	frontmatterRowsToRecord,
+	getPreviewImageRowValue,
 	inferFrontmatterType,
+	upsertFrontmatterImageRow,
 } from "#lib/components/cms/frontmatter.types";
+import PreviewImageField from "#lib/components/cms/PreviewImageField.svelte";
 import SaveStatus from "#lib/components/cms/SaveStatus.svelte";
 import { createEditor, Edra } from "#lib/components/edra/shadcn";
 import type { EdraEditorProps } from "#lib/components/edra/shadcn/editor";
@@ -222,6 +225,13 @@ const frontMatterJson = $derived.by(() => {
 	const obj = frontmatterRowsToRecord(frontmatterRows);
 	return JSON.stringify(obj);
 });
+
+const previewImageValue = $derived(getPreviewImageRowValue(frontmatterRows));
+
+function handlePreviewImageChange(nextValue: string): void {
+	frontmatterRows = upsertFrontmatterImageRow(frontmatterRows, nextValue);
+	hasUnsavedChanges = true;
+}
 
 const currentContent = $derived.by(() => {
 	if (editorMode === "markdown") {
@@ -657,9 +667,15 @@ onMount(() => {
     </div>
   </div>
 
-  <!-- Front Matter Editor -->
+  <!-- Preview Image & Front Matter Editor -->
   {#if file.isMarkdown}
-    <div class="card preset-outlined-surface-200-800 p-4 sm:p-5 shadow-2xs">
+    <div class="card preset-outlined-surface-200-800 space-y-5 p-4 sm:p-5 shadow-2xs">
+      <PreviewImageField
+        value={previewImageValue}
+        onChange={handlePreviewImageChange}
+        {onFileUpload}
+      />
+      <hr class="hr" />
       <FrontmatterEditor
         bind:rows={frontmatterRows}
         onchange={() => (hasUnsavedChanges = true)}
@@ -802,7 +818,7 @@ onMount(() => {
             <Edra.Content
               class="*:outline-none cursor-auto overflow-y-scroll {contentFullscreen
                 ? 'flex-1 min-h-0 w-full max-w-3xl mx-auto px-4 py-12 sm:px-6 sm:py-16'
-                : 'min-h-[400px] h-[550px] px-4 py-4 sm:px-8'}"
+                : 'min-h-100 h-137.5 px-4 py-4 sm:px-8'}"
             />
             <Edra.DragHandle />
           </Edra>
@@ -811,7 +827,7 @@ onMount(() => {
             id="workspace-markdown-editor"
             class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
-              : 'min-h-[400px] h-[550px]'}"
+              : 'min-h-110 h-137.5'}"
             value={rawMarkdown}
             oninput={(e) => {
               rawMarkdown = (e.currentTarget as HTMLTextAreaElement).value;
@@ -825,7 +841,7 @@ onMount(() => {
             id="workspace-markdown-editor"
             class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
-              : 'min-h-[400px] h-[550px]'}"
+              : 'min-h-110 h-137.5'}"
             value={bodyContent}
             oninput={(e) => {
               bodyContent = (e.currentTarget as HTMLTextAreaElement).value;
