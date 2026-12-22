@@ -1,4 +1,6 @@
 <script lang="ts">
+import Check from "@lucide/svelte/icons/check";
+import Copy from "@lucide/svelte/icons/copy";
 import FingerprintPattern from "@lucide/svelte/icons/fingerprint-pattern";
 import GitBranch from "@lucide/svelte/icons/git-branch";
 import LogOut from "@lucide/svelte/icons/log-out";
@@ -42,6 +44,7 @@ const {
 } = authForm;
 
 let isUsingPasskey = $state(false);
+let copiedMcpUrl = $state(false);
 let isAddingPasskey = $state(false);
 let isSigningInWithGitHub = $state(false);
 let passkeys = $state<PasskeySummary[]>([]);
@@ -79,6 +82,18 @@ const submitButtonText = $derived(
 const passkeyDateFormatter = new Intl.DateTimeFormat(undefined, {
 	dateStyle: "medium",
 });
+
+async function copyMcpUrl(): Promise<void> {
+	try {
+		await navigator.clipboard.writeText("https://www.lightcms.me/mcp");
+		copiedMcpUrl = true;
+		window.setTimeout(() => {
+			copiedMcpUrl = false;
+		}, 2000);
+	} catch {
+		copiedMcpUrl = false;
+	}
+}
 
 function describePasskeyError(error: PasskeyError | null | undefined): string {
 	if (!error) {
@@ -461,7 +476,27 @@ $effect(() => {
           </p>
         </div>
       </div>
-
+      <div class="card preset-tonal flex items-center gap-3.5 p-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-[11px] font-semibold tracking-wide opacity-70 uppercase">
+            https://www.lightcms.me/mcp
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
+          aria-label={copiedMcpUrl ? "MCP URL copied" : "Copy MCP URL"}
+          onclick={copyMcpUrl}
+        >
+          {#if copiedMcpUrl}
+            <Check size={15} />
+            Copied
+          {:else}
+            <Copy size={15} />
+            Copy
+          {/if}
+        </button>
+      </div>
       <div class="space-y-2.5 pt-2">
         <a
           href="/cms"
@@ -469,6 +504,7 @@ $effect(() => {
         >
           <GitBranch size={16} /> {m.auth_go_to_cms()}
         </a>
+
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"

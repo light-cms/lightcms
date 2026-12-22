@@ -1,4 +1,3 @@
-import { json } from "@sveltejs/kit";
 import { baseLocale, locales } from "#lib/i18n";
 import { groupDocsBySection, loadDocEntries } from "#lib/server/docs";
 import type { RequestHandler } from "./$types";
@@ -21,5 +20,5 @@ export const GET: RequestHandler = async ({ url }) => {
   const entries = await loadDocEntries(locale);
   const sections = groupDocsBySection(entries);
 
-  return json({ locale, sections });
+	return Response.json({ locale, sections });
 };
