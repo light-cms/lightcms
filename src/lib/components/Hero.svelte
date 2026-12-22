@@ -391,7 +391,7 @@ draft: false
             </div>
           </div>
           <a
-            href={localizeHref("/docs/getting-started-with-lightcms")}
+            href={localizeHref("/docs")}
             class="btn btn-sm preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-2 px-4 py-2 text-xs font-semibold hover:preset-tonal"
           >
             <Code size={14} aria-hidden="true" />

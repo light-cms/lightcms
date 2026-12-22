@@ -116,20 +116,6 @@ function toSection(frontmatter: Record<string, unknown>, slug: string): string {
   if (typeof frontmatter.section === "string" && frontmatter.section.trim().length > 0) {
     return frontmatter.section.trim();
   }
-  if (typeof frontmatter.category === "string" && frontmatter.category.trim().length > 0) {
-    return frontmatter.category.trim();
-  }
-  if (
-    slug === "getting-started-with-lightcms" ||
-    slug === "why-lightcms" ||
-    slug === "self-hosting-lightcms"
-  ) {
-    return "Get Started";
-  }
-  if (slug === "faq") {
-    return "Reference";
-  }
-  return "Guides";
 }
 
 function toBadge(frontmatter: Record<string, unknown>): string | null {

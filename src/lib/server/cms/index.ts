@@ -58,6 +58,7 @@ export {
   isImageFile,
   pickUniqueImageFilename,
   REPO_IMAGE_DIRECTORY,
+  resolvePreviewBranch,
   sanitizeImageFilename,
   uploadRepoImage,
 } from "./images";

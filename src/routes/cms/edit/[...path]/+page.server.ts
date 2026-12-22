@@ -4,6 +4,7 @@ import {
   type FrontMatterFormat,
   getRepoFile,
   moveRepoFile,
+  resolvePreviewBranch,
   saveRepoFile,
   serializeEntry,
 } from "#lib/server/cms";
@@ -32,7 +33,10 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
   }
 
   try {
-    const file = await getRepoFile(filePath, ctx);
+    const [file, previewBranch] = await Promise.all([
+      getRepoFile(filePath, ctx),
+      resolvePreviewBranch(ctx, selection.branch),
+    ]);
     const lastSlashIndex = filePath.lastIndexOf("/");
     const parentPath = lastSlashIndex === -1 ? "" : filePath.slice(0, lastSlashIndex);
 
@@ -42,6 +46,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
       parentPath,
       query,
       selection,
+      previewBranch,
     };
   } catch {
     throw error(404, `File not found: ${filePath}`);

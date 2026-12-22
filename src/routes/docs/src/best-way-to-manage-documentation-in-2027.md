@@ -1,8 +1,13 @@
 ---
 title: Best way to manage documentation in 2027
-description: "Using lightcms for managing documentation"
+description: "Using lightcms for managing documentation site"
 date: null
 draft: false
+keywords:
+  - documentation
+  - lightcms
+  - markdown
+  - how to manage documentation
 weight: 0
 tags:
   - cms
@@ -10,59 +15,64 @@ tags:
   - green-web
 ---
 
-"Documentation is vital, yet teams often work with different systems that influence what updates occur.
-Below are typical strategies and their long term effectiveness and sustainability.
+Documentation is crucial, yet teams often work across different systems that influence which updates are made.
+Below are common strategies, along with their long-term effectiveness and sustainability.
 
 ## Common Strategies and Tradeoffs
 
 ### Wikis
 
-Pros: easy to initiate.
-Cons: pages accumulate over time and become outdated. Search results are often unfiltered, and page ownership can be ambiguous. GitHub wikis exist in a separate repository, meaning they don't update with code changes.
+**Pros:** Easy to set up.
+
+**Cons:** Pages can accumulate and become outdated. Search results may be poorly filtered, and ownership can be unclear. GitHub wikis are stored separately from the code repository, so they don’t automatically stay in sync with code changes.
 
 ### Notion and Similar Platforms
 
-Pros: versatile editor that accommodates nontechnical users. Cons: content resides outside the code repository, making it difficult to sync changes with the PR workflow.
+**Pros:** Offer versatile editors that work well for nontechnical users.
 
-### Markdown-Driven Documentation
+**Cons:** Content lives outside the code repository, making it harder to keep documentation changes aligned with the pull request (PR) workflow.
 
-Pros: straightforward and streamlined. Cons: challenging to expand as the project scales; a single README may become cluttered.
+### Markdown Driven Documentation
 
-### Docs as Code (Recommended for Sustainability)
+**Pros:** Straightforward and easy to maintain.
 
-Maintain Markdown files within the repository, generate them using an SSG, and deploy them automatically. This method scales effectively because documentation resides alongside code, allowing updates to occur within the same PR as code modifications.
+**Cons:** Can be difficult to scale as a project grows complex.
 
-Docs as code enhances durability: Markdown files from years past remain accessible and easy to repurpose as the codebase changes.
+#### Docs as Code (Recommended for Sustainability)
 
-Markdown is also user-friendly for nontechnical contributors.
+**Pros:** Maintain Markdown files within the repository, generate them using an SSG, and deploy them automatically.
 
-## The Advantage of a Git-Backed CMS
+**Cons:** This method scales effectively because documentation resides alongside code, allowing updates to occur within the same PR as code modifications.
 
-A Git based CMS like LightCMS provides a user-friendly editor for nontechnical contributors while ensuring content is stored in Git. This method supports the docs-as-code workflow and minimizes friction.
+**Docs as code enhances durability**: Markdown files from years past remain accessible and easy to repurpose as the codebase changes.
+Markdown is also usable by nontechnical contributors.
+
+## The Advantage of a Gitbased CMS
+
+LightCMS, a Gitbased CMS, gives nontechnical contributors a user friendly editor and stores content in Git. This approach supports the docs as code workflow, and it minimizes friction for everyone involved.
 
 ## What Will Work in 2027
 
-- Keep documentation in Markdown alongside the code.
-- Utilize an SSG for automatic documentation building and deployment.
-- Mandate documentation updates in the same PR that modifies code.
-- Supply a Git-backed editor for contributors unfamiliar with Git.
-
-The choice of tools is less important than integrating documentation with the same review and deployment processes as code.
+- We keep documentation in Markdown files with the code, always.
+- An SSG builds and deploys documentation automatically, so we utilize one.
+- Documentation updates happen in the same PR as code changes, and this is required.
+- Contributors who do not know Git can use a Git based editor, which we supply.
+  Integrating documentation with code review and deployment is more important than which tools we choose.
 
 ## FAQs
 
-### What Is Documentation as Code?
+#### What Is Documentation as Code?
 
-Documentation as code refers to crafting documentation using the same tools and workflows employed in software development: Markdown, Git, code review, and automated deployments.
+Documentation as code means we create documentation using the tools and workflows we use for software development, such as Markdown, Git, code review, and automated deployments.
 
-### Is Markdown Sufficient?
+#### Is Markdown Sufficient?
 
-For most projects, yes. Markdown supports headings, code snippets, tables, images, and links. An SSG enhances navigation, search capabilities, and the overall reading experience.
+Yes, for many projects. Markdown supports headings, code snippets, tables, images, and links, and an SSG enhances navigation, search capabilities, and the overall reading experience.
 
-### How Can Nontechnical Writers Contribute?
+#### How Can Nontechnical Writers Contribute?
 
-A Git-backed editor automatically commits Markdown on their behalf. They write in a typical editor while the CMS manages commits and formatting.
+A Git based editor automatically commits Markdown on behalf of the user. They write in a standard editor while the CMS handles commits and formatting.
 
-### Which SSG Should I Choose?
+#### Which SSG Should you Choose?
 
-It depends on your specific needs. Astro Starlight and Docusaurus are excellent for search capabilities and structure. MkDocs with Material is a reliable option for Python projects. Select a ssg that best integrates with your taste. Lightcms works with any SSG, so you can use any SSG you prefer.
+It depends on your specific needs. Astro Starlight and Docusaurus are excellent for search capabilities and structure. MkDocs with Material is a reliable option for Python projects. Select an SSG that best integrates with your taste. LightCMS works with any SSG, so you can use any SSG you prefer.

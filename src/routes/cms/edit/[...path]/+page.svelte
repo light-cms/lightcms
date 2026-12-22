@@ -45,6 +45,7 @@ function getBackUrl(): string {
   repository={data.selection.repository}
   installationId={data.selection.installationId}
   branch={data.selection.branch}
+  previewBranch={data.previewBranch}
   backUrl={getBackUrl()}
 
   deleteUrl={`?/delete${query ? `&${query}` : ""}`}

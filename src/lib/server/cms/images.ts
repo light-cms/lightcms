@@ -2,13 +2,13 @@ import {
   createFile,
   getDefaultBranch,
   listDir,
-  parseRepository,
   RepositoryFileExistsError,
 } from "#lib/server/github";
+import { buildRawGithackUrl, RAW_GITHACK_ORIGIN } from "#lib/utils/raw-githack";
 import { type CmsContext, resolveRepository } from "./types";
 
 export const REPO_IMAGE_DIRECTORY = "static/images";
-export const RAW_GITHACK_ORIGIN = "https://raw.githack.com";
+export { buildRawGithackUrl, RAW_GITHACK_ORIGIN };
 
 const MAX_UPLOAD_ATTEMPTS = 4;
 const MAX_STEM_LENGTH = 100;
@@ -128,26 +128,32 @@ export function sanitizeImageFilename(
   };
 }
 
-function encodePathSegments(value: string): string {
-  return value
-    .split("/")
-    .filter((segment) => segment.length > 0)
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-}
-
 /**
- * Builds the raw.githack.com proxy URL for a file committed to a GitHub repository.
+ * Resolves the branch name used to preview repository assets via raw.githack.com.
  */
-export function buildRawGithackUrl(
-  repository: `${string}/${string}`,
-  branch: string,
-  filePath: string,
-): string {
-  const { owner, repo } = parseRepository(repository);
-  const encodedBranch = encodePathSegments(branch);
-  const encodedPath = encodePathSegments(filePath);
-  return `${RAW_GITHACK_ORIGIN}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodedBranch}/${encodedPath}`;
+export async function resolvePreviewBranch(
+  ctx: CmsContext,
+  selectionBranch?: string | null,
+): Promise<string> {
+  const explicit = selectionBranch?.trim();
+  if (explicit && explicit.length > 0) {
+    return explicit;
+  }
+  const ctxBranch = ctx.branch?.trim();
+  if (ctxBranch && ctxBranch.length > 0) {
+    return ctxBranch;
+  }
+
+  const clientWithRepos = ctx.client as { rest?: { repos?: { get?: unknown } } } | undefined;
+  if (typeof clientWithRepos?.rest?.repos?.get !== "function") {
+    return "main";
+  }
+
+  try {
+    return await getDefaultBranch(ctx.client, resolveRepository(ctx));
+  } catch {
+    return "main";
+  }
 }
 
 function generateRandomHexSuffix(): string {

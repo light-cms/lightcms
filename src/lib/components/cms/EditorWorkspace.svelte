@@ -26,6 +26,8 @@ import {
 	frontmatterRowsToRecord,
 	getPreviewImageRowValue,
 	inferFrontmatterType,
+	PREVIEW_IMAGE_KEY,
+	type PreviewImageRepoContext,
 	upsertFrontmatterImageRow,
 } from "#lib/components/cms/frontmatter.types";
 import PreviewImageField from "#lib/components/cms/PreviewImageField.svelte";
@@ -59,6 +61,7 @@ interface Props {
 	title?: string;
 	repository: string;
 	branch?: string | null;
+	previewBranch?: string | null;
 	backUrl: string;
 	backTitle?: string;
 
@@ -77,6 +80,7 @@ let {
 	title,
 	repository,
 	branch = null,
+	previewBranch = null,
 	backUrl,
 	backTitle = "Back to folder",
 	deleteUrl,
@@ -231,6 +235,21 @@ const frontMatterJson = $derived.by(() => {
 
 const previewImageValue = $derived(getPreviewImageRowValue(frontmatterRows));
 
+const previewRepoContext = $derived.by<PreviewImageRepoContext | undefined>(() => {
+	if (!installationId) {
+		return undefined;
+	}
+	const resolvedBranch = previewBranch?.trim() || branch?.trim() || "";
+	if (repository.trim().length === 0 || resolvedBranch.length === 0) {
+		return undefined;
+	}
+	return {
+		repository,
+		branch: resolvedBranch,
+		entryPath: file.path,
+	};
+});
+
 function handlePreviewImageChange(nextValue: string): void {
 	frontmatterRows = upsertFrontmatterImageRow(frontmatterRows, nextValue);
 	hasUnsavedChanges = true;
@@ -332,10 +351,20 @@ function mergeFrontmatterRows(
 	rows: FrontmatterRow[],
 	updates: Record<string, unknown>,
 ): FrontmatterRow[] {
-	const nextRows = rows.map((row) => ({ ...row }));
+	let nextRows = rows.map((row) => ({ ...row }));
 	for (const [key, rawVal] of Object.entries(updates)) {
 		const trimmedKey = key.trim();
 		if (trimmedKey.length === 0) {
+			continue;
+		}
+		if (trimmedKey.toLowerCase() === PREVIEW_IMAGE_KEY) {
+			let nextImageValue = "";
+			if (typeof rawVal === "string") {
+				nextImageValue = rawVal;
+			} else if (typeof rawVal === "number" || typeof rawVal === "boolean") {
+				nextImageValue = String(rawVal);
+			}
+			nextRows = upsertFrontmatterImageRow(nextRows, nextImageValue);
 			continue;
 		}
 		const matchIndex = nextRows.findIndex(
@@ -663,10 +692,12 @@ onMount(() => {
         value={previewImageValue}
         onChange={handlePreviewImageChange}
         {onFileUpload}
+        repoContext={previewRepoContext}
       />
       <hr class="hr" />
       <FrontmatterEditor
         bind:rows={frontmatterRows}
+        hiddenKeys={[PREVIEW_IMAGE_KEY]}
         onchange={() => (hasUnsavedChanges = true)}
       />
     </div>

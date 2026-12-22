@@ -5,6 +5,7 @@ import {
   initializeCollection,
   listCollectionEntries,
   moveCollectionEntry,
+  resolvePreviewBranch,
 } from "#lib/server/cms";
 
 import { getConfiguredCollection } from "#lib/server/cms-context";
@@ -40,7 +41,10 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     params.collection,
   );
   const folder = normalizeFolder(url.searchParams.get("folder") ?? "");
-  const listing = await listCollectionEntries(collection, ctx, folder);
+  const [listing, previewBranch] = await Promise.all([
+    listCollectionEntries(collection, ctx, folder),
+    resolvePreviewBranch(ctx, selection.branch),
+  ]);
 
   return {
     collection,
@@ -49,6 +53,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     entries: listing.entries,
     query,
     selection,
+    previewBranch,
     primaryField: collection.view?.primary ?? collection.fields[0].name,
   };
 };

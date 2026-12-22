@@ -18,9 +18,7 @@ function isActive(slug: string): boolean {
 	if (currentPath === targetPath) {
 		return true;
 	}
-	if (currentPath === "/docs" && slug === "getting-started-with-lightcms") {
-		return true;
-	}
+
 	return false;
 }
 </script>

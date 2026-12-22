@@ -12,6 +12,7 @@ import {
   type FrontMatter,
   getCollectionEntry,
   moveCollectionEntry,
+  resolvePreviewBranch,
   updateCollectionEntry,
 } from "#lib/server/cms";
 import { getConfiguredCollection } from "#lib/server/cms-context";
@@ -161,11 +162,14 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
       }
     }
 
+    const previewBranch = await resolvePreviewBranch(ctx, selection.branch);
+
     return {
       isNew: true,
       query,
       collection,
       selection,
+      previewBranch,
       folder,
       primaryField: collection.view?.primary ?? collection.fields[0].name,
       entry: {
@@ -198,11 +202,14 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
   };
   const form = await superValidate(formData, zod4(schema));
 
+  const previewBranch = await resolvePreviewBranch(ctx, selection.branch);
+
   return {
     isNew: false,
     query,
     collection,
     selection,
+    previewBranch,
     folder,
     primaryField: collection.view?.primary ?? collection.fields[0].name,
     entry,

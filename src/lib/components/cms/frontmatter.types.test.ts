@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   type FrontmatterRow,
+  getFrontmatterPreviewImageValue,
   getPreviewImageRowValue,
   PREVIEW_IMAGE_KEY,
+  resolvePreviewImageCandidates,
   resolvePreviewImageSrc,
   upsertFrontmatterImageRow,
 } from "./frontmatter.types";
 
 describe("preview image frontmatter helpers", () => {
+  it("uses image as the standardized preview image key", () => {
+    expect(PREVIEW_IMAGE_KEY).toBe("image");
+  });
+
   it("accepts https, http, data:image, and root-relative paths while rejecting unsafe values", () => {
     expect(resolvePreviewImageSrc("https://cdn.example.com/cover.webp")).toBe(
       "https://cdn.example.com/cover.webp",
@@ -22,10 +28,49 @@ describe("preview image frontmatter helpers", () => {
     expect(resolvePreviewImageSrc("//evil.example/a.png")).toBeNull();
     expect(resolvePreviewImageSrc("javascript:alert(1)")).toBeNull();
     expect(resolvePreviewImageSrc("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(resolvePreviewImageSrc("cover.webp")).toBeNull();
     expect(resolvePreviewImageSrc(null)).toBeNull();
   });
 
-  it("reads the image row case-insensitively", () => {
+  it("resolves repository-relative paths via raw.githack.com when repo context is provided", () => {
+    expect(
+      resolvePreviewImageCandidates("/images/cover.webp", {
+        repository: "owner/repo",
+        branch: "main",
+      }),
+    ).toEqual([
+      "https://raw.githack.com/owner/repo/main/static/images/cover.webp",
+      "https://raw.githack.com/owner/repo/main/public/images/cover.webp",
+      "https://raw.githack.com/owner/repo/main/images/cover.webp",
+    ]);
+
+    expect(
+      resolvePreviewImageCandidates("/static/images/hero%20banner.webp", {
+        repository: "owner/repo",
+        branch: "feature/media",
+      }),
+    ).toEqual([
+      "https://raw.githack.com/owner/repo/feature/media/static/images/hero%20banner.webp",
+    ]);
+
+    expect(
+      resolvePreviewImageCandidates("./cover.webp", {
+        repository: "owner/repo",
+        branch: "main",
+        entryPath: "content/posts/my-post/index.md",
+      }),
+    ).toEqual(["https://raw.githack.com/owner/repo/main/content/posts/my-post/cover.webp"]);
+
+    expect(
+      resolvePreviewImageCandidates("../../../escape.png", {
+        repository: "owner/repo",
+        branch: "main",
+        entryPath: "posts/hello.md",
+      }),
+    ).toEqual([]);
+  });
+
+  it("reads the image row and frontmatter record case-insensitively", () => {
     const rows: FrontmatterRow[] = [
       { id: "1", key: "title", type: "string", value: "Hello" },
       { id: "2", key: "Image", type: "string", value: "/og-image.png" },
@@ -35,6 +80,12 @@ describe("preview image frontmatter helpers", () => {
     expect(
       getPreviewImageRowValue([{ id: "1", key: "title", type: "string", value: "Hello" }]),
     ).toBe("");
+
+    expect(getFrontmatterPreviewImageValue({ title: "Hello", Image: "/og-image.png" })).toBe(
+      "/og-image.png",
+    );
+    expect(getFrontmatterPreviewImageValue({ title: "Hello" })).toBe("");
+    expect(getFrontmatterPreviewImageValue(undefined)).toBe("");
   });
 
   it("inserts, updates, and removes the image frontmatter row cleanly", () => {

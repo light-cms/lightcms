@@ -6,6 +6,7 @@ import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
 import { Button } from "bits-ui";
+import { toast } from "svelte-sonner";
 
 import type {
 	FrontmatterRow,
@@ -15,12 +16,25 @@ import type {
 interface Props {
 	rows: FrontmatterRow[];
 	onchange?: () => void;
+	hiddenKeys?: readonly string[];
 }
 
-let { rows = $bindable([]), onchange }: Props = $props();
+let { rows = $bindable([]), onchange, hiddenKeys = [] }: Props = $props();
 
 let isCollapsed = $state(false);
 let newTagInputs = $state<Record<string, string>>({});
+
+function isHiddenKey(keyName: string): boolean {
+	const normalized = keyName.trim().toLowerCase();
+	if (normalized.length === 0) {
+		return false;
+	}
+	return hiddenKeys.some(
+		(hiddenKey) => hiddenKey.trim().toLowerCase() === normalized,
+	);
+}
+
+const visibleRows = $derived(rows.filter((row) => !isHiddenKey(row.key)));
 
 function notifyChange(): void {
 	if (onchange) {
@@ -28,7 +42,16 @@ function notifyChange(): void {
 	}
 }
 
-function handleKeyChange(row: FrontmatterRow, newKey: string): void {
+function handleKeyChange(
+	row: FrontmatterRow,
+	newKey: string,
+	inputEl: HTMLInputElement,
+): void {
+	if (isHiddenKey(newKey)) {
+		inputEl.value = row.key;
+		toast.info("Preview image is edited in the Preview Image section above.");
+		return;
+	}
 	row.key = newKey;
 	notifyChange();
 }
@@ -218,13 +241,13 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
       {:else}
         <ChevronDown size={14} class="text-surface-700-300 group-hover:text-surface-950-50 transition-colors" />
       {/if}
-      <span>FRONTMATTER ({rows.length})</span>
+      <span>FRONTMATTER ({visibleRows.length})</span>
     </button>
   </div>
 
   {#if !isCollapsed}
     <div class="space-y-2.5">
-      {#each rows as row (row.id)}
+      {#each visibleRows as row (row.id)}
         {const duplicate = $derived(isDuplicateKey(row.id, row.key))}
         {const isDateKey = $derived(row.key.trim().toLowerCase() === "date")}
 
@@ -236,7 +259,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               placeholder="key"
               aria-label="Frontmatter key name"
               class="input field-xs h-9 font-mono font-semibold {duplicate ? 'ring-error-500!' : ''}"
-              oninput={(e) => handleKeyChange(row, e.currentTarget.value)}
+              oninput={(e) => handleKeyChange(row, e.currentTarget.value, e.currentTarget)}
             />
             {#if duplicate}
               <p class="mt-1 text-[10px] text-error-500">Duplicate key name</p>
@@ -315,7 +338,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               <div class="space-y-2 py-1">
                 {#if items.length > 0}
                   <div class="flex flex-wrap items-center gap-1.5">
-                    {#each items as item, itemIndex}
+                    {#each items as item, itemIndex (itemIndex)}
                       <span class="badge preset-tonal gap-1.5 font-mono text-xs">
                         <span>{item}</span>
                         <button

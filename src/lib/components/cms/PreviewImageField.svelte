@@ -1,30 +1,54 @@
 <script lang="ts">
 import ImageIcon from "@lucide/svelte/icons/image";
 import LoaderCircle from "@lucide/svelte/icons/loader-circle";
+import Maximize from "@lucide/svelte/icons/maximize";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import Upload from "@lucide/svelte/icons/upload";
+import X from "@lucide/svelte/icons/x";
+import { Button, Dialog, Label } from "bits-ui";
 import { toast } from "svelte-sonner";
-import { resolvePreviewImageSrc } from "#lib/components/cms/frontmatter.types";
+import {
+	PREVIEW_IMAGE_KEY,
+	type PreviewImageRepoContext,
+	resolvePreviewImageCandidates,
+} from "#lib/components/cms/frontmatter.types";
 
 interface Props {
 	value: string;
 	onChange: (nextValue: string) => void;
 	onFileUpload?: (file: File) => Promise<string>;
+	repoContext?: PreviewImageRepoContext;
 }
 
-let { value, onChange, onFileUpload }: Props = $props();
+let { value, onChange, onFileUpload, repoContext }: Props = $props();
 
 let fileInputEl: HTMLInputElement | undefined = $state();
 let isUploading = $state(false);
 let isDragging = $state(false);
 let imageLoadFailed = $state(false);
-let failedSrc = $state<string | null>(null);
+let failedKey = $state<string | null>(null);
+let lightboxOpen = $state(false);
+let candidateStep = $state<{ key: string; index: number }>({
+	key: "",
+	index: 0,
+});
 
-const previewSrc = $derived(resolvePreviewImageSrc(value));
+const candidates = $derived(resolvePreviewImageCandidates(value, repoContext));
+const candidatesKey = $derived(candidates.join("\n"));
+const activeCandidateIndex = $derived(
+	candidateStep.key === candidatesKey ? candidateStep.index : 0,
+);
+const previewSrc = $derived(candidates[activeCandidateIndex] ?? null);
 const hasValue = $derived(value.trim().length > 0);
 const showImagePreview = $derived(
-	previewSrc !== null && (!imageLoadFailed || failedSrc !== previewSrc),
+	previewSrc !== null && (!imageLoadFailed || failedKey !== candidatesKey),
 );
+
+function resetImageLoadState(): void {
+	imageLoadFailed = false;
+	failedKey = null;
+	candidateStep = { key: "", index: 0 };
+}
 
 function isImageCandidate(file: File): boolean {
 	if (file.type.startsWith("image/")) {
@@ -45,8 +69,7 @@ async function handleSelectedFile(file: File): Promise<void> {
 	isUploading = true;
 	try {
 		const uploadedUrl = await onFileUpload(file);
-		imageLoadFailed = false;
-		failedSrc = null;
+		resetImageLoadState();
 		onChange(uploadedUrl);
 		toast.success("Preview image uploaded");
 	} catch (cause) {
@@ -72,14 +95,13 @@ function handleFileInputChange(event: Event): void {
 
 function handleUrlInput(event: Event): void {
 	const input = event.currentTarget as HTMLInputElement;
-	imageLoadFailed = false;
-	failedSrc = null;
+	resetImageLoadState();
 	onChange(input.value);
 }
 
 function handleClear(): void {
-	imageLoadFailed = false;
-	failedSrc = null;
+	resetImageLoadState();
+	lightboxOpen = false;
 	onChange("");
 }
 
@@ -109,8 +131,15 @@ function handleDrop(event: DragEvent): void {
 }
 
 function handleImageError(): void {
+	if (activeCandidateIndex + 1 < candidates.length) {
+		candidateStep = {
+			key: candidatesKey,
+			index: activeCandidateIndex + 1,
+		};
+		return;
+	}
 	imageLoadFailed = true;
-	failedSrc = previewSrc;
+	failedKey = candidatesKey;
 }
 </script>
 
@@ -123,7 +152,7 @@ function handleImageError(): void {
       </span>
     </div>
     <span class="font-mono text-[11px] text-surface-700-300">
-      frontmatter.cover
+      frontmatter.{PREVIEW_IMAGE_KEY}
     </span>
   </div>
 
@@ -134,7 +163,7 @@ function handleImageError(): void {
       ondragover={handleDragOver}
       ondragleave={handleDragLeave}
       ondrop={handleDrop}
-      class="relative aspect-video w-full overflow-hidden rounded-xl border bg-surface-200-800/30 transition-colors {isDragging
+      class="group relative aspect-video w-full overflow-hidden rounded-xl border bg-surface-200-800/30 transition-colors {isDragging
         ? 'border-primary-500 ring-2 ring-primary-500/30'
         : 'border-surface-200-800'}"
     >
@@ -150,6 +179,15 @@ function handleImageError(): void {
           class="size-full object-cover"
           onerror={handleImageError}
         />
+        <Button.Root
+          type="button"
+          onclick={() => (lightboxOpen = true)}
+          aria-label="Inspect full-size preview image"
+          title="Inspect full-size preview image"
+          class="btn-icon btn-icon-sm absolute right-2 bottom-2 cursor-pointer bg-surface-50-950/85 text-surface-950-50 opacity-0 shadow-xs backdrop-blur-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:preset-tonal"
+        >
+          <Maximize size={13} aria-hidden="true" />
+        </Button.Root>
       {:else if hasValue}
         <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300">
           <ImageIcon size={20} class="opacity-60" aria-hidden="true" />
@@ -164,9 +202,12 @@ function handleImageError(): void {
     </div>
     <div class="min-w-0 space-y-2.5">
       <div class="space-y-1">
-        <label for="preview-image-url" class="label-text block font-semibold text-surface-950-50">
+        <Label.Root
+          for="preview-image-url"
+          class="label-text block font-semibold text-surface-950-50"
+        >
           Image URL or path
-        </label>
+        </Label.Root>
         <input
           id="preview-image-url"
           type="text"
@@ -180,17 +221,22 @@ function handleImageError(): void {
       <div class="flex flex-wrap items-center gap-2">
         {#if onFileUpload}
           <input
-            bind:this={fileInputEl}
+            {@attach (node) => {
+              fileInputEl = node;
+              return () => {
+                fileInputEl = undefined;
+              };
+            }}
             type="file"
             accept="image/*"
             class="hidden"
             onchange={handleFileInputChange}
           />
-          <button
+          <Button.Root
             type="button"
             disabled={isUploading}
             onclick={() => fileInputEl?.click()}
-            class="btn btn-sm preset-outlined-surface-200-800 h-9 gap-1.5 text-xs font-semibold hover:preset-tonal"
+            class="btn btn-sm preset-outlined-surface-200-800 h-9 cursor-pointer gap-1.5 text-xs font-semibold hover:preset-tonal disabled:cursor-not-allowed"
           >
             <Upload size={14} aria-hidden="true" />
             <span>
@@ -200,21 +246,54 @@ function handleImageError(): void {
                 Upload image
               {/if}
             </span>
-          </button>
+          </Button.Root>
         {/if}
 
         {#if hasValue}
-          <button
+          <Button.Root
             type="button"
             disabled={isUploading}
             onclick={handleClear}
-            class="btn btn-sm hover:preset-tonal-error h-9 gap-1.5 text-xs font-semibold text-surface-700-300 hover:text-error-500"
+            class="btn btn-sm hover:preset-tonal-error h-9 cursor-pointer gap-1.5 text-xs font-semibold text-surface-700-300 hover:text-error-500 disabled:cursor-not-allowed"
           >
             <Trash2 size={14} aria-hidden="true" />
             <span>Remove</span>
-          </button>
+          </Button.Root>
         {/if}
       </div>
     </div>
   </div>
 </div>
+
+{#if showImagePreview && previewSrc}
+  <Dialog.Root bind:open={lightboxOpen}>
+    <Dialog.Portal>
+      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/70 backdrop-blur-xs transition-opacity" />
+      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 space-y-3 p-4 shadow-xl outline-none">
+        <header class="flex items-start justify-between gap-4">
+          <div class="min-w-0 space-y-0.5">
+            <Dialog.Title class="text-sm font-bold text-surface-950-50">
+              Preview Image
+            </Dialog.Title>
+            <Dialog.Description class="truncate font-mono text-xs text-surface-700-300">
+              {value.trim()}
+            </Dialog.Description>
+          </div>
+          <Dialog.Close
+            class="btn-icon btn-icon-sm shrink-0 cursor-pointer hover:preset-tonal"
+            aria-label="Close preview"
+          >
+            <X size={16} aria-hidden="true" />
+          </Dialog.Close>
+        </header>
+        <div class="overflow-hidden rounded-xl border border-surface-200-800 bg-surface-200-800/30">
+          <img
+            src={previewSrc}
+            alt="Full-size post preview"
+            class="max-h-[75dvh] w-full object-contain"
+          />
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
+{/if}

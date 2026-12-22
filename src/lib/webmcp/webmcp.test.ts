@@ -188,14 +188,7 @@ describe("Global WebMCP tools (search_docs, open_page)", () => {
           sections: [
             {
               title: "Start",
-              items: [
-                {
-                  slug: "getting-started-with-lightcms",
-                  title: "Getting Started",
-                  badge: null,
-                  description: "Quick start guide.",
-                },
-              ],
+              items: [],
             },
           ],
         }),

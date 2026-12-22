@@ -262,7 +262,7 @@ function _dismissStarDialog() {
           </a>
           <a
             class={getNavLinkClass(isDocs)}
-            href={localizeHref("/docs/getting-started-with-lightcms")}
+            href={localizeHref("/docs")}
             aria-label={m.nav_docs_label()}
             aria-current={isDocs ? "page" : undefined}
           >
@@ -384,7 +384,7 @@ function _dismissStarDialog() {
           </a>
           <a
             class={`btn min-h-11 justify-start gap-2.5 px-3 py-2 text-sm font-semibold ${isDocs ? "preset-tonal-primary" : "hover:preset-tonal"}`}
-            href={localizeHref("/docs/getting-started-with-lightcms")}
+            href={localizeHref("/docs")}
             aria-current={isDocs ? "page" : undefined}
           >
             <BookOpen size={16} class="text-primary-500" aria-hidden="true" />
@@ -479,16 +479,17 @@ function _dismissStarDialog() {
           </ul>
         </div>
 
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-semibold text-surface-950-50">{m.nav_docs()}</h3>
-          <ul class="space-y-2">
-            <li><Button.Root href={localizeHref("/docs/getting-started-with-lightcms")} class="transition-colors hover:text-surface-950-50">Getting started</Button.Root></li>
-            <li><Button.Root href={localizeHref("/docs/how-to-start-a-blog")} class="transition-colors hover:text-surface-950-50">How to start a blog</Button.Root></li>
-            <li><Button.Root href={localizeHref("/docs/image-handling")} class="transition-colors hover:text-surface-950-50">Image handling</Button.Root></li>
-            <li><Button.Root href={localizeHref("/docs/self-hosting-lightcms")} class="transition-colors hover:text-surface-950-50">Self-hosting guide</Button.Root></li>
-            <li><Button.Root href={localizeHref("/docs/building-a-greener-web")} class="transition-colors hover:text-surface-950-50">Greener web</Button.Root></li>
-          </ul>
-        </div>
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-semibold text-surface-950-50">{m.nav_docs()}</h3>
+            <ul class="space-y-2">
+              <li><Button.Root href="https://blogs.lightcms.me/getting-started-with-lightcms/" class="transition-colors hover:text-surface-950-50">Getting started</Button.Root></li>
+              <li><Button.Root href="https://blogs.lightcms.me/blog/how-to-start-a-blog/" class="transition-colors hover:text-surface-950-50">How to start a blog</Button.Root></li>
+              <li><Button.Root href="https://blogs.lightcms.me/blog/selfhost/" class="transition-colors hover:text-surface-950-50">Self hosting guide</Button.Root></li>
+              <li><Button.Root href="/docs/building-a-greener-web" class="transition-colors hover:text-surface-950-50">Greener web</Button.Root></li>
+              <li><Button.Root href="https://blogs.lightcms.me" class="transition-colors hover:text-surface-950-50">LightCMS Blogs</Button.Root></li>
+              <li><Button.Root href="https://newsy.lightcms.me" class="transition-colors hover:text-surface-950-50">Newsy project</Button.Root></li>
+            </ul>
+          </div>
 
         <div class="space-y-2.5">
           <h3 class="text-xs font-semibold text-surface-950-50">Project</h3>

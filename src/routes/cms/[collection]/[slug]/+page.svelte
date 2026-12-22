@@ -94,6 +94,7 @@ const pageTitle = $derived.by(() => {
   repository={data.selection.repository}
   installationId={data.selection.installationId}
   branch={data.selection.branch}
+  previewBranch={data.previewBranch}
   backUrl={collectionUrl()}
   backTitle={`Back to ${data.collection.label}`}
 

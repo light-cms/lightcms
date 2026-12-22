@@ -1,6 +1,6 @@
 ---
 title: Newsletter
-description: "Set up automated newsletters for your static blog with Newsy posts published straight from Git, subscriber emails sent for you, no monthly platform fee."
+description: "Set up automated newsletters for your static site with Newsy."
 serial: 5
 date: 2026-09-18T01:50:00Z
 draft: false
@@ -11,18 +11,18 @@ tags:
   - smtp
 ---
 
-One of the simplest ways to build an audience is to send a newsletter whenever you publish an article. Newsy automates this process without a separate newsletter platform, using Git as the source of truth.
+One of the simplest ways to build an audience is to inform them about your latest articles. Newsy automates this process without a separate cost.
 
 ## How Newsy Works
 
-Create and publish posts in your repository using Markdown. Newsy detects new entries by monitoring repository events or a predefined issues feed.
+Create and publish posts in your repository using Markdown + frontmatter. Newsy detects new entries by monitoring repository events or a predefined issues feed.
 
-By using GitHub issues to distribute your newsletter, Newsy eliminates the need for paid subscriptions and the hassle of managing email deliver ability.
+By utilizing GitHub issues to distribute notifications, Newsy eliminates the need for paid subscriptions and the hassle of managing email deliverability.
 
 ## Key Benefits
 
 - Your newsletter content stays in your repository.
-- Email notifications are handled through GitHub, so you don’t have to manage delivery yourself.
+- Email notifications are handled through GitHub, so you don’t have to manage anything yourself.
 - Newsy is open source. Explore the [implementation and examples on GitHub](https://github.com/light-cms/newsy).
 
-Learn more about Newsy: [newsy.lightcms.me](https://newsy.lightcms.me).
+Learn more about [Newsy](https://newsy.lightcms.me).

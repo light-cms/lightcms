@@ -6,5 +6,5 @@ export const prerender = true;
 
 export const load: PageServerLoad = async ({ url }) => {
   const locale = resolveLocaleFromPathname(url.pathname);
-  throw redirect(307, localizeHref("/docs/getting-started-with-lightcms", { locale }));
+  throw redirect(307, localizeHref("/docs", { locale }));
 };

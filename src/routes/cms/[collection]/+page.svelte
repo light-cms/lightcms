@@ -18,7 +18,10 @@ import { Dialog, Portal, Progress } from "@skeletonlabs/skeleton-svelte";
 import { onMount } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
-import { resolvePreviewImageSrc } from "#lib/components/cms/frontmatter.types";
+import {
+	getFrontmatterPreviewImageValue,
+	resolvePreviewImageCandidates,
+} from "#lib/components/cms/frontmatter.types";
 import { CreateFolderDialog } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
 import {
@@ -42,12 +45,14 @@ const folders = $derived(data.folders);
 const entries = $derived(data.entries);
 const query = $derived(data.query);
 const selection = $derived(data.selection);
+const previewBranch = $derived(data.previewBranch);
 const primaryField = $derived(data.primaryField);
 const folder = $derived(data.folder ?? "");
-let failedPreviewSlugs = $state<Record<string, boolean>>({});
+let previewAttemptByKey = $state<Record<string, number>>({});
 
-function markPreviewFailed(slug: string): void {
-	failedPreviewSlugs = { ...failedPreviewSlugs, [slug]: true };
+function advancePreviewCandidate(attemptKey: string): void {
+	const current = previewAttemptByKey[attemptKey] ?? 0;
+	previewAttemptByKey = { ...previewAttemptByKey, [attemptKey]: current + 1 };
 }
 const segments = $derived(folder ? folder.split("/") : []);
 const isRoot = $derived(folder === "");
@@ -436,8 +441,17 @@ onMount(() => {
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each entries as entry}
-					{const entryPreviewSrc = $derived(resolvePreviewImageSrc(entry.frontMatter?.cover))}
-					{const showEntryPreview = $derived(entryPreviewSrc !== null && !failedPreviewSlugs[entry.slug])}
+					{const entryImageValue = $derived(getFrontmatterPreviewImageValue(entry.frontMatter))}
+					{const entryPreviewCandidates = $derived(
+						resolvePreviewImageCandidates(entryImageValue, {
+							repository: selection.repository,
+							branch: previewBranch,
+							entryPath: entry.path,
+						}),
+					)}
+					{const previewAttemptKey = $derived(`${entry.slug}:${entryPreviewCandidates.join("\n")}`)}
+					{const previewAttemptIndex = $derived(previewAttemptByKey[previewAttemptKey] ?? 0)}
+					{const entryPreviewSrc = $derived(entryPreviewCandidates[previewAttemptIndex] ?? null)}
 					<span
 						role="group"
 						class="card preset-outlined-surface-200-800 bg-surface-100-900 group rounded-2xl flex flex-col justify-between p-5 transition-all duration-350 hover:-translate-y-1 hover:shadow-xl hover:border-primary-500/40 cursor-grab active:cursor-grabbing {draggedSlug === entry.slug ? 'opacity-40' : ''}"
@@ -447,14 +461,14 @@ onMount(() => {
 						ondragend={handleDragEnd}
 					>
 						<a href={entryUrl(entry)} class="space-y-3 block focus:outline-none">
-							{#if showEntryPreview && entryPreviewSrc}
+							{#if entryPreviewSrc}
 								<div class="aspect-video w-full overflow-hidden rounded-xl border border-surface-200-800 bg-surface-200-800/30">
 									<img
 										src={entryPreviewSrc}
 										alt=""
 										loading="lazy"
 										class="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-										onerror={() => markPreviewFailed(entry.slug)}
+										onerror={() => advancePreviewCandidate(previewAttemptKey)}
 									/>
 								</div>
 							{/if}

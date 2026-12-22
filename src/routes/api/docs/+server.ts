@@ -20,5 +20,5 @@ export const GET: RequestHandler = async ({ url }) => {
   const entries = await loadDocEntries(locale);
   const sections = groupDocsBySection(entries);
 
-	return Response.json({ locale, sections });
+  return Response.json({ locale, sections });
 };
