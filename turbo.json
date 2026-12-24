@@ -1,102 +1,29 @@
 {
-  "$schema": "https://turbo.build",
-  "globalDependencies": [".env", ".env.*"],
+  "$schema": "https://turborepo.dev/schema.json",
   "tasks": {
+    "prepare": {
+      "outputs": [".svelte-kit/**"]
+    },
     "build": {
-      "tags": ["ci"],
-      "outputs": [".svelte-kit/**", ".vercel/output/**"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!.posthog/**",
-        "!.devcontainer/**",
-        "!.zed/**",
-        "!.jj/**",
-        "!.github/**",
-        "!.frontmatter/database/**",
-        "!README.md",
-        "!LICENSE"
-      ],
-      "env": ["PUBLIC_*"],
-      "passThroughEnv": [
-        "AI_API_KEY",
-        "AI_ENDPOINT",
-        "AI_MODEL",
-        "ASSEMBLY_AI_API",
-        "ASSEMBLY_AI_ENDPOINT",
-        "BETTER_AUTH_SECRET",
-        "BETTER_AUTH_URL",
-        "CDN_KEY",
-        "CDN_URL",
-        "DATABASE_URL",
-        "DEEPGRAM_API_KEY",
-        "DEEPGRAM_ENDPOINT",
-        "GITHUB_APP_ID",
-        "GITHUB_CLIENT_ID",
-        "GITHUB_CLIENT_SECRET",
-        "GITHUB_PRIVATE_KEY",
-        "GITHUB_WEBHOOK_SECRET",
-        "MAIL_FROM",
-        "MAIL_HOST",
-        "MAIL_PASS",
-        "MAIL_PORT",
-        "MAIL_SECURE",
-        "MAIL_USER",
-        "OPEN_AI_APIKEY",
-        "OPEN_AI_ENDPOINT",
-        "OPEN_AI_MODEL",
-        "SPEECH_API_KEY",
-        "SPEECH_ENDPOINT",
-        "SPEECH_MODEL",
-        "WIT_ACCESS_TOKEN",
-        "WIT_AI_API_KEY",
-        "WIT_AI_TOKEN",
-        "WIT_TOKEN"
-      ]
+      "dependsOn": ["prepare"],
+      "outputs": [".svelte-kit/**", ".vercel/output/**", "build/**"]
     },
     "check": {
-      "outputs": [],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!.posthog/**",
-        "!.devcontainer/**",
-        "!.zed/**",
-        "!.jj/**",
-        "!.github/**",
-        "!.frontmatter/database/**",
-        "!README.md",
-        "!LICENSE"
-      ]
+      "dependsOn": ["prepare"]
     },
     "lint": {
-      "outputs": [],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!.posthog/**",
-        "!.devcontainer/**",
-        "!.zed/**",
-        "!.jj/**",
-        "!.github/**",
-        "!.frontmatter/database/**",
-        "!README.md",
-        "!LICENSE"
-      ]
+      "dependsOn": ["prepare"],
+      "tags": ["ci"]
     },
     "test": {
-      "outputs": [],
-      "passThroughEnv": ["PUBLIC_*"],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!.posthog/**",
-        "!.devcontainer/**",
-        "!.zed/**",
-        "!.jj/**",
-        "!.github/**",
-        "!.frontmatter/database/**",
-        "!README.md",
-        "!LICENSE"
-      ]
+      "dependsOn": ["prepare"],
+      "tags": ["ci"]
     },
     "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "preview": {
       "cache": false,
       "persistent": true
     }

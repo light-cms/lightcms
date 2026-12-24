@@ -3,7 +3,7 @@ import type { AuthInfo } from "@modelcontextprotocol/server";
 import { createMcpHandler, experimental_setToolOutcome, withMcpAuth } from "mcp-handler";
 import { z } from "zod";
 import { buildEntrySchema, isUnderscoreFile, slugSchema } from "#lib/schemas/entry";
-import { getAuth, resolveAuthOrigin, resolveMcpResources } from "#lib/server/auth";
+import { getAuth, resolveMcpResources } from "#lib/server/auth";
 import {
   createCollectionEntry,
   createCollectionFolder,
@@ -986,7 +986,7 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
     },
     {
       resource,
-      issuer: resolveAuthOrigin(),
+      issuer: process.env.BETTER_AUTH_URL!,
       requiredScopes,
     },
   );

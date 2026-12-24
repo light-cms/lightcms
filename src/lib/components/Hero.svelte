@@ -139,7 +139,7 @@
               </p>
             </div>
             <div
-              class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-2"
+              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-2"
             >
               <LottieIcon src="/speak.lottie" sizeClass="size-11" />
             </div>
@@ -310,7 +310,7 @@
               </p>
             </div>
             <div
-              class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-1.5"
+              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
             >
               <LottieIcon src="/globe.lottie" sizeClass="size-10" />
             </div>
@@ -397,7 +397,7 @@ draft: false
               </p>
             </div>
             <div
-              class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-1.5"
+              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
             >
               <LottieIcon src="/ai.lottie" sizeClass="size-10" />
             </div>
@@ -569,7 +569,7 @@ draft: false
               </p>
             </div>
             <div
-              class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-1.5"
+              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
             >
               <LottieIcon src="/developer.lottie" sizeClass="size-11" />
             </div>
@@ -613,7 +613,7 @@ tags:
               </p>
             </div>
             <div
-              class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-1.5"
+              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
             >
               <LottieIcon src="/bloggers.lottie" sizeClass="size-11" />
             </div>
