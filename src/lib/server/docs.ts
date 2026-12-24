@@ -1,5 +1,5 @@
 import matter from "gray-matter";
-import { baseLocale } from "#lib/i18n";
+import { baseLocale, locales } from "#lib/i18n";
 import { DEFAULT_OG_IMAGE } from "#lib/seo";
 
 export interface DocEntry {
@@ -130,9 +130,14 @@ function toBadge(frontmatter: Record<string, unknown>): string | null {
 }
 
 const DOC_LOCALE_DIR = /\/docs\/src\/([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?)\//;
+const SUPPORTED_DOC_LOCALES = new Set<string>(locales);
 
 function toDocLocale(path: string): string | undefined {
-  return DOC_LOCALE_DIR.exec(path.replaceAll("\\", "/"))?.[1];
+  const locale = DOC_LOCALE_DIR.exec(path.replaceAll("\\", "/"))?.[1];
+  if (locale === undefined || !SUPPORTED_DOC_LOCALES.has(locale)) {
+    return undefined;
+  }
+  return locale;
 }
 
 export async function loadDocEntries(locale: string = baseLocale): Promise<DocEntry[]> {

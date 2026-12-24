@@ -73,7 +73,7 @@ let body = $state(SAMPLE_DOCS.posts.body);
 
 let copyState = $state<"idle" | "copied" | "failed">("idle");
 let demoSaved = $state(false);
-let textareaEl: HTMLTextAreaElement | undefined = $state();
+let textareaEl: HTMLTextAreaElement | null = $state(null);
 
 const currentDoc = $derived(SAMPLE_DOCS[activeCollection]);
 const slug = $derived(buildSlug(title));

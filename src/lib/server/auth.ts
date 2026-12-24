@@ -13,51 +13,24 @@ import { sendMail } from "#lib/utils/mail";
 // import { agentAuth } from "@better-auth/agent-auth";
 import { getRequestEvent } from "$app/server";
 
-// const DEV_ORIGIN = "http://localhost:5173";
-
-// function parseList(value: string | undefined): string[] {
-//   if (!value) {
-//     return [];
-//   }
-//
-//   return value
-//     .split(",")
-//     .map((entry) => entry.trim())
-//     .filter((entry) => entry.length > 0);
-// }
-
-function resolveAuthURLs() {
-  const origin = process.env.BETTER_AUTH_URL!;
-  const rpID = "lightcms.me";
-  return {
-    baseURL: origin,
-    origin,
-    rpID,
-  };
-}
-
 export function resolveMcpResources(): { apiMcp: string; rootMcp: string } {
-  const { origin } = resolveAuthURLs();
+  const origin = process.env.BETTER_AUTH_URL!;
   return {
     apiMcp: `${origin}/api/mcp`,
     rootMcp: `${origin}/mcp`,
   };
 }
 
-function createAuth() {
-  const { baseURL, rpID } = resolveAuthURLs();
-  const mcpResources = {
-    apiMcp: `${baseURL}/api/mcp`,
-    rootMcp: `${baseURL}/mcp`,
-  };
+const mcpResources = resolveMcpResources();
 
+function createAuth() {
   return betterAuth({
     appName: "LightCMS",
     database: drizzleAdapter(db, {
       provider: "pg",
       schema,
     }),
-    baseURL,
+    baseURL: process.env.BETTER_AUTH_URL!,
     secret: process.env.BETTER_AUTH_SECRET!,
     disabledPaths: ["/token"],
     onAPIError: {
@@ -98,7 +71,7 @@ function createAuth() {
 
       passkey({
         rpName: "LightCMS",
-        rpID,
+        rpID: "lightcms.me",
         origin: process.env.BETTER_AUTH_URL!,
         authenticatorSelection: {
           residentKey: "preferred",
@@ -111,7 +84,7 @@ function createAuth() {
       jwt({
         disableSettingJwtHeader: true,
         jwt: {
-          issuer: baseURL,
+          issuer: process.env.BETTER_AUTH_URL!,
         },
       }),
 
