@@ -275,7 +275,7 @@ onMount(() => {
 	}
 
 	.docs-article :global(pre code) {
-		background-color: transparent;
+		background-color: var(--tw-ring-color);
 		border: none;
 		padding: 0;
 	}
@@ -285,7 +285,7 @@ onMount(() => {
 		padding: 0.75rem 1.25rem;
 		border-left: 3px solid var(--color-primary-500);
 		border-radius: 0 var(--radius-base) var(--radius-base) 0;
-		background-color: color-mix(in oklab, var(--color-primary-500) 8%, transparent);
+		background-color: color-mix(in oklab, var(--color-primary-500) 8%, var(--tw-ring-color));
 		color: var(--color-surface-700-300);
 		font-style: normal;
 	}
@@ -325,7 +325,7 @@ onMount(() => {
 	}
 
 	.docs-article :global(tr:nth-child(even) td) {
-		background-color: color-mix(in oklab, var(--color-surface-200-800) 30%, transparent);
+		background-color: color-mix(in oklab, var(--color-surface-200-800) 30%, var(--tw-ring-color));
 	}
 
 	.docs-article :global(img) {

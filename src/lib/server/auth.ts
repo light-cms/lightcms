@@ -26,18 +26,8 @@ import { getRequestEvent } from "$app/server";
 //     .filter((entry) => entry.length > 0);
 // }
 
-export function resolveAuthOrigin(): string {
-  const configuredURL = process.env.BETTER_AUTH_URL;
-  if (!configuredURL) {
-    throw new Error(
-      "BETTER_AUTH_URL is not set. Set it to this app's public origin (http://localhost:5173 in local development).",
-    );
-  }
-  return new URL(configuredURL).origin;
-}
-
 function resolveAuthURLs() {
-  const origin = resolveAuthOrigin();
+  const origin = process.env.BETTER_AUTH_URL!;
   const rpID = "lightcms.me";
   return {
     baseURL: origin,
@@ -109,7 +99,7 @@ function createAuth() {
       passkey({
         rpName: "LightCMS",
         rpID,
-        origin: process.env.BETTER_AUTH_ORIGIN,
+        origin: process.env.BETTER_AUTH_URL!,
         authenticatorSelection: {
           residentKey: "preferred",
           userVerification: "preferred",

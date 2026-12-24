@@ -22,7 +22,7 @@ function describeScope(scope: string): string {
 </script>
 
 <svelte:head>
-  <title>Authorize Application | LightCMS</title>
+  <title>Authorize LightCMS</title>
 </svelte:head>
 
 <div class="mx-auto max-w-lg py-10">
