@@ -11,7 +11,11 @@
     loading="lazy"
   />
 </a>
-<a href="https://launchstag.com/p/lightcms" target="_blank" rel="noopener noreferrer">
+<a
+  href="https://launchstag.com/p/lightcms"
+  target="_blank"
+  rel="noopener noreferrer"
+>
   <img
     src="https://launchstag.com/badge-light.svg"
     alt="Featured on Launchstag"
@@ -33,7 +37,11 @@
     src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1298924&theme=dark&t=1793393067873"
   />
 </a>
-<a href="https://www.betterlaunch.co/product/lightcms" target="_blank" rel="noopener noreferrer">
+<a
+  href="https://www.betterlaunch.co/product/lightcms"
+  target="_blank"
+  rel="noopener noreferrer"
+>
   <img
     src="https://www.betterlaunch.co/badge-discover-light.svg"
     alt="Featured on Better Launch"
@@ -42,7 +50,11 @@
     loading="lazy"
   />
 </a>
-<a href="https://linksalad.me/projects/lightcms?utm_source=badge" target="_blank" rel="noopener noreferrer">
+<a
+  href="https://linksalad.me/projects/lightcms?utm_source=badge"
+  target="_blank"
+  rel="noopener noreferrer"
+>
   <img
     src="https://linksalad.me/images/badges/featured-on-light.svg"
     alt="Featured on LinkSalad"
@@ -51,7 +63,11 @@
     loading="lazy"
   />
 </a>
-<a href="https://postyourstartup.com/startup/lightcms?ref=badge" target="_blank" rel="noopener noreferrer">
+<a
+  href="https://postyourstartup.com/startup/lightcms?ref=badge"
+  target="_blank"
+  rel="noopener noreferrer"
+>
   <img
     src="https://postyourstartup.com/api/badge/lightcms?theme=dark"
     alt="Featured on PostYourStartup"
@@ -60,9 +76,26 @@
     loading="lazy"
   />
 </a>
-<a href="https://startuptrusted.com?ref=lightcms.me" target="_blank" rel="noopener">
-  <img src="https://startuptrusted.com/api/badge?type=featured&style=dark" alt="LightCMS on StartupTrusted" width="240" height="54" />
+<a
+  href="https://startuptrusted.com?ref=lightcms.me"
+  target="_blank"
+  rel="noopener"
+>
+  <img
+    src="https://startuptrusted.com/api/badge?type=featured&style=dark"
+    alt="LightCMS on StartupTrusted"
+    width="240"
+    height="54"
+  />
 </a>
-<a href="https://apptooling.com/projects/lightcms?utm_source=badge" target="_blank" rel="noopener noreferrer">
-  <img src="https://apptooling.com/apptooling/images/badges/featured-on-light.svg" alt="Featured on App Tooling" style="height:44px;width:auto"/>
+<a
+  href="https://apptooling.com/projects/lightcms?utm_source=badge"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <img
+    src="https://apptooling.com/apptooling/images/badges/featured-on-light.svg"
+    alt="Featured on App Tooling"
+    style="height:44px;width:auto"
+  />
 </a>

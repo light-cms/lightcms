@@ -1,3 +1,4 @@
+import { enhancedImages } from "@sveltejs/enhanced-img";
 import adapter from "@sveltejs/adapter-auto";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,6 +17,7 @@ export default defineConfig({
     allowedHosts: true,
   },
   plugins: [
+    enhancedImages(),
     tailwindcss(),
     sveltekit({
       adapter: adapter(),

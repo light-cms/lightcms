@@ -153,10 +153,6 @@ export function isAssemblyAiEndpoint(baseURL: string): boolean {
   return isHostOrSubdomain(hostname, "assemblyai.com");
 }
 
-/**
- * Normalizes an AssemblyAI base URL (e.g. `https://api.assemblyai.com` or
- * `https://api.eu.assemblyai.com/v2`) to its `/v2` API root without a trailing slash.
- */
 export function resolveAssemblyAiBaseUrl(baseURL: string): string {
   const url = new URL(baseURL);
   const trimmedPath = url.pathname.replace(/\/+$/, "").replace(/\/(upload|transcript)$/i, "");

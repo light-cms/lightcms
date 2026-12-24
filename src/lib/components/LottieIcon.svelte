@@ -1,43 +1,44 @@
 <script lang="ts">
-import { DotLottieSvelte } from "@lottiefiles/dotlottie-svelte";
-import { onMount } from "svelte";
+  import { DotLottieSvelte } from "@lottiefiles/dotlottie-svelte";
+  import { onMount } from "svelte";
 
-interface Props {
-	src: string;
-	sizeClass?: string;
-	loop?: boolean;
-	autoplay?: boolean;
-	playOnHover?: boolean;
-}
+  interface Props {
+    src: string;
+    sizeClass?: string;
+    loop?: boolean;
+    autoplay?: boolean;
+    playOnHover?: boolean;
+  }
 
-let {
-	src,
-	sizeClass = "size-12",
-	loop = true,
-	autoplay = true,
-	playOnHover = false,
-}: Props = $props();
+  let {
+    src,
+    sizeClass = "size-12",
+    loop = true,
+    autoplay = true,
+    playOnHover = false,
+  }: Props = $props();
 
-let mounted = $state(false);
-let reduceMotion = $state(false);
+  let mounted = $state(false);
+  let reduceMotion = $state(false);
 
-onMount(() => {
-	mounted = true;
-	const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-	reduceMotion = mediaQuery.matches;
+  onMount(() => {
+    mounted = true;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduceMotion = mediaQuery.matches;
 
-	const handleChange = (event: MediaQueryListEvent) => {
-		reduceMotion = event.matches;
-	};
+    const handleChange = (event: MediaQueryListEvent) => {
+      reduceMotion = event.matches;
+    };
 
-	mediaQuery.addEventListener("change", handleChange);
-	return () => {
-		mediaQuery.removeEventListener("change", handleChange);
-	};
-});
+    mediaQuery.addEventListener("change", handleChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
+  });
 
-const shouldAutoplay = $derived(autoplay && !reduceMotion && !playOnHover);
-const shouldLoop = $derived(loop && !reduceMotion);
+  const shouldPlayOnHover = $derived(playOnHover && !reduceMotion);
+  const shouldAutoplay = $derived(autoplay && !reduceMotion && !shouldPlayOnHover);
+  const shouldLoop = $derived(loop && !reduceMotion);
 </script>
 
 <div class="shrink-0 overflow-hidden {sizeClass}" aria-hidden="true">
@@ -46,7 +47,7 @@ const shouldLoop = $derived(loop && !reduceMotion);
       {src}
       autoplay={shouldAutoplay}
       loop={shouldLoop}
-      {playOnHover}
+      playOnHover={shouldPlayOnHover}
     />
   {/if}
 </div>

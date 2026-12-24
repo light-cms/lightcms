@@ -1,7 +1,9 @@
 <script lang="ts">
+import Check from "@lucide/svelte/icons/check";
 import ExternalLink from "@lucide/svelte/icons/external-link";
 import ShieldAlert from "@lucide/svelte/icons/shield-alert";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
+import { Button, Checkbox, Label } from "bits-ui";
 import type { ActionData, PageData } from "./$types";
 
 let { data, form }: { data: PageData; form?: ActionData } = $props();
@@ -36,7 +38,9 @@ function describeScope(scope: string): string {
         </div>
       </div>
       <div>
-        <a href="/cms" class="btn preset-outlined-surface-200-800">Return to LightCMS</a>
+        <Button.Root href="/cms" class="btn preset-outlined-surface-200-800">
+          Return to LightCMS
+        </Button.Root>
       </div>
     {:else}
       <header class="space-y-2">
@@ -118,18 +122,23 @@ function describeScope(scope: string): string {
             <ul class="space-y-2">
               {#each data.scopes as scope (scope)}
                 <li class="flex items-start gap-2.5 rounded-lg border border-surface-200-800 bg-surface-50-950/60 p-3">
-                  <input
-                    type="checkbox"
+                  <Checkbox.Root
                     id={`scope-${scope}`}
                     name="scopes"
                     value={scope}
-                    checked
-                    class="checkbox mt-0.5"
-                  />
-                  <label for={`scope-${scope}`} class="text-sm leading-snug cursor-pointer">
+                    checked={true}
+                    class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border border-surface-400-600 bg-surface-50-950 transition-colors data-[state=checked]:border-primary-500 data-[state=checked]:bg-primary-500 data-[state=checked]:text-primary-contrast-500"
+                  >
+                    {#snippet children({ checked })}
+                      {#if checked}
+                        <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                      {/if}
+                    {/snippet}
+                  </Checkbox.Root>
+                  <Label.Root for={`scope-${scope}`} class="text-sm leading-snug cursor-pointer">
                     <span class="block font-medium text-surface-950-50">{describeScope(scope)}</span>
                     <span class="block font-mono text-[11px] text-surface-700-300">{scope}</span>
-                  </label>
+                  </Label.Root>
                 </li>
               {/each}
             </ul>
@@ -137,22 +146,22 @@ function describeScope(scope: string): string {
         {/if}
 
         <footer class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
-          <button
+          <Button.Root
             type="submit"
             name="decision"
             value="deny"
             class="btn preset-outlined-surface-200-800"
           >
             Deny
-          </button>
-          <button
+          </Button.Root>
+          <Button.Root
             type="submit"
             name="decision"
             value="approve"
             class="btn preset-filled font-bold"
           >
             Approve Access
-          </button>
+          </Button.Root>
         </footer>
       </form>
     {/if}

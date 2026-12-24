@@ -2,6 +2,7 @@
 import { autoUpdate } from "@floating-ui/dom";
 import Sparkles from "@lucide/svelte/icons/sparkles";
 import X from "@lucide/svelte/icons/x";
+import { Portal } from "bits-ui";
 import { Button } from "#lib/components/ui/button/index";
 import { onMount } from "svelte";
 import { cn } from "#lib/utils";
@@ -18,13 +19,6 @@ const controller = createHarperHoverController({
 });
 
 let cleanup: (() => void) | null = null;
-
-function portal(node: HTMLElement) {
-	document.body.appendChild(node);
-	return () => {
-		node.remove();
-	};
-}
 
 $effect(() => {
 	const anchor = controller.anchor;
@@ -110,60 +104,61 @@ function getSuggestionClass(index: number): string {
 </script>
 
 {#if controller.active !== null}
-  <div
-    {@attach portal}
-    bind:this={popover}
-    onpointerenter={controller.handlePopoverPointerEnter}
-    onpointerleave={controller.handlePopoverPointerLeave}
-    class="harper-popover pointer-events-auto fixed z-50 flex max-w-sm flex-col gap-2.5 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-xl transition-[opacity,transform] duration-150"
-    style="position: fixed; top: 0; left: 0; visibility: hidden;"
-    role="dialog"
-    tabindex={-1}
-    aria-label="Grammar and spelling suggestion"
-  >
-    <div class="flex items-start justify-between gap-2">
-      <div class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-        <!-- <Sparkles class="size-3.5 text-primary" /> -->
-        <!-- <span>Suggestion</span> -->
-      </div>
-      <Button
-        type="button"
-        onclick={controller.dismiss}
-        class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
-        aria-label="Dismiss suggestion"
-        title="Dismiss suggestion"
-      >
-        <X class="size-3.5" />
-      </Button>
-    </div>
-    {#if hasDetails}
-      <p class="text-xs leading-relaxed text-muted-foreground">
-        {#if hasProblem}
-          <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">{readProblem}</code>
-          <span class="mx-1 text-muted-foreground">—</span>
-        {/if}
-        {readMessage}
-      </p>
-    {/if}
-    <div class="flex flex-wrap gap-1.5">
-      {#each readSuggestions as suggestion, index (suggestion)}
+  <Portal>
+    <div
+      bind:this={popover}
+      onpointerenter={controller.handlePopoverPointerEnter}
+      onpointerleave={controller.handlePopoverPointerLeave}
+      class="harper-popover pointer-events-auto fixed z-50 flex max-w-sm flex-col gap-2.5 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-xl transition-[opacity,transform] duration-150"
+      style="position: fixed; top: 0; left: 0; visibility: hidden;"
+      role="dialog"
+      tabindex={-1}
+      aria-label="Grammar and spelling suggestion"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+          <!-- <Sparkles class="size-3.5 text-primary" /> -->
+          <!-- <span>Suggestion</span> -->
+        </div>
         <Button
           type="button"
-          onclick={() => controller.accept(suggestion)}
-          class={cn(
-            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
-            getSuggestionClass(index),
-          )}
+          onclick={controller.dismiss}
+          class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+          aria-label="Dismiss suggestion"
+          title="Dismiss suggestion"
         >
-          {#if suggestion.length === 0}
-            Remove
-          {:else}
-            {suggestion}
-          {/if}
+          <X class="size-3.5" />
         </Button>
-      {:else}
-        <span class="text-xs text-muted-foreground">No suggestions available.</span>
-      {/each}
+      </div>
+      {#if hasDetails}
+        <p class="text-xs leading-relaxed text-muted-foreground">
+          {#if hasProblem}
+            <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">{readProblem}</code>
+            <span class="mx-1 text-muted-foreground">—</span>
+          {/if}
+          {readMessage}
+        </p>
+      {/if}
+      <div class="flex flex-wrap gap-1.5">
+        {#each readSuggestions as suggestion, index (suggestion)}
+          <Button
+            type="button"
+            onclick={() => controller.accept(suggestion)}
+            class={cn(
+              "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
+              getSuggestionClass(index),
+            )}
+          >
+            {#if suggestion.length === 0}
+              Remove
+            {:else}
+              {suggestion}
+            {/if}
+          </Button>
+        {:else}
+          <span class="text-xs text-muted-foreground">No suggestions available.</span>
+        {/each}
+      </div>
     </div>
-  </div>
+  </Portal>
 {/if}

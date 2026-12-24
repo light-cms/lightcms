@@ -1,4 +1,3 @@
-import { setDefaultResultOrder } from "node:dns";
 import { context, isSpanContextValid, trace } from "@opentelemetry/api";
 import type { RequestEvent } from "@sveltejs/kit";
 import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
@@ -9,9 +8,9 @@ import { getAuth } from "#lib/server/auth";
 import { getServerPostHogConfig, posthog } from "#lib/server/posthog";
 import { building, dev } from "$app/env";
 
-if (typeof setDefaultResultOrder === "function") {
-  setDefaultResultOrder("ipv4first");
-}
+// if (typeof setDefaultResultOrder === "function") {
+//   setDefaultResultOrder("ipv4first");
+// }
 
 if (!building) {
   ensureServerObservability();

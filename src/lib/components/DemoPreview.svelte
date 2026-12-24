@@ -11,11 +11,10 @@ import ImageIcon from "@lucide/svelte/icons/image";
 import Italic from "@lucide/svelte/icons/italic";
 import List from "@lucide/svelte/icons/list";
 import Mic from "@lucide/svelte/icons/mic";
-import Sparkles from "@lucide/svelte/icons/sparkles";
+import Terminal from "@lucide/svelte/icons/terminal";
 import TextQuote from "@lucide/svelte/icons/text-quote";
 
-import { Button } from "bits-ui";
-import { Tabs } from "bits-ui";
+import { Button, Input, Label, Tabs, Textarea } from "bits-ui";
 import { tick } from "svelte";
 
 type PreviewTab = "editor" | "markdown";
@@ -322,7 +321,7 @@ function getCollectionNavClass(key: CollectionKey): string {
               <span>Voice &amp; Harper</span>
             </li>
             <li class="flex items-center gap-2 rounded-lg px-3 py-1.5">
-              <Sparkles size={14} class="shrink-0" aria-hidden="true" />
+              <Terminal size={14} class="shrink-0" aria-hidden="true" />
               <span>Copilot &amp; MCP</span>
             </li>
           </ul>
@@ -359,20 +358,20 @@ function getCollectionNavClass(key: CollectionKey): string {
           >
             <Tabs.Trigger
               value="editor"
-              class="btn-xs min-h-10 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
+              class="btn-xs min-h-11 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
             >
               Editor
             </Tabs.Trigger>
             <Tabs.Trigger
               value="markdown"
-              class="btn-xs min-h-10 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
+              class="btn-xs min-h-11 px-3 py-1.5 text-xs font-semibold data-[state=active]:preset-filled-primary-500"
             >
               Source (.md)
             </Tabs.Trigger>
 
           </Tabs.List>
 
-          <button
+          <Button.Root
             type="button"
             onclick={triggerDemoSave}
             class="btn btn-sm preset-filled-primary-500 min-h-11 gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
@@ -383,7 +382,7 @@ function getCollectionNavClass(key: CollectionKey): string {
             {:else}
               <span>Save</span>
             {/if}
-          </button>
+          </Button.Root>
         </div>
       </div>
 
@@ -393,14 +392,14 @@ function getCollectionNavClass(key: CollectionKey): string {
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="preview-title" class="label-text font-semibold text-surface-950-50">
+                  <Label.Root for="preview-title" class="label-text font-semibold text-surface-950-50">
                     Title
-                  </label>
+                  </Label.Root>
                   <span class="badge preset-tonal font-mono text-[10px]">
                     Required
                   </span>
                 </div>
-                <input
+                <Input.Root
                   id="preview-title"
                   type="text"
                   bind:value={title}
@@ -409,10 +408,10 @@ function getCollectionNavClass(key: CollectionKey): string {
               </div>
 
               <div class="space-y-1.5">
-                <label for="preview-author" class="label-text block font-semibold text-surface-950-50">
+                <Label.Root for="preview-author" class="label-text block font-semibold text-surface-950-50">
                   Author
-                </label>
-                <input
+                </Label.Root>
+                <Input.Root
                   id="preview-author"
                   type="text"
                   bind:value={author}
@@ -422,10 +421,10 @@ function getCollectionNavClass(key: CollectionKey): string {
             </div>
 
             <div class="space-y-1.5">
-              <label for="preview-description" class="label-text block font-semibold text-surface-950-50">
+              <Label.Root for="preview-description" class="label-text block font-semibold text-surface-950-50">
                 Description
-              </label>
-              <input
+              </Label.Root>
+              <Input.Root
                 id="preview-description"
                 type="text"
                 bind:value={description}
@@ -454,9 +453,9 @@ function getCollectionNavClass(key: CollectionKey): string {
           </div>
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="preview-body" class="label-text font-semibold text-surface-950-50">
+              <Label.Root for="preview-body" class="label-text font-semibold text-surface-950-50">
                 Body
-              </label>
+              </Label.Root>
               <div
                 class="flex flex-wrap items-center gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5"
                 role="toolbar"
@@ -505,13 +504,13 @@ function getCollectionNavClass(key: CollectionKey): string {
               </div>
             </div>
 
-            <textarea
+            <Textarea.Root
               id="preview-body"
-              bind:this={textareaEl}
+              bind:ref={textareaEl}
               bind:value={body}
               rows={6}
               class="textarea p-3.5 text-sm leading-relaxed"
-            ></textarea>
+            />
           </div>
       </Tabs.Content>
       <Tabs.Content value="markdown" class="space-y-3 p-4 sm:p-6">

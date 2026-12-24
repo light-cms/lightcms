@@ -1,5 +1,6 @@
 <script lang="ts">
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
+import Check from "@lucide/svelte/icons/check";
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import CircleAlert from "@lucide/svelte/icons/circle-alert";
 import FileText from "@lucide/svelte/icons/file-text";
@@ -11,6 +12,7 @@ import Layers from "@lucide/svelte/icons/layers";
 import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 import Settings from "@lucide/svelte/icons/settings";
 import Sparkles from "@lucide/svelte/icons/sparkles";
+import { Button, Label, Select } from "bits-ui";
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
 import {
@@ -19,12 +21,12 @@ import {
 	TemplateDrawer,
 } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
+import { assertCollectionName } from "#lib/utils/collection-name";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
-let { data, form }: { data: PageData; form?: { error?: string } | null } =
-	$props();
+let { data }: { data: PageData } = $props();
 
 let _selectingRepository = $state(false);
 let _selectingBranch = $state(false);
@@ -40,22 +42,74 @@ const _collectionCount = $derived(_collections.length);
 const _repositoryCount = $derived(repositories.length);
 const _installationCount = $derived(_installations.length);
 const query = $derived(data.query ?? "");
-const _createCollectionAction = $derived.by(() => {
-	if (query) {
-		return `?/createCollection&${query}`;
+async function createCollection(name: string) {
+	if (!data.selection) {
+		throw new Error("No repository selected.");
 	}
-	return "?/createCollection";
-});
+	const cleanName = assertCollectionName(name);
+	const client = createLightCmsClient();
+	await client.cms.createFolder({
+		installationId: data.selection.installationId,
+		repository: data.selection.repository,
+		branch: data.selection.branch ?? undefined,
+		targetPath: "",
+		name: cleanName,
+	});
+	toast.success(`Created collection "${cleanName}"`);
+	await goto(`/cms/${encodeURIComponent(cleanName)}?${query}`, { refreshAll: true });
+}
 const branches = $derived(data.branches ?? []);
 const defaultBranch = $derived(data.defaultBranch ?? "");
 const activeBranch = $derived(data.selection?.branch ?? defaultBranch);
+const selectedRepositoryValue = $derived(
+	data.selection
+		? `${data.selection.installationId}:${data.selection.repository}`
+		: "",
+);
+const repositoryItems = $derived(
+	repositories.map((repository) => ({
+		value: `${repository.installationId}:${repository.fullName}`,
+		label: `${repository.fullName} (${repository.accountLogin})`,
+	})),
+);
+const selectedRepositoryLabel = $derived.by(() => {
+	if (_selectingRepository) {
+		return "Opening repository...";
+	}
+	const match = repositoryItems.find(
+		(item) => item.value === selectedRepositoryValue,
+	);
+	if (match) {
+		return match.label;
+	}
+	return "Select a GitHub Repository";
+});
+const branchItems = $derived(
+	branches.length === 0
+		? [
+				{
+					value: activeBranch,
+					label: activeBranch || "default branch",
+				},
+			]
+		: branches.map((branch) => ({
+				value: branch.name,
+				label: branch.isDefault ? `${branch.name} (default)` : branch.name,
+			})),
+);
+const selectedBranchLabel = $derived.by(() => {
+	const match = branchItems.find((item) => item.value === activeBranch);
+	if (match) {
+		return match.label;
+	}
+	return activeBranch || "default branch";
+});
 
-function _selectRepository(event: Event) {
-	const select = event.currentTarget as HTMLSelectElement;
-	if (!select.value) return;
-	const separator = select.value.indexOf(":");
-	const installationId = Number(select.value.slice(0, separator));
-	const repositoryName = select.value.slice(separator + 1);
+function _selectRepository(value: string) {
+	if (!value) return;
+	const separator = value.indexOf(":");
+	const installationId = Number(value.slice(0, separator));
+	const repositoryName = value.slice(separator + 1);
 	const repository = repositories.find(
 		(item) =>
 			item.installationId === installationId &&
@@ -71,11 +125,9 @@ function _selectRepository(event: Event) {
 	void goto(`/cms?${query}`);
 }
 
-function _selectBranch(event: Event) {
+function _selectBranch(targetBranch: string) {
 	if (!data.selection) return;
-	const select = event.currentTarget as HTMLSelectElement;
-	if (!select.value) return;
-	const targetBranch = select.value;
+	if (!targetBranch) return;
 	if (targetBranch === data.selection.branch) return;
 	const query = new URLSearchParams({
 		installation: String(data.selection.installationId),
@@ -182,45 +234,60 @@ onMount(() => {
       class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
     >
       <div class="flex-1 min-w-0 max-w-2xl space-y-2">
-        <label class="label-text font-bold uppercase tracking-wider text-surface-700-300" for="repo-select"
-          >Active Repository</label
+        <Label.Root
+          class="label-text block font-bold uppercase tracking-wider text-surface-700-300"
+          for="repo-select"
         >
-        <div class="relative">
-          <select
+          Active Repository
+        </Label.Root>
+        <Select.Root
+          type="single"
+          items={repositoryItems}
+          value={selectedRepositoryValue}
+          onValueChange={_selectRepository}
+          disabled={_selectingRepository}
+        >
+          <Select.Trigger
             id="repo-select"
-            class="select w-full appearance-none font-semibold rounded-xl pl-3 pr-9 py-2.5"
-            onchange={_selectRepository}
-            disabled={_selectingRepository}
+            aria-label="Active Repository"
             aria-busy={_selectingRepository}
-            value={data.selection
-              ? `${data.selection.installationId}:${data.selection.repository}`
-              : ""}
+            class="select flex w-full items-center justify-between gap-2 rounded-xl py-2.5 pr-3 pl-3 text-left font-semibold"
           >
-            <option value="">
-              {#if _selectingRepository}
-                Opening repository...
-              {:else}
-                Select a GitHub Repository
-              {/if}
-            </option>
-            {#each repositories as repository}
-              <option
-                value={`${repository.installationId}:${repository.fullName}`}
-              >
-                {repository.fullName} ({repository.accountLogin})
-              </option>
-            {/each}
-          </select>
-          <ChevronDown
-            size={16}
-            aria-hidden="true"
-            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-surface-700-300"
-          />
-        </div>
+            <span class="truncate">{selectedRepositoryLabel}</span>
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              class="shrink-0 text-surface-700-300"
+            />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content
+              sideOffset={6}
+              class="card bg-surface-50-950 border border-surface-200-800 z-50 max-h-80 w-(--bits-select-anchor-width) min-w-(--bits-select-anchor-width) overflow-y-auto p-1 shadow-xl outline-none"
+            >
+              <Select.Viewport class="space-y-0.5">
+                {#each repositoryItems as item (item.value)}
+                  <Select.Item
+                    value={item.value}
+                    label={item.label}
+                    class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold outline-none select-none data-[highlighted]:preset-tonal data-[selected]:preset-tonal-primary"
+                  >
+                    {#snippet children({ selected })}
+                      <span class="truncate">{item.label}</span>
+                      {#if selected}
+                        <Check size={14} class="shrink-0 text-primary-500" aria-hidden="true" />
+                      {/if}
+                    {/snippet}
+                  </Select.Item>
+                {/each}
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
       </div>
-      <a class="btn preset-tonal font-semibold text-xs py-2.5 px-4 shadow-xs shrink-0" href="/github/install">
+      <Button.Root class="btn preset-tonal font-semibold text-xs py-2.5 px-4 shadow-xs shrink-0" href="/github/install">
         <Settings size={14} /> Install on GitHub
-      </a>
+      </Button.Root>
     </div>
     {#if data.selection}
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-surface-700-300 border-t pt-4 border-surface-200-800">
@@ -229,45 +296,66 @@ onMount(() => {
             <GitBranch size={14} class="text-primary-500" />
             <span>Branch:</span>
           </div>
-          <div class="relative flex-1 min-w-48 max-w-sm">
-            <select
-              class="select field-xs w-full font-mono font-semibold rounded-lg pl-2.5 pr-7 py-1.5 appearance-none"
-              onchange={_selectBranch}
-              disabled={_selectingBranch || branches.length === 0}
-              aria-busy={_selectingBranch}
+          <div class="flex-1 min-w-48 max-w-sm">
+            <Select.Root
+              type="single"
+              items={branchItems}
               value={activeBranch}
+              onValueChange={_selectBranch}
+              disabled={_selectingBranch || branches.length === 0}
             >
-              {#if branches.length === 0}
-                <option value={activeBranch}>{activeBranch || "default branch"}</option>
-              {:else}
-                {#each branches as branch (branch.name)}
-                  <option value={branch.name}>
-                    {branch.name}{#if branch.isDefault} (default){/if}
-                  </option>
-                {/each}
-              {/if}
-            </select>
-            <ChevronDown
-              size={13}
-              aria-hidden="true"
-              class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-surface-700-300"
-            />
+              <Select.Trigger
+                aria-label="Branch"
+                aria-busy={_selectingBranch}
+                class="select field-xs flex w-full items-center justify-between gap-2 rounded-lg py-1.5 pr-2.5 pl-2.5 text-left font-mono font-semibold"
+              >
+                <span class="truncate">{selectedBranchLabel}</span>
+                <ChevronDown
+                  size={13}
+                  aria-hidden="true"
+                  class="shrink-0 text-surface-700-300"
+                />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content
+                  sideOffset={6}
+                  class="card bg-surface-50-950 border border-surface-200-800 z-50 max-h-72 w-(--bits-select-anchor-width) min-w-(--bits-select-anchor-width) overflow-y-auto p-1 shadow-xl outline-none"
+                >
+                  <Select.Viewport class="space-y-0.5">
+                    {#each branchItems as item (item.value)}
+                      <Select.Item
+                        value={item.value}
+                        label={item.label}
+                        class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold outline-none select-none data-[highlighted]:preset-tonal data-[selected]:preset-tonal-primary"
+                      >
+                        {#snippet children({ selected })}
+                          <span class="truncate">{item.label}</span>
+                          {#if selected}
+                            <Check size={13} class="shrink-0 text-primary-500" aria-hidden="true" />
+                          {/if}
+                        {/snippet}
+                      </Select.Item>
+                    {/each}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
           </div>
-          <button
+          <Button.Root
             type="button"
             class="btn btn-sm preset-outlined-surface-200-800 h-7 gap-1 text-[11px] font-semibold hover:preset-tonal"
             onclick={() => (_createBranchOpen = true)}
             disabled={!data.selection.installationId}
           >
             <GitFork size={12} /> New branch
-          </button>
+          </Button.Root>
         </div>
-        <a
+        <Button.Root
           href={`/cms/tree?${query}`}
           class="btn btn-sm preset-filled gap-2 text-xs font-bold shadow-xs shrink-0"
         >
           <FolderOpen size={14} /> Browse Repository Tree &rarr;
-        </a>
+        </Button.Root>
       </div>
     {/if}
   </div>
@@ -375,8 +463,7 @@ onMount(() => {
   targetPath=""
   title="New Content Folder"
   description="Create a new collection folder at the repository root"
-  action={_createCollectionAction}
-  error={form?.error}
+  onCreate={createCollection}
 />
 
 {#if data.selection}

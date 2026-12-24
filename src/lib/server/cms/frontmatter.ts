@@ -112,9 +112,7 @@ export function ensureSlug(slug: string | undefined | null): string {
   return trimmed;
 }
 
-// ISO 8601 UTC only: accepts YYYY-MM-DDTHH:mm[:ss][Z|±HH:mm] or datetime-local (treated as UTC).
-// Always normalizes to YYYY-MM-DDTHH:mm:ssZ. Throws on invalid format.
-function formatDatetimeToUtc(value: string): string {
+function formatDatetimeToUtc({ value }: { value: string }): string {
   const trimmed = value.trim();
   if (!trimmed) return trimmed;
 
@@ -216,7 +214,7 @@ export function buildFrontMatter(
         if (isRequired) requiredMissing.push(field.name);
         continue;
       }
-      frontMatter[field.name] = formatDatetimeToUtc(normalized);
+      frontMatter[field.name] = formatDatetimeToUtc({ value: normalized });
       continue;
     }
 

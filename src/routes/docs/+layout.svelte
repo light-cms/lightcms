@@ -2,7 +2,7 @@
 import { Search } from "@lucide/svelte";
 import Menu from "@lucide/svelte/icons/menu";
 import X from "@lucide/svelte/icons/x";
-import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte";
+import { Dialog } from "bits-ui";
 import { DocSearchModal, DocSidebar } from "#lib/components/docs";
 import DocTableOfContents from "#lib/components/docs/DocTableOfContents.svelte";
 import * as m from "#lib/i18n/messages";
@@ -93,33 +93,31 @@ function _closeMobileMenu(): void {
 </div>
 
 <!-- Mobile Navigation Drawer -->
-<Dialog open={mobileMenuOpen} onOpenChange={(details) => (mobileMenuOpen = details.open)}>
-	<Portal>
-		<Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/60 backdrop-blur-xs lg:hidden" />
-		<Dialog.Positioner class="fixed inset-0 z-50 flex justify-start lg:hidden">
-			<Dialog.Content
-				class="card bg-surface-50-950 border-r border-surface-200-800 flex h-dvh w-72 flex-col rounded-none p-6 shadow-2xl"
-			>
-				<div class="mb-6 flex items-center justify-between">
-					<div class="flex items-center gap-2">
-						<span class="grid size-7 place-items-center rounded-lg preset-filled font-black text-xs">
-							LC
-						</span>
-						<Dialog.Title class="font-bold text-sm">{m.docs_title()}</Dialog.Title>
-					</div>
-					<Dialog.CloseTrigger class="btn-icon btn-icon-sm hover:preset-tonal" aria-label="Close menu">
-						<X size={16} />
-					</Dialog.CloseTrigger>
+<Dialog.Root bind:open={mobileMenuOpen}>
+	<Dialog.Portal>
+		<Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/60 backdrop-blur-xs lg:hidden" />
+		<Dialog.Content
+			class="card bg-surface-50-950 fixed inset-y-0 left-0 z-50 flex h-dvh w-72 flex-col rounded-none border-r border-surface-200-800 p-6 shadow-2xl lg:hidden"
+		>
+			<div class="mb-6 flex items-center justify-between">
+				<div class="flex items-center gap-2">
+					<span class="grid size-7 place-items-center rounded-lg preset-filled font-black text-xs">
+						LC
+					</span>
+					<Dialog.Title class="font-bold text-sm">{m.docs_title()}</Dialog.Title>
 				</div>
+				<Dialog.Close class="btn-icon btn-icon-sm hover:preset-tonal" aria-label="Close menu">
+					<X size={16} />
+				</Dialog.Close>
+			</div>
 
-				<div class="flex-1 overflow-y-auto pr-1">
-					<DocSidebar {sections} onLinkClick={_closeMobileMenu} />
-				</div>
+			<div class="flex-1 overflow-y-auto pr-1">
+				<DocSidebar {sections} onLinkClick={_closeMobileMenu} />
+			</div>
 
-				<div class="mt-6 border-t border-surface-200-800 pt-4 text-xs opacity-70">
-					<p class="font-mono text-[10px] uppercase tracking-wide">LightCMS Docs</p>
-				</div>
-			</Dialog.Content>
-		</Dialog.Positioner>
-	</Portal>
-</Dialog>
+			<div class="mt-6 border-t border-surface-200-800 pt-4 text-xs opacity-70">
+				<p class="font-mono text-[10px] uppercase tracking-wide">LightCMS Docs</p>
+			</div>
+		</Dialog.Content>
+	</Dialog.Portal>
+</Dialog.Root>

@@ -11,16 +11,16 @@ import Home from "@lucide/svelte/icons/home";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
-import { Dialog, Portal } from "@skeletonlabs/skeleton-svelte";
+import { Button, Dialog, Input, Label, Progress } from "bits-ui";
 import { onMount } from "svelte";
+import { toast } from "svelte-sonner";
 import { collectionEntryUrl } from "#lib/cms-urls";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
-let { data, form }: { data: PageData; form?: { error?: string } | null } =
-	$props();
+let { data }: { data: PageData } = $props();
 
 const tree = $derived(data.tree);
 const folders = $derived(tree.folders);
@@ -33,6 +33,8 @@ const selection = $derived(data.selection);
 
 let createFolderOpen = $state(false);
 let createFileOpen = $state(false);
+let folderNameInput = $state("");
+let fileNameInput = $state("");
 let deleteItemTarget = $state<{
 	type: "file" | "folder";
 	path: string;
@@ -47,6 +49,147 @@ let destinationFolderInput = $state("");
 let newFilenameInput = $state("");
 let draggedFilePath = $state<string | null>(null);
 let dropTargetFolder = $state<string | null>(null);
+let actionPending = $state(false);
+let actionError = $state("");
+const displayedError = $derived(actionError || data.error);
+
+$effect(() => {
+	if (createFolderOpen) {
+		folderNameInput = "";
+		actionError = "";
+	}
+});
+
+$effect(() => {
+	if (createFileOpen) {
+		fileNameInput = "";
+		actionError = "";
+	}
+});
+
+function getSelectionInput() {
+	if (!selection?.installationId || !selection?.repository) {
+		throw new Error("Missing repository selection. Please re-select your repository.");
+	}
+	return {
+		installationId: selection.installationId,
+		repository: selection.repository,
+		branch: selection.branch ?? undefined,
+	};
+}
+
+async function runAction(
+	action: (client: ReturnType<typeof createLightCmsClient>) => Promise<void>,
+) {
+	if (actionPending) return;
+	actionPending = true;
+	actionError = "";
+	try {
+		await action(createLightCmsClient());
+	} catch (cause) {
+		actionError = cause instanceof Error ? cause.message : String(cause);
+		toast.error(actionError);
+	} finally {
+		actionPending = false;
+	}
+}
+
+async function submitCreateFolder(event: SubmitEvent) {
+	event.preventDefault();
+	const name = folderNameInput.trim();
+	if (!name) {
+		actionError = "Folder name is required.";
+		return;
+	}
+	await runAction(async (client) => {
+		await client.cms.createFolder({
+			...getSelectionInput(),
+			targetPath: currentPath,
+			name,
+		});
+		toast.success(`Created folder "${name}"`);
+		createFolderOpen = false;
+		await refreshAll();
+	});
+}
+
+async function submitCreateFile(event: SubmitEvent) {
+	event.preventDefault();
+	const filename = fileNameInput.trim();
+	if (!filename) {
+		actionError = "Filename is required.";
+		return;
+	}
+	const fullFilePath = currentPath ? `${currentPath}/${filename}` : filename;
+	const initialContent =
+		filename.endsWith(".md") || filename.endsWith(".mdx")
+			? `---\ntitle: "${filename.replace(/\.(md|mdx)$/, "")}"\ndate: "${new Date().toISOString()}"\n---\n\n`
+			: "";
+	await runAction(async (client) => {
+		await client.cms.createFile({
+			...getSelectionInput(),
+			filePath: fullFilePath,
+			content: initialContent,
+			message: `Create ${fullFilePath}`,
+		});
+		toast.success(`Created file "${fullFilePath}"`);
+		createFileOpen = false;
+		await goto(collectionEntryUrl(fullFilePath, query) ?? treePathUrl(currentPath), {
+			refreshAll: true,
+		});
+	});
+}
+
+async function submitDeleteItem(event: SubmitEvent) {
+	event.preventDefault();
+	if (!deleteItemTarget) return;
+	const target = deleteItemTarget;
+	await runAction(async (client) => {
+		if (target.type === "file") {
+			await client.cms.removeFile({
+				...getSelectionInput(),
+				filePath: target.path,
+				message: `Delete ${target.path}`,
+			});
+		} else {
+			await client.cms.deleteFolder({
+				...getSelectionInput(),
+				directoryPath: target.path,
+			});
+		}
+		toast.success(`Deleted ${target.type} "${target.name}"`);
+		deleteItemTarget = null;
+		await refreshAll();
+	});
+}
+
+async function submitMoveFile(event: SubmitEvent) {
+	event.preventDefault();
+	if (!moveFileTarget) return;
+	const sourcePath = moveFileTarget.path;
+	const filename = newFilenameInput.trim();
+	if (!filename) {
+		actionError = "Filename is required.";
+		return;
+	}
+	const normalizedFolder = destinationFolderInput.trim().replace(/^\/+|\/+$/g, "");
+	const destinationPath = normalizedFolder ? `${normalizedFolder}/${filename}` : filename;
+	if (destinationPath === sourcePath) {
+		actionError = "Source and destination paths must be different.";
+		return;
+	}
+	await runAction(async (client) => {
+		await client.cms.moveFile({
+			...getSelectionInput(),
+			fromPath: sourcePath,
+			toPath: destinationPath,
+			message: `Move ${sourcePath} to ${destinationPath}`,
+		});
+		toast.success(`Moved "${sourcePath}" to "${destinationPath}"`);
+		moveFileTarget = null;
+		await refreshAll();
+	});
+}
 
 function getFileEditUrl(fileItem: {
 	path: string;
@@ -77,6 +220,7 @@ function openMoveDialog(
 		currentDir = fileItem.path.slice(0, lastSlash);
 	}
 	moveFileTarget = { path: fileItem.path, name: fileItem.name, currentDir };
+	actionError = "";
 	if (prefilledTargetFolder !== undefined) {
 		destinationFolderInput = prefilledTargetFolder;
 	} else {
@@ -216,9 +360,9 @@ onMount(() => {
   </nav>
 
   <!-- Error feedback if any -->
-  {#if form?.error || data.error}
-    <div class="card preset-tonal-error border border-error-300-700 p-4 text-xs font-semibold">
-      {form?.error ?? data.error}
+  {#if displayedError}
+    <div class="card preset-tonal-error border border-error-300-700 p-4 text-xs font-semibold" role="alert">
+      {displayedError}
     </div>
   {/if}
 
@@ -274,7 +418,10 @@ onMount(() => {
               <button
                 type="button"
                 class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
-                onclick={() => (deleteItemTarget = { type: "folder", path: folderItem.path, name: folderItem.name })}
+                onclick={() => {
+                actionError = "";
+                deleteItemTarget = { type: "folder", path: folderItem.path, name: folderItem.name };
+              }}
               >
                 <Trash2 size={14} />
               </button>
@@ -341,7 +488,10 @@ onMount(() => {
                 class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                 title="Delete file"
                 aria-label={`Delete file ${fileItem.name}`}
-                onclick={() => (deleteItemTarget = { type: "file", path: fileItem.path, name: fileItem.name })}
+                onclick={() => {
+                  actionError = "";
+                  deleteItemTarget = { type: "file", path: fileItem.path, name: fileItem.name };
+                }}
               >
                 <Trash2 size={14} />
               </button>
@@ -355,259 +505,295 @@ onMount(() => {
 </div>
 
 <!-- Create Folder Dialog -->
-<Dialog open={createFolderOpen} onOpenChange={(details) => (createFolderOpen = details.open)}>
-  <Portal>
-    <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-    <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
-        <form method="POST" action={`?/createFolder${query ? `&${query}` : ""}`} class="space-y-4">
-          <header class="flex items-start justify-between gap-4">
-            <div class="space-y-1">
-              <Dialog.Title class="text-lg font-bold">Create New Folder</Dialog.Title>
-              <Dialog.Description class="text-sm opacity-75">
-                Add a folder inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
-              </Dialog.Description>
-            </div>
-            <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
-              <XIcon class="size-4" />
-            </Dialog.CloseTrigger>
-          </header>
-          <label class="label">
-            <span class="label-text">Folder Name</span>
-            <input
-              id="folder-name"
-              name="name"
-              class="input"
-              placeholder="e.g. docs or blog"
-              required
-              autocomplete="off"
-            />
-          </label>
-          <footer class="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              class="btn preset-outlined-surface-200-800"
-              onclick={() => (createFolderOpen = false)}
-            >
-              Cancel
-            </button>
-            <button type="submit" class="btn preset-filled">Create Folder</button>
-          </footer>
-        </form>
-      </Dialog.Content>
-    </Dialog.Positioner>
-  </Portal>
-</Dialog>
+<Dialog.Root bind:open={createFolderOpen}>
+  <Dialog.Portal>
+    <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+    <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
+      <form class="space-y-4" onsubmit={submitCreateFolder}>
+        <header class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <Dialog.Title class="text-lg font-bold">Create New Folder</Dialog.Title>
+            <Dialog.Description class="text-sm opacity-75">
+              Add a folder inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
+            </Dialog.Description>
+          </div>
+          <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+            <XIcon class="size-4" />
+          </Dialog.Close>
+        </header>
+        <Label.Root class="label" for="folder-name">
+          <span class="label-text">Folder Name</span>
+          <Input.Root
+            id="folder-name"
+            name="name"
+            class="input"
+            bind:value={folderNameInput}
+            placeholder="e.g. docs or blog"
+            required
+            autocomplete="off"
+          />
+        </Label.Root>
+        {#if actionError}
+          <p class="text-xs font-semibold text-error-500" role="alert">{actionError}</p>
+        {/if}
+        <footer class="flex justify-end gap-2 pt-2">
+          <Button.Root
+            type="button"
+            class="btn preset-outlined-surface-200-800"
+            onclick={() => (createFolderOpen = false)}
+            disabled={actionPending}
+          >
+            Cancel
+          </Button.Root>
+          <Button.Root type="submit" class="btn preset-filled gap-2" disabled={actionPending}>
+            {#if actionPending}
+              <Progress.Root
+                value={null}
+                aria-label="Creating folder"
+                class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+            {/if}
+            Create Folder
+          </Button.Root>
+        </footer>
+      </form>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 
 <!-- Create File Dialog -->
-<Dialog open={createFileOpen} onOpenChange={(details) => (createFileOpen = details.open)}>
-  <Portal>
-    <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-    <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
-        <form method="POST" action={`?/createFile${query ? `&${query}` : ""}`} class="space-y-4">
-          <header class="flex items-start justify-between gap-4">
-            <div class="space-y-1">
-              <Dialog.Title class="text-lg font-bold">Create New File</Dialog.Title>
-              <Dialog.Description class="text-sm opacity-75">
-                Create a file inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
-              </Dialog.Description>
-            </div>
-            <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
-              <XIcon class="size-4" />
-            </Dialog.CloseTrigger>
-          </header>
-          <label class="label">
-            <span class="label-text">File Name</span>
-            <input
-              id="file-name"
-              name="filename"
-              class="input"
-              placeholder="e.g. post.md, config.json, or guide.mdx"
-              required
-              autocomplete="off"
-            />
-          </label>
-          <footer class="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              class="btn preset-outlined-surface-200-800"
-              onclick={() => (createFileOpen = false)}
-            >
-              Cancel
-            </button>
-            <button type="submit" class="btn preset-filled">Create File</button>
-          </footer>
-        </form>
-      </Dialog.Content>
-    </Dialog.Positioner>
-  </Portal>
-</Dialog>
+<Dialog.Root bind:open={createFileOpen}>
+  <Dialog.Portal>
+    <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+    <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
+      <form class="space-y-4" onsubmit={submitCreateFile}>
+        <header class="flex items-start justify-between gap-4">
+          <div class="space-y-1">
+            <Dialog.Title class="text-lg font-bold">Create New File</Dialog.Title>
+            <Dialog.Description class="text-sm opacity-75">
+              Create a file inside <span class="font-mono text-surface-950-50">{currentPath || "/"}</span>.
+            </Dialog.Description>
+          </div>
+          <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+            <XIcon class="size-4" />
+          </Dialog.Close>
+        </header>
+        <Label.Root class="label" for="file-name">
+          <span class="label-text">File Name</span>
+          <Input.Root
+            id="file-name"
+            name="filename"
+            class="input"
+            bind:value={fileNameInput}
+            placeholder="e.g. post.md, config.json, or guide.mdx"
+            required
+            autocomplete="off"
+          />
+        </Label.Root>
+        {#if actionError}
+          <p class="text-xs font-semibold text-error-500" role="alert">{actionError}</p>
+        {/if}
+        <footer class="flex justify-end gap-2 pt-2">
+          <Button.Root
+            type="button"
+            class="btn preset-outlined-surface-200-800"
+            onclick={() => (createFileOpen = false)}
+            disabled={actionPending}
+          >
+            Cancel
+          </Button.Root>
+          <Button.Root type="submit" class="btn preset-filled gap-2" disabled={actionPending}>
+            {#if actionPending}
+              <Progress.Root
+                value={null}
+                aria-label="Creating file"
+                class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+              />
+            {/if}
+            Create File
+          </Button.Root>
+        </footer>
+      </form>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 
 <!-- Delete Confirmation Dialog -->
 {#if deleteItemTarget}
-  <Dialog
+  <Dialog.Root
     open={true}
-    onOpenChange={(details) => {
-      if (!details.open) deleteItemTarget = null;
+    onOpenChange={(isOpen) => {
+      if (!isOpen) deleteItemTarget = null;
     }}
   >
-    <Portal>
-      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
-          <form
-            method="POST"
-            action={deleteItemTarget.type === "file" ? `?/deleteFile${query ? `&${query}` : ""}` : `?/deleteFolder${query ? `&${query}` : ""}`}
-            class="space-y-4"
-          >
-            <input
-              type="hidden"
-              name={deleteItemTarget.type === "file" ? "filePath" : "folderPath"}
-              value={deleteItemTarget.path}
-            />
-            <header class="flex items-start justify-between gap-4">
-              <div class="space-y-1">
-                <Dialog.Title class="text-lg font-bold">
-                  Delete {deleteItemTarget.type === "file" ? "File" : "Folder"}
-                </Dialog.Title>
-                <Dialog.Description class="text-sm opacity-75">
-                  Are you sure you want to delete <span class="font-mono font-bold text-surface-950-50">{deleteItemTarget.name}</span>?
-                  This will create a commit removing it from GitHub.
-                </Dialog.Description>
-              </div>
-              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
-                <XIcon class="size-4" />
-              </Dialog.CloseTrigger>
-            </header>
-            <footer class="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                class="btn preset-outlined-surface-200-800"
-                onclick={() => (deleteItemTarget = null)}
-              >
-                Cancel
-              </button>
-              <button type="submit" class="btn preset-filled-error-500">Confirm Delete</button>
-            </footer>
-          </form>
-        </Dialog.Content>
-      </Dialog.Positioner>
-    </Portal>
-  </Dialog>
+    <Dialog.Portal>
+      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
+        <form class="space-y-4" onsubmit={submitDeleteItem}>
+          <header class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <Dialog.Title class="text-lg font-bold">
+                Delete {deleteItemTarget.type === "file" ? "File" : "Folder"}
+              </Dialog.Title>
+              <Dialog.Description class="text-sm opacity-75">
+                Are you sure you want to delete <span class="font-mono font-bold text-surface-950-50">{deleteItemTarget.name}</span>?
+                This will create a commit removing it from GitHub.
+              </Dialog.Description>
+            </div>
+            <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+              <XIcon class="size-4" />
+            </Dialog.Close>
+          </header>
+          {#if actionError}
+            <p class="text-xs font-semibold text-error-500" role="alert">{actionError}</p>
+          {/if}
+          <footer class="flex justify-end gap-2 pt-2">
+            <Button.Root
+              type="button"
+              class="btn preset-outlined-surface-200-800"
+              onclick={() => (deleteItemTarget = null)}
+              disabled={actionPending}
+            >
+              Cancel
+            </Button.Root>
+            <Button.Root type="submit" class="btn preset-filled-error-500 gap-2" disabled={actionPending}>
+              {#if actionPending}
+                <Progress.Root
+                  value={null}
+                  aria-label="Deleting"
+                  class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+                />
+              {/if}
+              Confirm Delete
+            </Button.Root>
+          </footer>
+        </form>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
 {/if}
 
 <!-- Move File Dialog -->
 {#if moveFileTarget}
-  <Dialog
+  <Dialog.Root
     open={true}
-    onOpenChange={(details) => {
-      if (!details.open) moveFileTarget = null;
+    onOpenChange={(isOpen) => {
+      if (!isOpen) moveFileTarget = null;
     }}
   >
-    <Portal>
-      <Dialog.Backdrop class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
-      <Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 w-full max-w-md p-6 shadow-xl">
-          <form method="POST" action={`?/moveFile${query ? `&${query}` : ""}`} class="space-y-4">
-            <input type="hidden" name="sourcePath" value={moveFileTarget.path} />
-            <header class="flex items-start justify-between gap-4">
-              <div class="space-y-1">
-                <Dialog.Title class="text-lg font-bold">Move File</Dialog.Title>
-                <Dialog.Description class="text-sm opacity-75">
-                  Move <span class="font-mono font-bold text-surface-950-50">{moveFileTarget.name}</span> to another folder.
-                </Dialog.Description>
+    <Dialog.Portal>
+      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
+      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl">
+        <form class="space-y-4" onsubmit={submitMoveFile}>
+          <header class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <Dialog.Title class="text-lg font-bold">Move File</Dialog.Title>
+              <Dialog.Description class="text-sm opacity-75">
+                Move <span class="font-mono font-bold text-surface-950-50">{moveFileTarget.name}</span> to another folder.
+              </Dialog.Description>
+            </div>
+            <Dialog.Close class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
+              <XIcon class="size-4" />
+            </Dialog.Close>
+          </header>
+          <div class="space-y-3 py-2">
+            <div class="card preset-tonal p-3 text-xs space-y-1">
+              <div class="opacity-70">Current location:</div>
+              <div class="font-mono font-semibold truncate">
+                {#if moveFileTarget.currentDir}
+                  {moveFileTarget.currentDir}
+                {:else}
+                  / (Root)
+                {/if}
               </div>
-              <Dialog.CloseTrigger class="btn-icon hover:preset-tonal shrink-0" aria-label="Close">
-                <XIcon class="size-4" />
-              </Dialog.CloseTrigger>
-            </header>
-            <div class="space-y-3 py-2">
-              <div class="card preset-tonal p-3 text-xs space-y-1">
-                <div class="opacity-70">Current location:</div>
-                <div class="font-mono font-semibold truncate">
-                  {#if moveFileTarget.currentDir}
-                    {moveFileTarget.currentDir}
-                  {:else}
-                    / (Root)
-                  {/if}
-                </div>
-              </div>
-
-              <label class="label">
-                <span class="label-text">Destination Folder</span>
-                <input
-                  id="destination-folder"
-                  name="destinationFolder"
-                  class="input"
-                  bind:value={destinationFolderInput}
-                  placeholder="e.g. content/posts or leave blank for root"
-                  autocomplete="off"
-                />
-              </label>
-
-              {#if folders.length > 0 || parentPath !== null || moveFileTarget.currentDir}
-                <div class="space-y-1">
-                  <span class="label-text">Quick select folder:</span>
-                  <div class="flex flex-wrap gap-1.5 pt-1">
-                    {#if moveFileTarget.currentDir}
-                      <button
-                        type="button"
-                        class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
-                        onclick={() => (destinationFolderInput = "")}
-                      >
-                        / (Root)
-                      </button>
-                    {/if}
-                    {#if parentPath !== null && parentPath !== moveFileTarget.currentDir}
-                      <button
-                        type="button"
-                        class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
-                        onclick={() => (destinationFolderInput = parentPath)}
-                      >
-                        .. ({#if parentPath}{parentPath}{:else}Root{/if})
-                      </button>
-                    {/if}
-                    {#each folders as fItem}
-                      <button
-                        type="button"
-                        class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
-                        onclick={() => (destinationFolderInput = fItem.path)}
-                      >
-                        {fItem.name}
-                      </button>
-                    {/each}
-                  </div>
-                </div>
-              {/if}
-
-              <label class="label">
-                <span class="label-text">Filename</span>
-                <input
-                  id="new-filename"
-                  name="newFilename"
-                  class="input"
-                  bind:value={newFilenameInput}
-                  required
-                  autocomplete="off"
-                />
-              </label>
             </div>
 
-            <footer class="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                class="btn preset-outlined-surface-200-800"
-                onclick={() => (moveFileTarget = null)}
-              >
-                Cancel
-              </button>
-              <button type="submit" class="btn preset-filled">Move File</button>
-            </footer>
-          </form>
-        </Dialog.Content>
-      </Dialog.Positioner>
-    </Portal>
-  </Dialog>
+            <Label.Root class="label" for="destination-folder">
+              <span class="label-text">Destination Folder</span>
+              <Input.Root
+                id="destination-folder"
+                name="destinationFolder"
+                class="input"
+                bind:value={destinationFolderInput}
+                placeholder="e.g. content/posts or leave blank for root"
+                autocomplete="off"
+              />
+            </Label.Root>
+
+            {#if folders.length > 0 || parentPath !== null || moveFileTarget.currentDir}
+              <div class="space-y-1">
+                <span class="label-text">Quick select folder:</span>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  {#if moveFileTarget.currentDir}
+                    <Button.Root
+                      type="button"
+                      class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
+                      onclick={() => (destinationFolderInput = "")}
+                    >
+                      / (Root)
+                    </Button.Root>
+                  {/if}
+                  {#if parentPath !== null && parentPath !== moveFileTarget.currentDir}
+                    <Button.Root
+                      type="button"
+                      class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
+                      onclick={() => (destinationFolderInput = parentPath)}
+                    >
+                      .. ({#if parentPath}{parentPath}{:else}Root{/if})
+                    </Button.Root>
+                  {/if}
+                  {#each folders as fItem}
+                    <Button.Root
+                      type="button"
+                      class="btn btn-xs preset-outlined-surface-200-800 font-mono hover:preset-tonal"
+                      onclick={() => (destinationFolderInput = fItem.path)}
+                    >
+                      {fItem.name}
+                    </Button.Root>
+                  {/each}
+                </div>
+              </div>
+            {/if}
+
+            <Label.Root class="label" for="new-filename">
+              <span class="label-text">Filename</span>
+              <Input.Root
+                id="new-filename"
+                name="newFilename"
+                class="input"
+                bind:value={newFilenameInput}
+                required
+                autocomplete="off"
+              />
+            </Label.Root>
+          </div>
+
+          {#if actionError}
+            <p class="text-xs font-semibold text-error-500" role="alert">{actionError}</p>
+          {/if}
+          <footer class="flex justify-end gap-2 pt-2">
+            <Button.Root
+              type="button"
+              class="btn preset-outlined-surface-200-800"
+              onclick={() => (moveFileTarget = null)}
+              disabled={actionPending}
+            >
+              Cancel
+            </Button.Root>
+            <Button.Root type="submit" class="btn preset-filled gap-2" disabled={actionPending}>
+              {#if actionPending}
+                <Progress.Root
+                  value={null}
+                  aria-label="Moving file"
+                  class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+                />
+              {/if}
+              Move File
+            </Button.Root>
+          </footer>
+        </form>
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
 {/if}
 

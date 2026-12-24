@@ -1,11 +1,12 @@
 <script lang="ts">
 import Calendar from "@lucide/svelte/icons/calendar";
+import Check from "@lucide/svelte/icons/check";
 import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
-import { Button } from "bits-ui";
+import { Button, Checkbox, Collapsible, Label, Select } from "bits-ui";
 import { toast } from "svelte-sonner";
 
 import type {
@@ -23,6 +24,14 @@ let { rows = $bindable([]), onchange, hiddenKeys = [] }: Props = $props();
 
 let isCollapsed = $state(false);
 let newTagInputs = $state<Record<string, string>>({});
+
+const FRONTMATTER_TYPE_ITEMS: { value: FrontmatterType; label: string }[] = [
+	{ value: "string", label: "string" },
+	{ value: "number", label: "number" },
+	{ value: "boolean", label: "boolean" },
+	{ value: "array", label: "array" },
+	{ value: "complex value", label: "complex value" },
+];
 
 function isHiddenKey(keyName: string): boolean {
 	const normalized = keyName.trim().toLowerCase();
@@ -228,13 +237,15 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
 }
 </script>
 
-<div class="space-y-3 font-sans">
+<Collapsible.Root
+  open={!isCollapsed}
+  onOpenChange={(open) => (isCollapsed = !open)}
+  class="space-y-3 font-sans"
+>
   <div class="flex items-center justify-between">
-    <button
+    <Collapsible.Trigger
       type="button"
       class="group inline-flex items-center gap-2 py-1 text-xs font-bold tracking-wider uppercase text-surface-700-300 hover:text-surface-950-50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-500 rounded"
-      onclick={() => (isCollapsed = !isCollapsed)}
-      aria-expanded={!isCollapsed}
     >
       {#if isCollapsed}
         <ChevronRight size={14} class="text-surface-700-300 group-hover:text-surface-950-50 transition-colors" />
@@ -242,11 +253,10 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
         <ChevronDown size={14} class="text-surface-700-300 group-hover:text-surface-950-50 transition-colors" />
       {/if}
       <span>FRONTMATTER ({visibleRows.length})</span>
-    </button>
+    </Collapsible.Trigger>
   </div>
 
-  {#if !isCollapsed}
-    <div class="space-y-2.5">
+  <Collapsible.Content class="space-y-2.5">
       {#each visibleRows as row (row.id)}
         {const duplicate = $derived(isDuplicateKey(row.id, row.key))}
         {const isDateKey = $derived(row.key.trim().toLowerCase() === "date")}
@@ -265,24 +275,50 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
               <p class="mt-1 text-[10px] text-error-500">Duplicate key name</p>
             {/if}
           </div>
-          <div class="relative w-full sm:w-40 sm:shrink-0">
-            <select
+          <div class="w-full sm:w-40 sm:shrink-0">
+            <Select.Root
+              type="single"
+              items={FRONTMATTER_TYPE_ITEMS}
               value={row.type}
-              aria-label={`Type for ${row.key || "field"}`}
-              onchange={(e) => handleTypeChange(row, e.currentTarget.value as FrontmatterType)}
-              class="select field-xs h-9 appearance-none pl-2.5 pr-8 font-mono"
+              onValueChange={(nextType) =>
+                handleTypeChange(row, nextType as FrontmatterType)
+              }
             >
-              <option value="string">string</option>
-              <option value="number">number</option>
-              <option value="boolean">boolean</option>
-              <option value="array">array</option>
-              <option value="complex value">complex value</option>
-            </select>
-            <ChevronDown
-              size={14}
-              aria-hidden="true"
-              class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-surface-700-300"
-            />
+              <Select.Trigger
+                aria-label={`Type for ${row.key || "field"}`}
+                class="select field-xs flex h-9 w-full items-center justify-between gap-2 pr-2.5 pl-2.5 text-left font-mono"
+              >
+                <span class="truncate">{row.type}</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  class="shrink-0 text-surface-700-300"
+                />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content
+                  sideOffset={4}
+                  class="card bg-surface-50-950 border border-surface-200-800 z-50 w-(--bits-select-anchor-width) min-w-(--bits-select-anchor-width) p-1 shadow-xl outline-none"
+                >
+                  <Select.Viewport class="space-y-0.5">
+                    {#each FRONTMATTER_TYPE_ITEMS as option (option.value)}
+                      <Select.Item
+                        value={option.value}
+                        label={option.label}
+                        class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 font-mono text-xs outline-none select-none data-[highlighted]:preset-tonal data-[selected]:preset-tonal-primary"
+                      >
+                        {#snippet children({ selected })}
+                          <span>{option.label}</span>
+                          {#if selected}
+                            <Check size={12} class="shrink-0 text-primary-500" aria-hidden="true" />
+                          {/if}
+                        {/snippet}
+                      </Select.Item>
+                    {/each}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
           </div>
           <div class="min-w-0 flex-1">
             {#if row.type === "string"}
@@ -296,7 +332,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                   oninput={(e) => handleStringValueChange(row, e.currentTarget.value)}
                 />
                 {#if isDateKey}
-                  <button
+                  <Button.Root
                     type="button"
                     class="btn btn-sm preset-outlined-surface-200-800 h-9 shrink-0 gap-1 text-[11px]"
                     title="Set to current date and time"
@@ -304,7 +340,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                   >
                     <Calendar size={12} />
                     <span>Now</span>
-                  </button>
+                  </Button.Root>
                 {/if}
               </div>
             {:else if row.type === "number"}
@@ -317,22 +353,31 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 oninput={(e) => handleNumberValueChange(row, e.currentTarget.value)}
               />
             {:else if row.type === "boolean"}
-              <label class="flex h-9 cursor-pointer items-center gap-2 px-1">
-                <input
+              <div class="flex h-9 items-center gap-2 px-1">
+                <Checkbox.Root
                   id={`field-bool-${row.id}`}
-                  type="checkbox"
-                  class="checkbox"
                   checked={Boolean(row.value)}
-                  onchange={(e) => handleBooleanValueChange(row, e.currentTarget.checked)}
-                />
-                <span class="font-mono text-xs select-none opacity-80">
+                  onCheckedChange={(checked) => handleBooleanValueChange(row, checked)}
+                  aria-label={`Boolean value for ${row.key || "field"}`}
+                  class="flex size-4 shrink-0 items-center justify-center rounded border border-surface-400-600 bg-surface-50-950 transition-colors data-[state=checked]:border-primary-500 data-[state=checked]:bg-primary-500 data-[state=checked]:text-primary-contrast-500"
+                >
+                  {#snippet children({ checked })}
+                    {#if checked}
+                      <Check size={12} strokeWidth={2.5} aria-hidden="true" />
+                    {/if}
+                  {/snippet}
+                </Checkbox.Root>
+                <Label.Root
+                  for={`field-bool-${row.id}`}
+                  class="cursor-pointer font-mono text-xs select-none opacity-80"
+                >
                   {#if row.value}
                     true
                   {:else}
                     false
                   {/if}
-                </span>
-              </label>
+                </Label.Root>
+              </div>
             {:else if row.type === "array"}
               {const items = $derived(getArrayItems(row))}
               <div class="space-y-2 py-1">
@@ -341,7 +386,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                     {#each items as item, itemIndex (itemIndex)}
                       <span class="badge preset-tonal gap-1.5 font-mono text-xs">
                         <span>{item}</span>
-                        <button
+                        <Button.Root
                           type="button"
                           class="hover:text-error-500 transition-colors"
                           onclick={() => removeArrayItem(row, itemIndex)}
@@ -349,7 +394,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                           aria-label={`Remove ${item}`}
                         >
                           <X size={12} />
-                        </button>
+                        </Button.Root>
                       </span>
                     {/each}
                   </div>
@@ -364,13 +409,13 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                     class="input field-xs h-7 w-48 font-mono"
                     onkeydown={(e) => handleArrayKeyDown(e, row)}
                   />
-                  <button
+                  <Button.Root
                     type="button"
                     class="btn btn-xs preset-tonal"
                     onclick={() => addArrayItem(row)}
                   >
                     add item
-                  </button>
+                  </Button.Root>
                 </div>
               </div>
             {:else if row.type === "complex value"}
@@ -408,6 +453,5 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
           <span>Add field</span>
         </Button.Root>
       </div>
-    </div>
-  {/if}
-</div>
+  </Collapsible.Content>
+</Collapsible.Root>

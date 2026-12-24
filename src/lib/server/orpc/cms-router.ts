@@ -29,6 +29,7 @@ import {
   createBranch as createRepoBranch,
   listBranches as listRepoBranches,
 } from "#lib/server/github";
+import { captureServerEvent } from "#lib/server/posthog";
 import { getCmsContext } from "#lib/server/session";
 import { authedProcedure } from "./context";
 
@@ -222,7 +223,7 @@ const folderInput = z.object({
   installationId: z.number().int().positive(),
   repository: z.string().trim().min(1),
   branch: z.string().trim().optional(),
-  targetPath: z.string().trim().min(1),
+  targetPath: z.string().trim().default(""),
   name: z.string().trim().min(1),
 });
 
@@ -248,18 +249,23 @@ const dirInput = z.object({
  */
 const createFolder = authedProcedure.input(folderInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
-  return orpcTry(
+  const result = await orpcTry(
     () => createFolderAtPath(input.targetPath, input.name, ctx),
     "BAD_REQUEST",
     "Could not create folder.",
   );
+  await captureServerEvent(
+    context.session.userId,
+    input.targetPath === "" ? "collection_created" : "repository_folder_created",
+  );
+  return result;
 });
 
 /**
  * Dynamic file creation — fully modular path.
  */ const createFile = authedProcedure.input(fileInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
-  return orpcTry(
+  const result = await orpcTry(
     () =>
       createFileAtPath(input.filePath, input.content, ctx, {
         message: input.message,
@@ -267,6 +273,8 @@ const createFolder = authedProcedure.input(folderInput).handler(async ({ input, 
     "BAD_REQUEST",
     "Could not create file.",
   );
+  await captureServerEvent(context.session.userId, "repository_file_created");
+  return result;
 });
 const listDir = authedProcedure.input(dirInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
@@ -287,8 +295,9 @@ const initializeDir = authedProcedure.input(dirInput).handler(async ({ input, co
 
 const deleteFolder = authedProcedure.input(dirInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
+  let result;
   try {
-    return await deleteFolderAtPath(input.directoryPath, ctx);
+    result = await deleteFolderAtPath(input.directoryPath, ctx);
   } catch (cause) {
     if (cause instanceof FolderNotFoundError) {
       throw new ORPCError("NOT_FOUND", { message: cause.message });
@@ -298,6 +307,8 @@ const deleteFolder = authedProcedure.input(dirInput).handler(async ({ input, con
       message: "Could not delete folder.",
     });
   }
+  await captureServerEvent(context.session.userId, "repository_folder_deleted");
+  return result;
 });
 
 const treeInput = z.object({
@@ -387,11 +398,13 @@ const removeFile = authedProcedure
   .handler(async ({ input, context }) => {
     const ctx = await resolveCtx(context.session.userId, input);
     const commitMessage = input.message ?? `Delete ${input.filePath}`;
-    return orpcTry(
+    const result = await orpcTry(
       () => deleteRepoFile(input.filePath, commitMessage, ctx),
       "INTERNAL_SERVER_ERROR",
       "Could not delete file.",
     );
+    await captureServerEvent(context.session.userId, "repository_file_deleted");
+    return result;
   });
 
 const moveFileInput = z.object({

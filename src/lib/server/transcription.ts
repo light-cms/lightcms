@@ -46,10 +46,6 @@ export function isSpeechProviderConfigured(provider: SpeechProvider): boolean {
   return isAiSdkSpeechConfigured();
 }
 
-/**
- * Wit.ai is chosen by default when configured, falling back to the
- * OpenAI-compatible backend when both its API key and speech model are set.
- */
 const DEFAULT_SPEECH_PROVIDER_PRIORITY = "wit,openai-compatible";
 
 export function getDefaultSpeechProvider(): SpeechProvider | null {

@@ -8,7 +8,7 @@ import Mail from "@lucide/svelte/icons/mail";
 import Pencil from "@lucide/svelte/icons/pencil";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
-import { Avatar } from "@skeletonlabs/skeleton-svelte";
+import { Avatar, Button, Label, Separator } from "bits-ui";
 import { untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { superForm } from "sveltekit-superforms";
@@ -460,11 +460,11 @@ $effect(() => {
       <div
         class="card preset-tonal flex items-center gap-3.5 p-4"
       >
-        <Avatar class="size-10 shrink-0 rounded-xl">
+        <Avatar.Root class="size-10 shrink-0 rounded-xl">
           <Avatar.Fallback class="preset-tonal-primary font-extrabold"
             >{(data.user.name ?? data.user.email ?? "U").charAt(0).toUpperCase()}</Avatar.Fallback
           >
-        </Avatar>
+        </Avatar.Root>
         <div class="min-w-0 flex-1">
           <p
             class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"
@@ -532,7 +532,7 @@ $effect(() => {
               void createPasskey();
             }}
           >
-            <label class="label">
+            <Label.Root class="label" for="passkey-name">
               <span class="label-text font-semibold">{m.auth_passkey_name_label()}</span>
               <input
                 id="passkey-name"
@@ -544,17 +544,17 @@ $effect(() => {
                 maxlength={64}
                 disabled={isAddingPasskey}
               />
-            </label>
+            </Label.Root>
             <div class="flex items-center justify-end gap-2">
-              <button
+              <Button.Root
                 type="button"
                 class="btn btn-sm hover:preset-tonal text-xs font-semibold"
                 disabled={isAddingPasskey}
                 onclick={closePasskeyForm}
               >
                 {m.auth_cancel_passkey_name()}
-              </button>
-              <button
+              </Button.Root>
+              <Button.Root
                 type="submit"
                 class="btn btn-sm preset-filled text-xs font-semibold"
                 disabled={isAddingPasskey}
@@ -562,7 +562,7 @@ $effect(() => {
                 {isAddingPasskey
                   ? m.auth_adding_passkey()
                   : m.auth_create_passkey()}
-              </button>
+              </Button.Root>
             </div>
           </form>
         {/if}
@@ -690,7 +690,7 @@ $effect(() => {
 
       <div class="relative my-6 flex items-center justify-center">
         <div class="absolute inset-0 flex items-center">
-          <hr class="hr" />
+          <Separator.Root class="hr w-full" decorative />
         </div>
         <span
           class="relative bg-surface-100-900 px-3 text-[11px] font-semibold tracking-wider opacity-70 uppercase"
@@ -706,7 +706,7 @@ $effect(() => {
         aria-busy={$authSubmitting}
       >
         <div class="grid gap-2">
-          <label class="label-text font-semibold" for="magic-link-email">{m.auth_email_label()}</label>
+          <Label.Root class="label-text font-semibold" for="magic-link-email">{m.auth_email_label()}</Label.Root>
           <div class="field-group grid-cols-[auto_1fr]">
             <span class="label label-text preset-tonal w-auto" aria-hidden="true">
               <Mail size={16} />

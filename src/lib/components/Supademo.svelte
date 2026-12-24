@@ -1,4 +1,6 @@
 <script lang="ts">
+
+import { Button } from "bits-ui";
 import { onMount } from "svelte";
 import * as m from "#lib/i18n/messages";
 
@@ -75,7 +77,7 @@ onMount(() => {
 </script>
 
 <div class="flex flex-col items-start gap-2 sm:w-auto">
-  <button
+  <Button.Root
     type="button"
     disabled={status === "loading"}
     aria-busy={status === "loading"}
@@ -87,14 +89,17 @@ onMount(() => {
     {:else}
       {m.hero_cta_tour()}
     {/if}
-  </button>
+  </Button.Root>
 
   {#if status === "error"}
-    <p class="text-xs text-surface-700-300" role="status">
-      Guided tour script is unavailable.
-      <a href="/demo" class="anchor font-semibold">
+    <p class="flex flex-wrap items-center gap-x-1.5 text-xs text-surface-700-300" role="status">
+      <span>Guided tour script is unavailable.</span>
+      <a
+        href="/demo"
+        class="anchor inline-flex min-h-11 items-center font-semibold"
+      >
         Open the interactive editor instead
-      </a>.
+      </a>
     </p>
   {/if}
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
+import Check from "@lucide/svelte/icons/check";
 import DemoPreview from "#lib/components/DemoPreview.svelte";
 import Hero from "#lib/components/Hero.svelte";
 import LandingFaq from "#lib/components/LandingFaq.svelte";
@@ -8,13 +9,24 @@ import { Button } from "bits-ui";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 
+let setupPromptState = $state<"idle" | "copied" | "error">("idle");
+
 async function copySetupPrompt(event: MouseEvent): Promise<void> {
 	event.preventDefault();
-	const response = await fetch("/llms.txt");
-	if (!response.ok) {
-		throw new Error("Could not load the AI setup prompt.");
+	try {
+		const response = await fetch("/llms.txt");
+		if (!response.ok) {
+			setupPromptState = "error";
+			return;
+		}
+		await navigator.clipboard.writeText(await response.text());
+		setupPromptState = "copied";
+		setTimeout(() => {
+			setupPromptState = "idle";
+		}, 2200);
+	} catch {
+		setupPromptState = "error";
 	}
-	await navigator.clipboard.writeText(await response.text());
 }
 </script>
 
@@ -42,11 +54,17 @@ async function copySetupPrompt(event: MouseEvent): Promise<void> {
           <ArrowRight size={16} aria-hidden="true" />
         </Button.Root>
         <Button.Root
-          class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
+          type="button"
+          class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full gap-1.5 px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
           aria-label="Copy AI setup prompt"
           onclick={copySetupPrompt}
         >
-          <span>Copy AI setup prompt</span>
+          {#if setupPromptState === "copied"}
+            <Check size={15} aria-hidden="true" />
+            <span>Copied setup prompt</span>
+          {:else}
+            <span>Copy AI setup prompt</span>
+          {/if}
         </Button.Root>
         <Button.Root
           class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
@@ -56,6 +74,15 @@ async function copySetupPrompt(event: MouseEvent): Promise<void> {
         </Button.Root>
         <Supademo />
       </div>
+
+      {#if setupPromptState === "error"}
+        <p class="text-xs text-surface-700-300" role="status">
+          Clipboard access is unavailable.
+          <a href="/llms.txt" class="anchor inline-flex min-h-11 items-center font-semibold">
+            Open llms.txt directly
+          </a>
+        </p>
+      {/if}
     </div>
 
     <div class="space-y-6">

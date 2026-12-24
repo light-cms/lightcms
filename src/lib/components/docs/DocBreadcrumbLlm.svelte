@@ -5,7 +5,7 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Copy from "@lucide/svelte/icons/copy";
 import FileCode from "@lucide/svelte/icons/file-code";
 import Link from "@lucide/svelte/icons/link";
-import { Menu, Portal } from "@skeletonlabs/skeleton-svelte";
+import { DropdownMenu } from "bits-ui";
 import { toast } from "svelte-sonner";
 import * as m from "#lib/i18n/messages";
 
@@ -71,44 +71,50 @@ function handleActionSelect(value: string): void {
 		<span class="font-semibold text-surface-950-50">{title}</span>
 	</nav>
 
-	<Menu
-		positioning={{ placement: "bottom-end" }}
-		onSelect={(details) => handleActionSelect(details.value)}
-	>
-		<Menu.Trigger
+	<DropdownMenu.Root>
+		<DropdownMenu.Trigger
 			class="btn btn-xs preset-outlined-surface-200-800 h-7 gap-1.5 px-2.5 font-mono font-semibold shadow-xs hover:preset-tonal"
 		>
 			<FileCode size={13} class="text-primary-600-400" />
 			<span>LLM</span>
 			<ChevronDown size={12} class="opacity-70" />
-		</Menu.Trigger>
-		<Portal>
-			<Menu.Positioner class="z-50">
-				<Menu.Content class="w-56 font-sans">
-					<Menu.ItemGroup>
-						<Menu.ItemGroupLabel class="font-mono text-[10px] uppercase tracking-wider">
-							{m.docs_llm_actions()}
-						</Menu.ItemGroupLabel>
-						<Menu.Item value="copy-llm">
-							<span class="flex items-center gap-2 text-xs">
-								{#if copied}
-									<Check size={14} class="text-success-500" />
-									<span class="font-semibold text-success-500">{m.docs_copied()}</span>
-								{:else}
-									<Copy size={14} class="opacity-70" />
-									<span>{m.docs_copy_llm()}</span>
-								{/if}
-							</span>
-						</Menu.Item>
-						<Menu.Item value="copy-link">
-							<span class="flex items-center gap-2 text-xs">
-								<Link size={14} class="opacity-70" />
-								<span>{m.docs_copy_link()}</span>
-							</span>
-						</Menu.Item>
-					</Menu.ItemGroup>
-				</Menu.Content>
-			</Menu.Positioner>
-		</Portal>
-	</Menu>
+		</DropdownMenu.Trigger>
+		<DropdownMenu.Portal>
+			<DropdownMenu.Content
+				side="bottom"
+				align="end"
+				sideOffset={4}
+				class="card bg-surface-50-950 border border-surface-200-800 z-50 w-56 p-1 font-sans shadow-xl outline-none"
+			>
+				<DropdownMenu.Group>
+					<DropdownMenu.GroupHeading class="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider opacity-70">
+						{m.docs_llm_actions()}
+					</DropdownMenu.GroupHeading>
+					<DropdownMenu.Item
+						onSelect={() => handleActionSelect("copy-llm")}
+						class="flex cursor-pointer items-center rounded px-2 py-1.5 data-[highlighted]:preset-tonal"
+					>
+						<span class="flex items-center gap-2 text-xs">
+							{#if copied}
+								<Check size={14} class="text-success-500" />
+								<span class="font-semibold text-success-500">{m.docs_copied()}</span>
+							{:else}
+								<Copy size={14} class="opacity-70" />
+								<span>{m.docs_copy_llm()}</span>
+							{/if}
+						</span>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item
+						onSelect={() => handleActionSelect("copy-link")}
+						class="flex cursor-pointer items-center rounded px-2 py-1.5 data-[highlighted]:preset-tonal"
+					>
+						<span class="flex items-center gap-2 text-xs">
+							<Link size={14} class="opacity-70" />
+							<span>{m.docs_copy_link()}</span>
+						</span>
+					</DropdownMenu.Item>
+				</DropdownMenu.Group>
+			</DropdownMenu.Content>
+		</DropdownMenu.Portal>
+	</DropdownMenu.Root>
 </div>

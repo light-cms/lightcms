@@ -1,7 +1,7 @@
 <script lang="ts">
 import Check from "@lucide/svelte/icons/check";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
-import { Progress } from "@skeletonlabs/skeleton-svelte";
+import { Progress } from "bits-ui";
 import * as m from "#lib/i18n/messages";
 import { timeAgo } from "#lib/utils/time-ago";
 
@@ -18,12 +18,11 @@ let {
 
 {#if saving}
   <span class="flex items-center gap-1.5 text-sm font-medium text-primary-600-400">
-    <Progress class="w-fit items-center" value={null}>
-      <Progress.Circle class="[--size:--spacing(4)] [--thickness:2px]">
-        <Progress.CircleTrack />
-        <Progress.CircleRange />
-      </Progress.Circle>
-    </Progress>
+    <Progress.Root
+      value={null}
+      aria-label={m.status_saving()}
+      class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+    />
     <span class="hidden sm:inline">{m.status_saving()}</span>
   </span>
 {:else if hasUnsavedChanges}

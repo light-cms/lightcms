@@ -14,23 +14,12 @@ function firstNonEmptyValue(...values: Array<string | undefined>): string | unde
   return undefined;
 }
 
-export function resolveAiConfig(): ResolvedAiConfig | null {
+export function resolveAiConfig(): ResolvedAiConfig {
   const apiKey = firstNonEmptyValue(process.env.OPEN_AI_APIKEY!);
-  if (!apiKey) {
-    return null;
-  }
-
   const model = firstNonEmptyValue(process.env.OPEN_AI_MODEL!);
-  if (!model) {
-    return null;
-  }
-
   let baseURL = firstNonEmptyValue(process.env.OPEN_AI_ENDPOINT!);
   if (baseURL) {
     baseURL = baseURL.replace(/\/+$/, "");
-    if (baseURL.length === 0) {
-      baseURL = undefined;
-    }
   }
 
   return {

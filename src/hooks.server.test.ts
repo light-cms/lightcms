@@ -178,6 +178,25 @@ describe("hooks.server", () => {
     });
   });
 
+  it("ignores expected app and framework errors in handleError", async () => {
+    const event = createEvent("https://lightcms.example/missing");
+
+    const appResult = await handleError({
+      kind: "app",
+      error: { status: 404, message: "Not Found" },
+      event,
+    });
+    const frameworkResult = await handleError({
+      kind: "framework",
+      error: { status: 404, message: "Not Found" },
+      event,
+    });
+
+    expect(appResult).toBeUndefined();
+    expect(frameworkResult).toBeUndefined();
+    expect(captureExceptionImmediateMock).not.toHaveBeenCalled();
+  });
+
   it("allows origin-less form POST requests to OAuth2 token endpoints", async () => {
     const event = createEvent(
       "https://www.lightcms.me/api/auth/oauth2/token",

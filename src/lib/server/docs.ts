@@ -116,6 +116,10 @@ function toSection(frontmatter: Record<string, unknown>, slug: string): string {
   if (typeof frontmatter.section === "string" && frontmatter.section.trim().length > 0) {
     return frontmatter.section.trim();
   }
+  if (slug === "index" || slug === "introduction") {
+    return "Get Started";
+  }
+  return "Guides";
 }
 
 function toBadge(frontmatter: Record<string, unknown>): string | null {

@@ -3,7 +3,6 @@ import Check from "@lucide/svelte/icons/check";
 import Monitor from "@lucide/svelte/icons/monitor";
 import Moon from "@lucide/svelte/icons/moon";
 import Sun from "@lucide/svelte/icons/sun";
-import { Menu, Portal } from "@skeletonlabs/skeleton-svelte";
 import {
 	mode,
 	resetMode,
@@ -12,6 +11,15 @@ import {
 	theme,
 	userPrefersMode,
 } from "mode-watcher";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#lib/components/ui/dropdown-menu";
 import * as m from "#lib/i18n/messages";
 import type { ModePreference } from "#lib/themes";
 import {
@@ -51,29 +59,13 @@ function isActiveTheme(id: string): boolean {
 	return activeThemeId === id;
 }
 
-function handleMenuSelect(value: string): void {
-	if (value.startsWith("mode:")) {
-		const next = value.slice("mode:".length);
-		if (next === "light" || next === "dark" || next === "system") {
-			selectModePreference(next);
-		}
-		return;
-	}
-	if (value.startsWith("theme:")) {
-		selectTheme(value.slice("theme:".length));
-	}
-}
-
 const triggerLabel = $derived(
 	`Appearance: ${activeTheme.label}, ${preferredMode} mode`,
 );
 </script>
 
-<Menu
-	positioning={{ placement: "bottom-end" }}
-	onSelect={(details) => handleMenuSelect(details.value)}
->
-	<Menu.Trigger
+<DropdownMenu>
+	<DropdownMenuTrigger
 		aria-label={triggerLabel}
 		title="Change appearance"
 		class="btn btn-sm min-h-11 min-w-11 gap-2 text-xs font-semibold hover:preset-tonal"
@@ -88,61 +80,73 @@ const triggerLabel = $derived(
 			{/if}
 		</span>
 		<span class="max-w-24 truncate capitalize">{activeTheme.label}</span>
-	</Menu.Trigger>
-	<Portal>
-		<Menu.Positioner class="z-50">
-			<Menu.Content class="max-h-96 w-60 overflow-y-auto">
-				<Menu.ItemGroup>
-					<Menu.ItemGroupLabel>{m.mode_label()}</Menu.ItemGroupLabel>
-					<Menu.Item value="mode:light">
-						<span class="flex flex-1 items-center gap-2 text-xs">
-							<Sun size={14} aria-hidden="true" />
-							<span>{m.mode_light()}</span>
-						</span>
-						{#if isPreferred("light")}
-							<Check size={14} aria-hidden="true" />
-						{/if}
-					</Menu.Item>
-					<Menu.Item value="mode:dark">
-						<span class="flex flex-1 items-center gap-2 text-xs">
-							<Moon size={14} aria-hidden="true" />
-							<span>{m.mode_dark()}</span>
-						</span>
-						{#if isPreferred("dark")}
-							<Check size={14} aria-hidden="true" />
-						{/if}
-					</Menu.Item>
-					<Menu.Item value="mode:system">
-						<span class="flex flex-1 items-center gap-2 text-xs">
-							<Monitor size={14} aria-hidden="true" />
-							<span>{m.mode_system()}</span>
-						</span>
-						{#if isPreferred("system")}
-							<Check size={14} aria-hidden="true" />
-						{/if}
-					</Menu.Item>
-				</Menu.ItemGroup>
-				<Menu.Separator />
-				<Menu.ItemGroup>
-					<Menu.ItemGroupLabel>{m.theme_label()}</Menu.ItemGroupLabel>
-					{#each APP_THEMES as item (item.id)}
-						<Menu.Item value={`theme:${item.id}`} title={item.description}>
-							<span class="flex min-w-0 flex-1 items-center gap-2 text-xs">
-								<span
-									class="size-3 shrink-0 rounded-full border border-surface-300-700"
-									style="background-color: var(--color-primary-500)"
-									data-theme={item.id}
-									aria-hidden="true"
-								></span>
-								<span class="truncate">{item.label}</span>
-							</span>
-							{#if isActiveTheme(item.id)}
-								<Check size={14} aria-hidden="true" />
-							{/if}
-						</Menu.Item>
-					{/each}
-				</Menu.ItemGroup>
-			</Menu.Content>
-		</Menu.Positioner>
-	</Portal>
-</Menu>
+	</DropdownMenuTrigger>
+	<DropdownMenuContent
+		align="end"
+		class="max-h-96 w-60 overflow-y-auto border border-border bg-popover p-1.5 text-popover-foreground shadow-xl"
+	>
+		<DropdownMenuGroup>
+			<DropdownMenuLabel>{m.mode_label()}</DropdownMenuLabel>
+			<DropdownMenuItem
+				onSelect={() => selectModePreference("light")}
+				class="cursor-pointer justify-between text-xs"
+			>
+				<span class="flex items-center gap-2">
+					<Sun size={14} aria-hidden="true" />
+					<span>{m.mode_light()}</span>
+				</span>
+				{#if isPreferred("light")}
+					<Check size={14} aria-hidden="true" />
+				{/if}
+			</DropdownMenuItem>
+			<DropdownMenuItem
+				onSelect={() => selectModePreference("dark")}
+				class="cursor-pointer justify-between text-xs"
+			>
+				<span class="flex items-center gap-2">
+					<Moon size={14} aria-hidden="true" />
+					<span>{m.mode_dark()}</span>
+				</span>
+				{#if isPreferred("dark")}
+					<Check size={14} aria-hidden="true" />
+				{/if}
+			</DropdownMenuItem>
+			<DropdownMenuItem
+				onSelect={() => selectModePreference("system")}
+				class="cursor-pointer justify-between text-xs"
+			>
+				<span class="flex items-center gap-2">
+					<Monitor size={14} aria-hidden="true" />
+					<span>{m.mode_system()}</span>
+				</span>
+				{#if isPreferred("system")}
+					<Check size={14} aria-hidden="true" />
+				{/if}
+			</DropdownMenuItem>
+		</DropdownMenuGroup>
+		<DropdownMenuSeparator />
+		<DropdownMenuGroup>
+			<DropdownMenuLabel>{m.theme_label()}</DropdownMenuLabel>
+			{#each APP_THEMES as item (item.id)}
+				<DropdownMenuItem
+					onSelect={() => selectTheme(item.id)}
+					title={item.description}
+					class="cursor-pointer justify-between text-xs"
+				>
+					<span class="flex min-w-0 flex-1 items-center gap-2">
+						<span
+							class="size-3 shrink-0 rounded-full border border-surface-300-700"
+							style="background-color: var(--color-primary-500)"
+							data-theme={item.id}
+							aria-hidden="true"
+						></span>
+						<span class="truncate">{item.label}</span>
+					</span>
+					{#if isActiveTheme(item.id)}
+						<Check size={14} aria-hidden="true" />
+					{/if}
+				</DropdownMenuItem>
+			{/each}
+		</DropdownMenuGroup>
+	</DropdownMenuContent>
+</DropdownMenu>

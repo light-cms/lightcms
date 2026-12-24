@@ -2,6 +2,7 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import Copy from "@lucide/svelte/icons/copy";
+import { Separator } from "bits-ui";
 import { onMount } from "svelte";
 import { DocsBlogBanner } from "#lib/components/custom";
 import { DocBreadcrumbLlm } from "#lib/components/docs";
@@ -93,14 +94,14 @@ onMount(() => {
 			{/if}
 		</div>
 
-		<hr class="hr my-6" />
+		<Separator.Root class="hr my-6" decorative />
 	</header>
 	<!-- Prose Markdown Content -->
 	<div class="docs-article">
 		{@html data.content}
 	</div>
 
-	<hr class="hr my-10" />
+	<Separator.Root class="hr my-10" decorative />
 
 	<!-- Next / Previous Guides Navigation -->
 	<nav

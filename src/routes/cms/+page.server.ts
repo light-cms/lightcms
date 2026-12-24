@@ -1,20 +1,19 @@
-import { fail, redirect } from "@sveltejs/kit";
-import { createFolderAtPath, listDirectory, resolveRepository } from "#lib/server/cms";
-import { getCmsQuery, getCmsSelection, tryGetCmsSelection } from "#lib/server/cms-context";
-import { assertCollectionName, getCollection, type LightCmsCollection } from "#lib/server/config";
+import { redirect } from "@sveltejs/kit";
+import { listDirectory, resolveRepository } from "#lib/server/cms";
+import { getCmsQuery, tryGetCmsSelection } from "#lib/server/cms-context";
+import { getCollection, type LightCmsCollection } from "#lib/server/config";
 import {
   isGitHubStatus,
   listBranches as listRepoBranches,
   listRepositories,
 } from "#lib/server/github";
-import { captureServerEvent } from "#lib/server/posthog";
 import {
   getCmsContext,
   listGitHubInstallations,
   removeStaleInstallation,
 } from "#lib/server/session";
 import { fetchTemplates, type TemplatesResult } from "#lib/templates";
-import type { Actions, PageServerLoad } from "./$types";
+import type { PageServerLoad } from "./$types";
 
 const TEMPLATE_OWNER = "light-cms";
 const serverFetch = globalThis.fetch;
@@ -159,53 +158,4 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       href: `/cms/${encodeURIComponent(collection.name)}?${query}`,
     })),
   };
-};
-
-export const actions: Actions = {
-  createCollection: async ({ locals, request, url }) => {
-    if (!locals.session) throw redirect(302, "/auth");
-
-    const selection = getCmsSelection(url);
-    if (!selection) return fail(400, { error: "No repository selected." });
-
-    const formData = await request.formData();
-    const rawName = formData.get("name");
-    const name = typeof rawName === "string" ? rawName.trim() : "";
-
-    if (!name) {
-      return fail(400, { error: "Folder name is required." });
-    }
-
-    let cleanName: string;
-    try {
-      cleanName = assertCollectionName(name);
-    } catch {
-      return fail(400, {
-        error: "Folder name must contain valid alphanumeric characters.",
-      });
-    }
-
-    try {
-      const context = await getCmsContext(
-        locals.session.userId,
-        selection.installationId,
-        selection.repository,
-        selection.branch,
-      );
-      await createFolderAtPath("", cleanName, {
-        client: context.client,
-        repository: selection.repository,
-        branch: selection.branch,
-      });
-    } catch (cause) {
-      return fail(400, {
-        error: cause instanceof Error ? cause.message : "Could not create collection folder.",
-      });
-    }
-
-    await captureServerEvent(locals.session.userId, "collection_created");
-
-    const query = getCmsQuery(selection);
-    throw redirect(303, `/cms/${encodeURIComponent(cleanName)}?${query}`);
-  },
 };

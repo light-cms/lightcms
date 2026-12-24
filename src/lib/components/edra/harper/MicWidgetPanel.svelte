@@ -1,7 +1,10 @@
 <script lang="ts">
+import Check from "@lucide/svelte/icons/check";
+import ChevronDown from "@lucide/svelte/icons/chevron-down";
 import GripHorizontal from "@lucide/svelte/icons/grip-horizontal";
 import Loader2Icon from "@lucide/svelte/icons/loader-2";
 import MicAudioLines from "@lucide/svelte/icons/mic-audio-lines";
+import { Select } from "bits-ui";
 import { Button } from "#lib/components/ui/button/index";
 import type { DraggableWidget } from "./draggable-widget.svelte";
 import { SPEECH_PROVIDERS, type SpeechProvider } from "./speech-recognition";
@@ -30,13 +33,17 @@ let {
 
 const position = $derived(widget.position);
 
-const handleProviderChange = (event: Event) => {
-	const target = event.currentTarget;
-	if (!(target instanceof HTMLSelectElement)) {
-		return;
-	}
-	onProviderChange(target.value as SpeechProvider);
-};
+const PROVIDER_OPTIONS: { value: SpeechProvider; label: string }[] = [
+	{ value: SPEECH_PROVIDERS.wit, label: "Wit.ai" },
+	{ value: SPEECH_PROVIDERS.deepgram, label: "Deepgram" },
+	{ value: SPEECH_PROVIDERS.assemblyai, label: "AssemblyAI" },
+	{ value: SPEECH_PROVIDERS.openaiCompatible, label: "OpenAI" },
+];
+
+const selectedProviderLabel = $derived(
+	PROVIDER_OPTIONS.find((option) => option.value === selectedProvider)?.label ??
+		"Wit.ai",
+);
 </script>
 
 <div
@@ -96,18 +103,46 @@ const handleProviderChange = (event: Event) => {
 	<div
 		class="flex items-center justify-between border-t border-border/40 px-3 py-2 text-[11px] text-muted-foreground"
 	>
-		<select
+		<Select.Root
+			type="single"
+			items={PROVIDER_OPTIONS}
 			value={selectedProvider}
-			onchange={handleProviderChange}
+			onValueChange={(value) => onProviderChange(value as SpeechProvider)}
 			disabled={speech.isTranscribing}
-			class="cursor-pointer rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
-			aria-label="Speech provider"
 		>
-			<option value={SPEECH_PROVIDERS.wit}>Wit.ai</option>
-			<option value={SPEECH_PROVIDERS.deepgram}>Deepgram</option>
-			<option value={SPEECH_PROVIDERS.assemblyai}>AssemblyAI</option>
-			<option value={SPEECH_PROVIDERS.openaiCompatible}>OpenAI</option>
-		</select>
+			<Select.Trigger
+				class="inline-flex cursor-pointer items-center gap-1 rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium text-foreground transition-colors hover:bg-muted focus:outline-hidden disabled:cursor-not-allowed disabled:opacity-50"
+				aria-label="Speech provider"
+			>
+				<span>{selectedProviderLabel}</span>
+				<ChevronDown class="size-2.5 opacity-70" aria-hidden="true" />
+			</Select.Trigger>
+			<Select.Portal>
+				<Select.Content
+					side="top"
+					align="start"
+					sideOffset={4}
+					class="z-210 min-w-28 rounded-md border border-border bg-popover p-1 text-[11px] text-popover-foreground shadow-lg outline-hidden"
+				>
+					<Select.Viewport class="space-y-0.5">
+						{#each PROVIDER_OPTIONS as option (option.value)}
+							<Select.Item
+								value={option.value}
+								label={option.label}
+								class="flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1 text-[11px] outline-hidden select-none data-[highlighted]:bg-muted data-[selected]:font-semibold"
+							>
+								{#snippet children({ selected })}
+									<span>{option.label}</span>
+									{#if selected}
+										<Check class="size-3 text-primary" aria-hidden="true" />
+									{/if}
+								{/snippet}
+							</Select.Item>
+						{/each}
+					</Select.Viewport>
+				</Select.Content>
+			</Select.Portal>
+		</Select.Root>
 		<Button
 			type="button"
 			onclick={onStop}
