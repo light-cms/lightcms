@@ -14,7 +14,7 @@ export default defineConfig({
     ignorePatterns: [],
   },
   server: {
-    allowedHosts: true,
+    allowedHosts: ["*.lightcms.me"],
   },
   plugins: [
     enhancedImages(),

@@ -9,11 +9,5 @@
       "#lib/*": ["./src/lib/*"]
     }
   },
-  "include": ["src", "test", "*"],
-  "contentMappers": [
-    {
-      "package": "@sveltejs/ts-content-mapper",
-      "include": ["src/**/*"]
-    }
-  ]
+  "include": ["src", "test", "*"]
 }

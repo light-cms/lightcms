@@ -7,7 +7,7 @@ class FakeNode {
 
 class FakeElement extends FakeNode {
   constructor(
-    private readonly tagName: string,
+    // private readonly tagName: string,
     private readonly selectedSelectors: Set<string> = new Set(),
   ) {
     super();

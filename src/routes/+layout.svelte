@@ -9,7 +9,6 @@
   import Newspaper from "@lucide/svelte/icons/newspaper";
   import Trophy from "@lucide/svelte/icons/trophy";
   import X from "@lucide/svelte/icons/x";
-  import { injectSpeedInsights } from "@vercel/speed-insights/sveltekit-next";
   import { ModeWatcher } from "mode-watcher";
   import { Avatar, Button, Popover, Separator } from "bits-ui";
   import {
@@ -21,13 +20,12 @@
 	stripLocaleFromPathname,
   } from "#lib/i18n";
   import * as m from "#lib/i18n/messages";
-  import { browser, dev } from "$app/env";
+  import { browser } from "$app/env";
   import "./layout.css";
 
   import { mode } from "mode-watcher";
   import { onMount } from "svelte";
   import { Toaster } from "svelte-sonner";
-  import { injectAnalytics } from "#lib/client/vercel-analytics.svelte";
   import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
   import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
   import MetaTags from "#lib/components/custom/MetaTags.svelte";
@@ -45,10 +43,6 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
-  if (!dev) {
-    injectAnalytics({ mode: "production" });
-    injectSpeedInsights();
-  }
 let { children, data } = $props();
 
   const session = $derived(data.session);

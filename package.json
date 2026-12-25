@@ -101,8 +101,6 @@
     "@unpic/svelte": "^1.0.1",
     "@uppy/core": "^6.5.0",
     "@uppy/xhr-upload": "^6.0.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.1",
     "@zag-js/svelte": "^1.49.5",
     "@zag-js/tooltip": "^1.49.5",
     "ai": "^7.1.20",

@@ -25,7 +25,6 @@ interface MagickModule {
 const CONVERTIBLE_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
 const CONVERTIBLE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png"]);
 const DEFAULT_WEBP_QUALITY = 85;
-const MAX_WEBP_DIMENSION = 4096; // guard against giant images exhausting memory
 
 // ── WASM loader (singleton, error-resetting) ──────────────────────────────
 
@@ -126,9 +125,6 @@ export async function convertImageToWebp(
   try {
     const magick = await getMagick();
     const input = new Uint8Array(await file.arrayBuffer());
-
-    // NOTE: magick-wasm `image.write` invokes its callback synchronously,
-    // so capturing via closure assignment is safe — do not "async-ify" this.
     let output: Uint8Array | undefined;
 
     magick.ImageMagick.read(input, (image) => {
