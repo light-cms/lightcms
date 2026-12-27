@@ -3,7 +3,8 @@ import { onMount } from "svelte";
 import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { isUnderscoreFile } from "#lib/schemas/entry";
-import { buildPayloadQuery } from "#lib/utils/cms-url";
+import { buildEntryUrl } from "#lib/utils/cms-url";
+import { stripMarkdownExtension } from "#lib/utils/slug";
 import { uploadFile } from "#lib/utils/upload-file";
 import type { PageData } from "./$types";
 
@@ -30,7 +31,6 @@ const handleFileUpload = (uploadedFile: File) =>
 	});
 
 const folder = $derived(data.folder ?? "");
-const payloadQuery = $derived(buildPayloadQuery(data.query ?? "", folder));
 
 function collectionUrl(): string {
 	const params = data?.query;
@@ -40,16 +40,37 @@ function collectionUrl(): string {
 	return `/cms/${encodeURIComponent(data.collection.name)}`;
 }
 
+function getSavedUrl(savedPath: string): string {
+	const collectionPath = data.collection.path.replace(/^\/+|\/+$/g, "");
+	const cleanPath = savedPath.replace(/^\/+|\/+$/g, "");
+	const collectionPrefix = collectionPath.length > 0 ? `${collectionPath}/` : "";
+
+	if (collectionPrefix.length === 0 || cleanPath.startsWith(collectionPrefix)) {
+		const relative = cleanPath.slice(collectionPrefix.length);
+		const lastSlash = relative.lastIndexOf("/");
+		const nextFolder = lastSlash === -1 ? "" : relative.slice(0, lastSlash);
+		const savedFilename = lastSlash === -1 ? relative : relative.slice(lastSlash + 1);
+		const savedSlug = stripMarkdownExtension(savedFilename);
+		return `${buildEntryUrl(data.collection.name, data.query ?? "", savedSlug, nextFolder)}${window.location.hash}`;
+	}
+
+	return `/cms/edit/${cleanPath}${window.location.search}${window.location.hash}`;
+}
+
 const file = $derived.by(() => {
 	const slug = data.entry?.slug ?? "new-entry";
-	const filename = `${slug}.md`;
-	let path = data.entry?.path;
-	if (!path || path.trim().length === 0) {
-		if (folder.length > 0) {
-			path = `${data.collection.path}/${folder}/${filename}`;
-		} else {
-			path = `${data.collection.path}/${filename}`;
-		}
+	const fallbackFilename = `${slug}.md`;
+	const existingPath = data.entry?.path?.trim() ?? "";
+	let filename = fallbackFilename;
+	let path = existingPath;
+
+	if (!data.isNew && existingPath.length > 0) {
+		filename = existingPath.split("/").pop() ?? fallbackFilename;
+	} else {
+		path =
+			folder.length > 0
+				? `${data.collection.path}/${folder}/${filename}`
+				: `${data.collection.path}/${filename}`;
 	}
 
 	return {
@@ -95,11 +116,13 @@ const pageTitle = $derived.by(() => {
   installationId={data.selection.installationId}
   branch={data.selection.branch}
   previewBranch={data.previewBranch}
+  isNew={data.isNew}
+  {getSavedUrl}
   backUrl={collectionUrl()}
   backTitle={`Back to ${data.collection.label}`}
 
-  deleteUrl={data.isNew ? undefined : `?/delete${payloadQuery ? `&${payloadQuery}` : ""}`}
-  moveUrl={data.isNew ? undefined : `?/move${payloadQuery ? `&${payloadQuery}` : ""}`}
+  canDelete={!data.isNew}
+  canMove={!data.isNew}
   {callAI}
   onFileUpload={handleFileUpload}
   {requiredFields}

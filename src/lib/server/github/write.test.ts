@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { GitHubApiError } from "./errors";
 import type { GitHubClient } from "./types";
-import { createOrUpdateFile } from "./write";
+import { createOrUpdateFile, replaceFile } from "./write";
 
 function createHttpError(status: number, message: string) {
   return Object.assign(new Error(message), { status });
@@ -127,5 +127,133 @@ describe("createOrUpdateFile", () => {
 
     // Ensure GitHubApiError import stays checked for runtime type expectations.
     expect(new GitHubApiError("conflict", 409, "update", null)).toBeInstanceOf(GitHubApiError);
+  });
+});
+
+describe("replaceFile", () => {
+  it("creates the target file and deletes the previous file when paths differ", async () => {
+    const getContent = vi
+      .fn()
+      .mockRejectedValueOnce(createHttpError(404, "Not Found"))
+      .mockResolvedValueOnce({
+        data: {
+          type: "file",
+          path: "content/posts/old.markdown",
+          sha: "old-sha",
+          encoding: "base64",
+          content: Buffer.from("old", "utf8").toString("base64"),
+        },
+      });
+    const createOrUpdateFileContents = vi.fn().mockResolvedValueOnce({
+      data: {
+        commit: { sha: "commit-sha-new" },
+        content: { path: "content/posts/new.markdown" },
+      },
+    });
+    const deleteFile = vi.fn().mockResolvedValueOnce({});
+
+    const client = {
+      rest: {
+        repos: {
+          getContent,
+          createOrUpdateFileContents,
+          deleteFile,
+        },
+      },
+    } as unknown as GitHubClient;
+
+    const result = await replaceFile(
+      "content/posts/old.markdown",
+      "content/posts/new.markdown",
+      "updated content",
+      "Update content/posts/new.markdown",
+      client,
+      "owner/repo",
+      "main",
+    );
+
+    expect(result).toEqual({
+      commitSha: "commit-sha-new",
+      path: "content/posts/new.markdown",
+      usedDefaultBranch: false,
+    });
+    expect(createOrUpdateFileContents).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: "content/posts/new.markdown",
+        branch: "main",
+      }),
+    );
+    expect(deleteFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: "content/posts/old.markdown",
+        sha: "old-sha",
+        branch: "main",
+      }),
+    );
+  });
+
+  it("rolls back the newly created file if deleting the previous file fails", async () => {
+    const getContent = vi
+      .fn()
+      .mockRejectedValueOnce(createHttpError(404, "Not Found"))
+      .mockResolvedValueOnce({
+        data: {
+          type: "file",
+          path: "content/posts/old.md",
+          sha: "old-sha",
+          encoding: "base64",
+          content: Buffer.from("old", "utf8").toString("base64"),
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          type: "file",
+          path: "content/posts/new.md",
+          sha: "new-sha",
+          encoding: "base64",
+          content: Buffer.from("new", "utf8").toString("base64"),
+        },
+      });
+    const createOrUpdateFileContents = vi.fn().mockResolvedValueOnce({
+      data: {
+        commit: { sha: "commit-sha-new" },
+        content: { path: "content/posts/new.md" },
+      },
+    });
+    const deleteFile = vi
+      .fn()
+      .mockRejectedValueOnce(createHttpError(500, "delete failed"))
+      .mockResolvedValueOnce({});
+
+    const client = {
+      rest: {
+        repos: {
+          getContent,
+          createOrUpdateFileContents,
+          deleteFile,
+        },
+      },
+    } as unknown as GitHubClient;
+
+    await expect(
+      replaceFile(
+        "content/posts/old.md",
+        "content/posts/new.md",
+        "updated content",
+        "Update content/posts/new.md",
+        client,
+        "owner/repo",
+        "main",
+      ),
+    ).rejects.toThrow("delete failed");
+
+    expect(deleteFile).toHaveBeenCalledTimes(2);
+    expect(deleteFile).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        path: "content/posts/new.md",
+        sha: "new-sha",
+      }),
+    );
   });
 });

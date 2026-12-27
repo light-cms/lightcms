@@ -68,7 +68,7 @@ async function copySetupPrompt(event: MouseEvent): Promise<void> {
         </Button.Root>
         <Button.Root
           class="btn preset-outlined-surface-200-800 bg-surface-100-900 min-h-11 w-full px-5 py-2.5 text-sm font-semibold hover:preset-tonal sm:w-auto"
-          href={localizeHref("/docs/getting-started-with-lightcms")}
+          href={localizeHref("/docs")}
         >
           {m.hero_cta_docs()}
         </Button.Root>

@@ -7,6 +7,7 @@ import {
   isNotFoundError,
   listDir,
   moveFile,
+  replaceFile,
 } from "#lib/server/github";
 
 import {
@@ -285,30 +286,10 @@ export async function updateCollectionEntry(
   if (path === currentPath) {
     return createOrUpdateFile(path, content, message, ctx.client, repo, ctx.branch);
   }
-  const result = await createFile(path, content, message, ctx.client, repo, ctx.branch);
-  try {
-    await deleteFile(
-      currentPath,
-      `Remove previous path for ${collection.label ?? collection.name}: ${currentSlug}`,
-      ctx.client,
-      repo,
-      ctx.branch,
-    );
-  } catch (cause) {
-    try {
-      await deleteFile(
-        path,
-        `Roll back failed rename of ${collection.label ?? collection.name}: ${currentSlug}`,
-        ctx.client,
-        repo,
-        ctx.branch,
-      );
-    } catch (rollbackCause) {
-      throw new AggregateError([cause, rollbackCause], "The entry rename could not be completed.");
-    }
-    throw cause;
-  }
-  return result;
+  return replaceFile(currentPath, path, content, message, ctx.client, repo, ctx.branch, {
+    deleteMessage: `Remove previous path for ${collection.label ?? collection.name}: ${currentSlug}`,
+    rollbackMessage: `Roll back failed rename of ${collection.label ?? collection.name}: ${currentSlug}`,
+  });
 }
 
 export async function moveCollectionEntry(

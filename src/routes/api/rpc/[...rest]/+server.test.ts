@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { GitHubApiError } from "#lib/server/github";
+import { GitHubApiError, RepositoryFileExistsError } from "#lib/server/github";
 import type { RequestEvent } from "./$types";
 
 const { getCmsContextMock, saveRepoFileMock } = vi.hoisted(() => ({
@@ -91,6 +91,65 @@ describe("POST /api/rpc/cms/saveFile", () => {
           installationId: 1,
           repository: "owner/repo",
           filePath: "content/posts/hello.md",
+          content: "hello",
+          frontMatter: "{}",
+          frontMatterFormat: "yaml",
+        },
+        "user-1",
+      ),
+    );
+
+    expect(response.status).toBe(409);
+    const payload = await response.json();
+    expect(payload.json?.code).toBe("CONFLICT");
+  });
+
+  it("forwards targetPath and createOnly options to saveRepoFile", async () => {
+    saveRepoFileMock.mockResolvedValue({
+      commitSha: "commit-sha-1",
+      path: "content/posts/renamed.markdown",
+      usedDefaultBranch: false,
+    });
+
+    const response = await POST(
+      createRpcEvent(
+        "/api/rpc/cms/saveFile",
+        {
+          installationId: 1,
+          repository: "owner/repo",
+          filePath: "content/posts/hello.markdown",
+          targetPath: "content/posts/renamed.markdown",
+          content: "hello",
+          frontMatter: JSON.stringify({ slug: "renamed" }),
+          frontMatterFormat: "yaml",
+        },
+        "user-1",
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(saveRepoFileMock).toHaveBeenCalledWith(
+      "content/posts/hello.markdown",
+      expect.stringContaining("slug: renamed"),
+      "Update content/posts/renamed.markdown",
+      expect.any(Object),
+      { targetPath: "content/posts/renamed.markdown", createOnly: undefined },
+    );
+  });
+
+  it("returns 409 CONFLICT when targetPath already exists", async () => {
+    saveRepoFileMock.mockRejectedValue(
+      new RepositoryFileExistsError('File "content/posts/existing.md" already exists.'),
+    );
+
+    const response = await POST(
+      createRpcEvent(
+        "/api/rpc/cms/saveFile",
+        {
+          installationId: 1,
+          repository: "owner/repo",
+          filePath: "content/posts/hello.md",
+          targetPath: "content/posts/existing.md",
           content: "hello",
           frontMatter: "{}",
           frontMatterFormat: "yaml",

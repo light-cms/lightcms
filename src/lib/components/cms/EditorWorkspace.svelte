@@ -35,6 +35,11 @@ import type { EdraEditorProps } from "#lib/components/edra/shadcn/editor";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { isUnderscoreFile } from "#lib/schemas/entry";
 import {
+	replaceFilenameInPath,
+	resolveSlugFilename,
+	validateSlugFilename,
+} from "#lib/utils/slug";
+import {
 	createEditorTools,
 	type EditorSaveResult,
 	type EditorStateSnapshot,
@@ -63,10 +68,12 @@ interface Props {
 	backUrl: string;
 	backTitle?: string;
 
-	deleteUrl?: string;
-	moveUrl?: string;
+	canDelete?: boolean;
+	canMove?: boolean;
 	installationId?: number;
+	isNew?: boolean;
 	reloadOnSave?: boolean;
+	getSavedUrl?: (savedPath: string) => string;
 	savedMessage?: string;
 	callAI?: EdraEditorProps["callAI"];
 	onFileUpload?: EdraEditorProps["onFileUpload"];
@@ -81,10 +88,12 @@ let {
 	previewBranch = null,
 	backUrl,
 	backTitle = "Back to folder",
-	deleteUrl,
-	moveUrl,
+	canDelete = false,
+	canMove = false,
 	installationId,
+	isNew = false,
 	reloadOnSave = true,
+	getSavedUrl,
 	savedMessage = "Saved successfully",
 	callAI,
 	onFileUpload,
@@ -121,6 +130,8 @@ let moveDialogOpen = $state(false);
 let destinationFolder = $state(untrack(() => parentPath(file.path)));
 let newFilename = $state(untrack(() => file.filename));
 let isSaving = $state(false);
+let isDeleting = $state(false);
+let isMoving = $state(false);
 let hasUnsavedChanges = $state(false);
 let lastSaved = $state<Date | null>(null);
 let contentFullscreen = $state(false);
@@ -171,6 +182,8 @@ $effect(() => {
 	deleteDialogOpen = false;
 	moveDialogOpen = false;
 	isSaving = false;
+	isDeleting = false;
+	isMoving = false;
 	hasUnsavedChanges = false;
 	lastSaved = null;
 
@@ -211,16 +224,22 @@ const displayHeading = $derived.by(() => {
 	return file.filename;
 });
 
+const fmSlugValue = $derived(
+	frontmatterRows.find((r) => r.key.trim().toLowerCase() === "slug")?.value,
+);
+
 const activeFilename = $derived.by(() => {
-	const fmSlug = frontmatterRows.find((r) => r.key === "slug")?.value;
-	if (typeof fmSlug === "string" && fmSlug.trim().length > 0) {
-		const clean = fmSlug.trim();
-		if (clean.endsWith(".md")) {
-			return clean;
-		}
-		return `${clean}.md`;
+	if (!file.isMarkdown) {
+		return file.filename;
 	}
-	return file.filename;
+	return resolveSlugFilename(fmSlugValue, file.filename);
+});
+
+const targetFilePath = $derived.by(() => {
+	if (!file.isMarkdown) {
+		return file.path;
+	}
+	return replaceFilenameInPath(file.path, activeFilename);
 });
 
 const frontMatterJson = $derived.by(() => {
@@ -443,6 +462,14 @@ async function handleSave(): Promise<void> {
 		resolvePendingSave({ ok: false, error: missingFieldError });
 		return;
 	}
+	if (file.isMarkdown) {
+		const slugError = validateSlugFilename(fmSlugValue);
+		if (slugError) {
+			toast.error(slugError);
+			resolvePendingSave({ ok: false, error: slugError });
+			return;
+		}
+	}
 	if (!installationId && reloadOnSave) {
 		const errorMessage = "Repository selection is unavailable.";
 		toast.error(errorMessage);
@@ -461,30 +488,39 @@ async function handleSave(): Promise<void> {
 
 	isSaving = true;
 	try {
+		let savedPath = targetFilePath;
 		if (installationId) {
 			const client = createLightCmsClient();
-			await client.cms.saveFile({
+			const requestFilePath = isNew ? targetFilePath : file.path;
+			const shouldRename = !isNew && targetFilePath !== file.path;
+			const saveResult = await client.cms.saveFile({
 				installationId,
 				repository,
 				branch: branch ?? undefined,
-				filePath: file.path,
+				filePath: requestFilePath,
+				...(shouldRename ? { targetPath: targetFilePath } : {}),
+				...(isNew ? { createOnly: true } : {}),
 				content: contentToSave,
 				frontMatter: frontMatterJson,
 				frontMatterFormat: file.frontMatterFormat ?? "yaml",
 			});
+			if (saveResult?.path) {
+				savedPath = saveResult.path;
+			}
 		}
 		hasUnsavedChanges = false;
 		lastSaved = new Date();
 		toast.success(savedMessage);
 		resolvePendingSave({ ok: true });
 		if (reloadOnSave) {
-			await goto(
-				`${window.location.pathname}${window.location.search}${window.location.hash}`,
-				{
-					refreshAll: true,
-					replace: true,
-				},
-			);
+			const nextUrl =
+				getSavedUrl !== undefined
+					? getSavedUrl(savedPath)
+					: `${window.location.pathname}${window.location.search}${window.location.hash}`;
+			await goto(nextUrl, {
+				refreshAll: true,
+				replace: true,
+			});
 		}
 	} catch (cause) {
 		const errorMessage =
@@ -493,6 +529,113 @@ async function handleSave(): Promise<void> {
 		resolvePendingSave({ ok: false, error: errorMessage });
 	} finally {
 		isSaving = false;
+	}
+}
+
+async function handleDelete(event: SubmitEvent): Promise<void> {
+	event.preventDefault();
+	if (isDeleting || isSaving || isMoving) {
+		return;
+	}
+	if (!installationId) {
+		toast.error("Repository selection is unavailable.");
+		return;
+	}
+
+	isDeleting = true;
+	try {
+		const client = createLightCmsClient();
+		await client.cms.removeFile({
+			installationId,
+			repository,
+			branch: branch ?? undefined,
+			filePath: file.path,
+		});
+		hasUnsavedChanges = false;
+		deleteDialogOpen = false;
+		toast.success("File deleted.");
+		await goto(backUrl, { refreshAll: true, replace: true });
+	} catch (cause) {
+		toast.error(cause instanceof Error ? cause.message : "Failed to delete file.");
+	} finally {
+		isDeleting = false;
+	}
+}
+
+function resolveMoveDestinationPath(): { path?: string; error?: string } {
+	const trimmedFilename = newFilename.trim();
+	if (trimmedFilename.length === 0) {
+		return { error: "Filename is required." };
+	}
+	const filenameError = validateSlugFilename(trimmedFilename);
+	if (filenameError) {
+		return { error: filenameError.replace(/^Slug/, "Filename") };
+	}
+
+	const rawSegments = destinationFolder
+		.trim()
+		.replace(/^\/+|\/+$/g, "")
+		.split("/")
+		.map((segment) => segment.trim())
+		.filter((segment) => segment.length > 0 && segment !== ".");
+	if (rawSegments.some((segment) => segment === "..")) {
+		return { error: "Destination folder cannot contain '..' segments." };
+	}
+	if (rawSegments.some((segment) => segment.startsWith("."))) {
+		return { error: "Destination folder segments cannot start with '.'." };
+	}
+
+	const normalizedFolder = rawSegments.join("/");
+	const destinationPath = normalizedFolder
+		? `${normalizedFolder}/${trimmedFilename}`
+		: trimmedFilename;
+
+	if (destinationPath === file.path) {
+		return { error: "Destination path is identical to current path." };
+	}
+
+	return { path: destinationPath };
+}
+
+async function handleMove(event: SubmitEvent): Promise<void> {
+	event.preventDefault();
+	if (isMoving || isSaving || isDeleting) {
+		return;
+	}
+	if (!installationId) {
+		toast.error("Repository selection is unavailable.");
+		return;
+	}
+
+	const resolved = resolveMoveDestinationPath();
+	if (!resolved.path) {
+		toast.error(resolved.error ?? "Invalid destination path.");
+		return;
+	}
+	const destinationPath = resolved.path;
+
+	isMoving = true;
+	try {
+		const client = createLightCmsClient();
+		await client.cms.moveFile({
+			installationId,
+			repository,
+			branch: branch ?? undefined,
+			fromPath: file.path,
+			toPath: destinationPath,
+		});
+		hasUnsavedChanges = false;
+		moveDialogOpen = false;
+		toast.success("File moved.");
+		const nextUrl =
+			getSavedUrl !== undefined
+				? getSavedUrl(destinationPath)
+				: `${window.location.pathname}${window.location.search}${window.location.hash}`;
+		await goto(nextUrl, { refreshAll: true, replace: true });
+	} catch (cause) {
+		toast.error(cause instanceof Error ? cause.message : "Failed to move file.");
+	} finally {
+		isMoving = false;
 	}
 }
 
@@ -653,7 +796,7 @@ onMount(() => {
     <div class="flex items-center gap-2.5">
       <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
-      {#if moveUrl}
+      {#if canMove && installationId}
         <button
           type="button"
           class="btn-icon hover:preset-tonal"
@@ -664,7 +807,7 @@ onMount(() => {
         </button>
       {/if}
 
-      {#if deleteUrl}
+      {#if canDelete && installationId}
         <button
           type="button"
           class="btn-icon hover:preset-tonal-error text-error-500"
@@ -976,14 +1119,14 @@ onMount(() => {
   </div>
 </div>
 
-{#if deleteUrl}
+{#if canDelete && installationId}
   <Dialog.Root bind:open={deleteDialogOpen}>
     <Dialog.Portal>
       <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
       <Dialog.Content
         class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl"
       >
-        <form method="POST" action={deleteUrl} class="space-y-4">
+        <form onsubmit={handleDelete} class="space-y-4">
           <header class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <Dialog.Title class="text-lg font-bold">Delete File</Dialog.Title>
@@ -1001,25 +1144,32 @@ onMount(() => {
             <button
               type="button"
               class="btn preset-outlined-surface-200-800"
+              disabled={isDeleting}
               onclick={() => (deleteDialogOpen = false)}
             >
               Cancel
             </button>
-            <button type="submit" class="btn preset-filled-error-500">Confirm Delete</button>
+            <button type="submit" class="btn preset-filled-error-500" disabled={isDeleting}>
+              {#if isDeleting}
+                Deleting...
+              {:else}
+                Confirm Delete
+              {/if}
+            </button>
           </footer>
         </form>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>
 {/if}
-{#if moveUrl}
+{#if canMove && installationId}
   <Dialog.Root bind:open={moveDialogOpen}>
     <Dialog.Portal>
       <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/50 transition-opacity" />
       <Dialog.Content
         class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 shadow-xl"
       >
-        <form method="POST" action={moveUrl} class="space-y-4">
+        <form onsubmit={handleMove} class="space-y-4">
           <header class="flex items-start justify-between gap-4">
             <div class="space-y-1">
               <Dialog.Title class="text-lg font-bold">Move or Rename File</Dialog.Title>
@@ -1068,11 +1218,18 @@ onMount(() => {
             <button
               type="button"
               class="btn preset-outlined-surface-200-800"
+              disabled={isMoving}
               onclick={() => (moveDialogOpen = false)}
             >
               Cancel
             </button>
-            <button type="submit" class="btn preset-filled">Move File</button>
+            <button type="submit" class="btn preset-filled" disabled={isMoving}>
+              {#if isMoving}
+                Moving...
+              {:else}
+                Move File
+              {/if}
+            </button>
           </footer>
         </form>
       </Dialog.Content>

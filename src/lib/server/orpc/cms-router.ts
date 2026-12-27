@@ -29,6 +29,7 @@ import {
   createBranch as createRepoBranch,
   isGitHubStatus,
   listBranches as listRepoBranches,
+  RepositoryFileExistsError,
 } from "#lib/server/github";
 import { captureServerEvent } from "#lib/server/posthog";
 import { getCmsContext } from "#lib/server/session";
@@ -78,6 +79,11 @@ async function orpcTry<T>(
     return await fn();
   } catch (cause) {
     console.error(cause);
+    if (cause instanceof RepositoryFileExistsError) {
+      throw new ORPCError("CONFLICT", {
+        message: cause.message,
+      });
+    }
     if (isGitHubStatus(cause, 409)) {
       throw new ORPCError("CONFLICT", {
         message: "This file was updated on GitHub since it was loaded. Refresh and try again.",
@@ -297,11 +303,13 @@ const listDir = authedProcedure.input(dirInput).handler(async ({ input, context 
 });
 const initializeDir = authedProcedure.input(dirInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
-  return orpcTry(
+  const result = await orpcTry(
     () => initializePath(input.directoryPath, ctx),
     "BAD_REQUEST",
     "Could not initialize directory.",
   );
+  await captureServerEvent(context.session.userId, "collection_initialized");
+  return result;
 });
 
 const deleteFolder = authedProcedure.input(dirInput).handler(async ({ input, context }) => {
@@ -334,6 +342,8 @@ const saveFileInput = z.object({
   repository: z.string().trim().min(1),
   branch: z.string().trim().optional(),
   filePath: z.string().trim().min(1),
+  targetPath: z.string().trim().min(1).optional(),
+  createOnly: z.boolean().optional(),
   content: z.string(),
   frontMatter: z.string(),
   frontMatterFormat: z.enum(["yaml", "toml"]),
@@ -369,7 +379,8 @@ const getFile = authedProcedure
 
 const saveFile = authedProcedure.input(saveFileInput).handler(async ({ input, context }) => {
   const ctx = await resolveCtx(context.session.userId, input);
-  const commitMessage = input.message ?? `Update ${input.filePath}`;
+  const destinationPath = input.targetPath ?? input.filePath;
+  const commitMessage = input.message ?? `Update ${destinationPath}`;
   let finalContent = input.content;
 
   if (input.frontMatter.trim()) {
@@ -393,8 +404,13 @@ const saveFile = authedProcedure.input(saveFileInput).handler(async ({ input, co
     finalContent = serializeEntry(parsedFrontMatter.data, input.content, input.frontMatterFormat);
   }
 
+  const saveOptions =
+    input.targetPath !== undefined || input.createOnly !== undefined
+      ? { targetPath: input.targetPath, createOnly: input.createOnly }
+      : undefined;
+
   return orpcTry(
-    () => saveRepoFile(input.filePath, finalContent, commitMessage, ctx),
+    () => saveRepoFile(input.filePath, finalContent, commitMessage, ctx, saveOptions),
     "INTERNAL_SERVER_ERROR",
     "Could not save file.",
   );
@@ -437,11 +453,15 @@ const moveFile = authedProcedure.input(moveFileInput).handler(async ({ input, co
   if (input.message && input.message.length > 0) {
     commitMessage = input.message;
   }
-  return orpcTry(
+  const result = await orpcTry(
     () => moveRepoFile(input.fromPath, input.toPath, commitMessage, ctx),
     "INTERNAL_SERVER_ERROR",
     "Could not move file.",
   );
+  await captureServerEvent(context.session.userId, "repository_file_moved", {
+    surface: "repository_editor",
+  });
+  return result;
 });
 
 const moveEntryInput = repoInput.extend({

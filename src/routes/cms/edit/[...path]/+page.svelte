@@ -28,6 +28,10 @@ const handleFileUpload = (uploadedFile: File) =>
 		selection: data.selection,
 	});
 
+function getSavedUrl(savedPath: string): string {
+	return `/cms/edit/${savedPath}${window.location.search}${window.location.hash}`;
+}
+
 function getBackUrl(): string {
 	if (!data.parentPath) {
 		return `/cms/tree?${query}`;
@@ -46,10 +50,11 @@ function getBackUrl(): string {
   installationId={data.selection.installationId}
   branch={data.selection.branch}
   previewBranch={data.previewBranch}
+  {getSavedUrl}
   backUrl={getBackUrl()}
 
-  deleteUrl={`?/delete${query ? `&${query}` : ""}`}
-  moveUrl={`?/move${query ? `&${query}` : ""}`}
+  canDelete={true}
+  canMove={true}
   {callAI}
   onFileUpload={handleFileUpload}
 />

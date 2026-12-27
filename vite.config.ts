@@ -33,7 +33,7 @@ export default defineConfig({
           console.warn(`[prerender] ${message} at ${path} (linked from ${referrer})`);
         },
       },
-      experimental: { remoteFunctions: true, forkPreloads: true },
+      experimental: { remoteFunctions: true },
       tracing: { server: true },
       compilerOptions: { experimental: { async: true } },
     }),

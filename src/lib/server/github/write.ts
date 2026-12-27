@@ -207,6 +207,51 @@ export async function deleteFile(
 }
 
 /**
+ * Writes content to a new path and removes the previous path, rolling back if removal fails.
+ */
+export async function replaceFile(
+  fromPath: string,
+  toPath: string,
+  content: string | Uint8Array,
+  message: string,
+  client: GitHubClient,
+  repository: Repository,
+  branch?: string,
+  messages?: { deleteMessage?: string; rollbackMessage?: string },
+) {
+  const normalizedFrom = fromPath.replace(/^\/+/, "");
+  const normalizedTo = toPath.replace(/^\/+/, "");
+  assertRepositoryPath(normalizedFrom);
+  assertRepositoryPath(normalizedTo);
+
+  if (normalizedFrom === normalizedTo) {
+    return createOrUpdateFile(normalizedTo, content, message, client, repository, branch);
+  }
+
+  const deleteMessage =
+    messages?.deleteMessage ?? `Remove ${normalizedFrom} after moving to ${normalizedTo}`;
+  const rollbackMessage = messages?.rollbackMessage ?? `Rollback moved file at ${normalizedTo}`;
+
+  const result = await createFile(normalizedTo, content, message, client, repository, branch);
+
+  try {
+    await deleteFile(normalizedFrom, deleteMessage, client, repository, branch);
+  } catch (cause) {
+    try {
+      await deleteFile(normalizedTo, rollbackMessage, client, repository, branch);
+    } catch (rollbackCause) {
+      throw new AggregateError(
+        [cause, rollbackCause],
+        `The file move from ${normalizedFrom} to ${normalizedTo} could not be completed.`,
+      );
+    }
+    throw cause;
+  }
+
+  return result;
+}
+
+/**
  * Moves a file from source path to destination path.
  */
 export async function moveFile(
@@ -227,7 +272,8 @@ export async function moveFile(
   }
 
   const source = await getFileContent(normalizedFrom, client, repository, branch);
-  const result = await createFile(
+  return replaceFile(
+    normalizedFrom,
     normalizedTo,
     source.content,
     message,
@@ -235,32 +281,4 @@ export async function moveFile(
     repository,
     branch,
   );
-
-  try {
-    await deleteFile(
-      normalizedFrom,
-      `Remove ${normalizedFrom} after moving to ${normalizedTo}`,
-      client,
-      repository,
-      branch,
-    );
-  } catch (cause) {
-    try {
-      await deleteFile(
-        normalizedTo,
-        `Rollback moved file at ${normalizedTo}`,
-        client,
-        repository,
-        branch,
-      );
-    } catch (rollbackCause) {
-      throw new AggregateError(
-        [cause, rollbackCause],
-        `The file move from ${normalizedFrom} to ${normalizedTo} could not be completed.`,
-      );
-    }
-    throw cause;
-  }
-
-  return result;
 }

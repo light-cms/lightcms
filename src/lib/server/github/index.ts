@@ -23,4 +23,4 @@ export {
 export type { GitHubClient, Repository, RepositoryDirectoryEntry, RepositoryFile } from "./types";
 
 // Write operations
-export { createFile, createOrUpdateFile, deleteFile, moveFile } from "./write";
+export { createFile, createOrUpdateFile, deleteFile, moveFile, replaceFile } from "./write";

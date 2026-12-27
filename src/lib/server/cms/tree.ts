@@ -5,6 +5,7 @@ import {
   getFileContent,
   listDir,
   moveFile,
+  replaceFile,
 } from "#lib/server/github";
 
 import { normalizeContentPath } from "#lib/server/paths";
@@ -192,11 +193,35 @@ export async function saveRepoFile(
   content: string,
   message: string,
   ctx: CmsContext,
+  options?: { targetPath?: string; createOnly?: boolean },
 ) {
   const repo = resolveRepository(ctx);
   const normalizedPath = normalizeContentPath(filePath);
   if (!normalizedPath) {
     throw new Error("A file path is required.");
+  }
+
+  const normalizedTarget = options?.targetPath
+    ? normalizeContentPath(options.targetPath)
+    : normalizedPath;
+  if (!normalizedTarget) {
+    throw new Error("A target file path is required.");
+  }
+
+  if (normalizedTarget !== normalizedPath) {
+    return replaceFile(
+      normalizedPath,
+      normalizedTarget,
+      content,
+      message,
+      ctx.client,
+      repo,
+      ctx.branch,
+    );
+  }
+
+  if (options?.createOnly) {
+    return createFile(normalizedPath, content, message, ctx.client, repo, ctx.branch);
   }
 
   return createOrUpdateFile(normalizedPath, content, message, ctx.client, repo, ctx.branch);

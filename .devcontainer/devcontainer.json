@@ -6,10 +6,14 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["hverlin.mise-vscode"]
+      "extensions": [
+        "hverlin.mise-vscode"
+      ]
     }
   },
   "mounts": [],
   "containerEnv": {},
-  "remoteEnv": {}
+  "remoteEnv": {},
+  "postCreateCommand": "mise install",
+  "waitFor": "postCreateCommand"
 }

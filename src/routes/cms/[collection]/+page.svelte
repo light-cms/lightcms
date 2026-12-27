@@ -16,7 +16,6 @@ import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import XIcon from "@lucide/svelte/icons/x";
 import { Dialog, Progress } from "bits-ui";
 import { onMount } from "svelte";
-import { fromAction } from "svelte/attachments";
 import { toast } from "svelte-sonner";
 import {
 	getFrontmatterPreviewImageValue,
@@ -26,7 +25,6 @@ import { CreateFolderDialog } from "#lib/components/custom";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { buildEntryUrl, buildFolderUrl, withFolder } from "#lib/utils/cms-url";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
-import { enhance } from "$app/forms";
 import { goto, refreshAll } from "$app/navigation";
 import type { PageData } from "./$types";
 
@@ -71,9 +69,36 @@ function newEntryUrl() {
 }
 
 let createFolderOpen = $state(false);
+let initializing = $state(false);
 
 function openCreateFolder() {
 	createFolderOpen = true;
+}
+
+async function handleInitializeStructure() {
+	if (initializing) {
+		return;
+	}
+	if (!selection?.installationId || !selection?.repository) {
+		toast.error("Missing repository selection. Please re-select your repository.");
+		return;
+	}
+	initializing = true;
+	try {
+		const client = createLightCmsClient();
+		await client.cms.initializeDir({
+			installationId: selection.installationId,
+			repository: selection.repository,
+			branch: selection.branch ?? undefined,
+			directoryPath: collection.path,
+		});
+		toast.success("Initialized collection structure.");
+		await refreshAll();
+	} catch (cause) {
+		toast.error(cause instanceof Error ? cause.message : "Failed to initialize collection.");
+	} finally {
+		initializing = false;
+	}
 }
 
 async function createFolder(name: string) {
@@ -397,11 +422,19 @@ onMount(() => {
 			</p>
 			<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
 				{#if isRoot}
-					<form method="POST" action={`?/initialize${query ? `&${query}` : ""}`} {@attach fromAction(enhance)}>
-						<button type="submit" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal">
-							<Sparkles size={14} class="text-primary-500" /> Initialize Structure
-						</button>
-					</form>
+					<button
+						type="button"
+						class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
+						disabled={initializing}
+						onclick={() => void handleInitializeStructure()}
+					>
+						<Sparkles size={14} class="text-primary-500" />
+						{#if initializing}
+							Initializing...
+						{:else}
+							Initialize Structure
+						{/if}
+					</button>
 				{/if}
 				<button type="button" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal" onclick={openCreateFolder}>
 					<FolderPlus size={14} /> New Folder
