@@ -2,8 +2,8 @@
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
-import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
 import { Button } from "bits-ui";
+import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
 
 type ShowcaseEntry = HallOfFameEntry & { content: string };
 

@@ -1,52 +1,52 @@
 <script lang="ts">
-  import Check from "@lucide/svelte/icons/check";
-  import Code from "@lucide/svelte/icons/code";
-  import ExternalLink from "@lucide/svelte/icons/external-link";
-  import FileCode from "@lucide/svelte/icons/file-code";
-  import GitBranch from "@lucide/svelte/icons/git-branch";
-  import Globe from "@lucide/svelte/icons/globe";
-  import ImageIcon from "@lucide/svelte/icons/image";
-  import KeyRound from "@lucide/svelte/icons/key-round";
-  import Leaf from "@lucide/svelte/icons/leaf";
-  import Mail from "@lucide/svelte/icons/mail";
-  import Mic from "@lucide/svelte/icons/mic";
-  import ShieldCheck from "@lucide/svelte/icons/shield-check";
-  import Terminal from "@lucide/svelte/icons/terminal";
-  import { localizeHref } from "#lib/i18n";
-  import * as m from "#lib/i18n/messages";
-  import { SITE } from "#lib/seo";
-  import LottieIcon from "./LottieIcon.svelte";
+import Check from "@lucide/svelte/icons/check";
+import Code from "@lucide/svelte/icons/code";
+import ExternalLink from "@lucide/svelte/icons/external-link";
+import FileCode from "@lucide/svelte/icons/file-code";
+import GitBranch from "@lucide/svelte/icons/git-branch";
+import Globe from "@lucide/svelte/icons/globe";
+import ImageIcon from "@lucide/svelte/icons/image";
+import KeyRound from "@lucide/svelte/icons/key-round";
+import Leaf from "@lucide/svelte/icons/leaf";
+import Mail from "@lucide/svelte/icons/mail";
+import Mic from "@lucide/svelte/icons/mic";
+import ShieldCheck from "@lucide/svelte/icons/shield-check";
+import Terminal from "@lucide/svelte/icons/terminal";
+import { localizeHref } from "#lib/i18n";
+import * as m from "#lib/i18n/messages";
+import { SITE } from "#lib/seo";
+import LottieIcon from "./LottieIcon.svelte";
 
-  const supportedStacks = [
-    { name: "Hugo", meta: "YAML / TOML" },
-    { name: "Astro", meta: "Content Collections" },
-    { name: "Zola", meta: "TOML" },
-    { name: "Jekyll", meta: "_posts/*.md" },
-    { name: "Eleventy", meta: "Frontmatter" },
-    { name: "SvelteKit", meta: "MDsveX" },
-    { name: "mdBook", meta: "SUMMARY.md" },
-    { name: "Zine", meta: "Zig SSG" },
-  ] as const;
+const supportedStacks = [
+	{ name: "Hugo", meta: "YAML / TOML" },
+	{ name: "Astro", meta: "Content Collections" },
+	{ name: "Zola", meta: "TOML" },
+	{ name: "Jekyll", meta: "_posts/*.md" },
+	{ name: "Eleventy", meta: "Frontmatter" },
+	{ name: "SvelteKit", meta: "MDsveX" },
+	{ name: "mdBook", meta: "SUMMARY.md" },
+	{ name: "Zine", meta: "Zig SSG" },
+] as const;
 
-  const sampleLanguages = [
-    { code: "EN", label: "English" },
-    { code: "ES", label: "Español" },
-    { code: "AR", label: "العربية (RTL)" },
-    { code: "JA", label: "日本語" },
-  ] as const;
+const sampleLanguages = [
+	{ code: "EN", label: "English" },
+	{ code: "ES", label: "Español" },
+	{ code: "AR", label: "العربية (RTL)" },
+	{ code: "JA", label: "日本語" },
+] as const;
 
-  const mcpTools = [
-    "list_collection_entries",
-    "update_collection_entry",
-    "save_editor_entry",
-  ] as const;
+const mcpTools = [
+	"list_collection_entries",
+	"update_collection_entry",
+	"save_editor_entry",
+] as const;
 
-  const selfHostChecklist = [
-    { label: "GitHub App Contents", value: "Read & Write" },
-    { label: "Authentication", value: "GitHub, Passkeys, Magic Link" },
-    { label: "Storage", value: "PostgreSQL (sessions only)" },
-    { label: "Themes", value: "24 Skeleton presets" },
-  ] as const;
+const selfHostChecklist = [
+	{ label: "GitHub App Contents", value: "Read & Write" },
+	{ label: "Authentication", value: "GitHub, Passkeys, Magic Link" },
+	{ label: "Storage", value: "PostgreSQL (sessions only)" },
+	{ label: "Themes", value: "24 Skeleton presets" },
+] as const;
 </script>
 
 <div class="space-y-20 sm:space-y-28">

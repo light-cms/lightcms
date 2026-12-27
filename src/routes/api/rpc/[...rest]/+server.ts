@@ -6,7 +6,7 @@ import type { RequestHandler } from "./$types";
 const handler = new RPCHandler(router, {
   interceptors: [
     onError((error) => {
-      throw new Error(error instanceof Error ? error.message : String(error));
+      console.error(error);
     }),
   ],
 });

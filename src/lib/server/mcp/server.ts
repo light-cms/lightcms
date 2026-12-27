@@ -165,6 +165,13 @@ export async function verifyMcpRequest(
   };
 }
 
+function formatFrontMatterValue(value: unknown, fallback: string): string {
+  if (typeof value === "string") return value;
+  if (value === undefined || value === null) return fallback;
+  const serialized = JSON.stringify(value);
+  return serialized ?? fallback;
+}
+
 export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
   const resolveCmsContext = deps.getCmsContext ?? getCmsContext;
   const resolveInstallations = deps.listInstallations ?? listGitHubInstallations;
@@ -209,7 +216,11 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
                 section: doc.section,
                 description: doc.description,
               }));
-            return jsonToolResult({ scope: "docs", total: results.length, results });
+            return jsonToolResult({
+              scope: "docs",
+              total: results.length,
+              results,
+            });
           }
 
           const userId = getAuthenticatedUserId(ctx);
@@ -259,14 +270,14 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
               const results = listing.entries
                 .filter((entry) =>
                   matchesQuery(
-                    `${entry.slug} ${entry.path} ${String(entry.frontMatter?.title ?? "")}`,
+                    `${entry.slug} ${entry.path} ${formatFrontMatterValue(entry.frontMatter?.title, "")}`,
                     input.query.trim(),
                   ),
                 )
                 .slice(0, 20)
                 .map((entry) => ({
                   id: entry.slug,
-                  title: String(entry.frontMatter?.title ?? entry.slug),
+                  title: formatFrontMatterValue(entry.frontMatter?.title, entry.slug),
                   path: entry.path,
                   url: `/cms/${encodeURIComponent(resolvedCol.collection.name)}/${encodeURIComponent(entry.slug)}?${cmsQuery}`,
                 }));
@@ -397,7 +408,7 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
               );
               return jsonToolResult({
                 id: entry.slug,
-                title: String(entry.frontMatter?.title ?? entry.slug),
+                title: formatFrontMatterValue(entry.frontMatter?.title, entry.slug),
                 path: entry.path,
                 url: `/cms/${encodeURIComponent(resolvedCol.collection.name)}/${encodeURIComponent(entry.slug)}?${cmsQuery}`,
                 frontMatter: entry.frontMatter,
@@ -509,7 +520,7 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
                 entries: listing.entries.map((entry) => ({
                   slug: entry.slug,
                   path: entry.path,
-                  title: String(entry.frontMatter?.title ?? entry.slug),
+                  title: formatFrontMatterValue(entry.frontMatter?.title, entry.slug),
                 })),
               });
             }
@@ -544,7 +555,10 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
             return jsonToolResult({
               repository: input.repository,
               branch: input.branch ?? null,
-              branches: branches.map((b) => ({ name: b.name, isDefault: b.isDefault })),
+              branches: branches.map((b) => ({
+                name: b.name,
+                isDefault: b.isDefault,
+              })),
               collections,
             });
           } catch (cause) {
@@ -604,7 +618,9 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
                 return resolvedCol.error;
               }
               const skipRequired = isUnderscoreFile(input.slug);
-              const entrySchema = buildEntrySchema(resolvedCol.collection, { skipRequired });
+              const entrySchema = buildEntrySchema(resolvedCol.collection, {
+                skipRequired,
+              });
               const parsed = entrySchema.safeParse({
                 ...input.fields,
                 slug: input.slug,
@@ -717,7 +733,9 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
               }
               const skipRequired =
                 isUnderscoreFile(input.currentSlug) || isUnderscoreFile(nextSlug);
-              const entrySchema = buildEntrySchema(resolvedCol.collection, { skipRequired });
+              const entrySchema = buildEntrySchema(resolvedCol.collection, {
+                skipRequired,
+              });
               const parsed = entrySchema.safeParse({
                 ...input.fields,
                 slug: nextSlug,
@@ -837,7 +855,9 @@ export function createLightCmsMcpHandler(deps: LightCmsMcpDeps = {}) {
             }
 
             if (input.folderPath) {
-              await deleteFolderAtPath(input.folderPath, cmsCtx, { message: input.message });
+              await deleteFolderAtPath(input.folderPath, cmsCtx, {
+                message: input.message,
+              });
               return jsonToolResult({
                 status: "deleted",
                 kind: "folder",

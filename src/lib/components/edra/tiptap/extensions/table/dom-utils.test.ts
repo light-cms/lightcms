@@ -6,11 +6,14 @@ class FakeNode {
 }
 
 class FakeElement extends FakeNode {
+  readonly tagName: string;
+
   constructor(
-    // private readonly tagName: string,
+    tagName = "DIV",
     private readonly selectedSelectors: Set<string> = new Set(),
   ) {
     super();
+    this.tagName = tagName.toUpperCase();
   }
 
   closest(selector: string): FakeElement | null {
@@ -59,8 +62,8 @@ describe("isTableGripSelected", () => {
   });
 
   it("returns false for a Text node inside a cell with no selected grip", () => {
-    const cell = new FakeElement("TD");
-    const paragraph = new FakeElement("P");
+    const cell = new FakeElement();
+    const paragraph = new FakeElement("p");
     paragraph.parentElement = cell;
     const textNode = new FakeNode();
     textNode.parentElement = paragraph;
@@ -69,8 +72,8 @@ describe("isTableGripSelected", () => {
   });
 
   it("returns true for a Text node inside a cell with a selected column grip", () => {
-    const cell = new FakeElement("TH", new Set(["a.grip-column.selected"]));
-    const paragraph = new FakeElement("P");
+    const cell = new FakeElement("td", new Set(["a.grip-column.selected"]));
+    const paragraph = new FakeElement("p");
     paragraph.parentElement = cell;
     const textNode = new FakeNode();
     textNode.parentElement = paragraph;
@@ -79,8 +82,8 @@ describe("isTableGripSelected", () => {
   });
 
   it("returns true for an Element inside a cell with a selected row grip", () => {
-    const cell = new FakeElement("TD", new Set(["a.grip-row.selected"]));
-    const paragraph = new FakeElement("P");
+    const cell = new FakeElement("td", new Set(["a.grip-row.selected"]));
+    const paragraph = new FakeElement("p");
     paragraph.parentElement = cell;
 
     expect(isTableGripSelected(paragraph as unknown as Node)).toBe(true);

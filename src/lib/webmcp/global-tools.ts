@@ -277,7 +277,10 @@ export function createGlobalTools(deps: GlobalToolsDeps): WebMCP.ModelContextToo
               items: {
                 type: "object",
                 properties: {
-                  slug: { type: "string", description: "Guide slug passed to open_page" },
+                  slug: {
+                    type: "string",
+                    description: "Guide slug passed to open_page",
+                  },
                   title: { type: "string" },
                   section: { type: "string" },
                   badge: { type: ["string", "null"] },

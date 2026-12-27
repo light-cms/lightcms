@@ -32,6 +32,32 @@ async function createOrUpdateContents(
 /**
  * Internal helper to attempt creation with a branch, falling back to default branch if needed.
  */
+function toWriteResult(
+  path: string,
+  response: Awaited<ReturnType<GitHubClient["rest"]["repos"]["createOrUpdateFileContents"]>>,
+  usedDefaultBranch: boolean,
+) {
+  return {
+    commitSha: response.data.commit.sha ?? "",
+    path: response.data.content?.path ?? path,
+    usedDefaultBranch,
+  };
+}
+
+async function getExistingSha(
+  path: string,
+  client: GitHubClient,
+  repository: Repository,
+  branch: string | undefined,
+): Promise<string | undefined> {
+  try {
+    return (await getFileContent(path, client, repository, branch)).sha;
+  } catch (error) {
+    if (isNotFoundError(error)) return undefined;
+    throw error;
+  }
+}
+
 async function createOrUpdateWithBranchFallback(
   path: string,
   content: string | Uint8Array,
@@ -51,17 +77,28 @@ async function createOrUpdateWithBranchFallback(
       branch,
       existingSha,
     );
-    return {
-      commitSha: response.data.commit.sha ?? "",
-      path: response.data.content?.path ?? path,
-      usedDefaultBranch: !branch,
-    };
+    return toWriteResult(path, response, !branch);
   } catch (error) {
-    // If the branch is invalid or missing, retry without specifying a branch (uses default).
-    if (
-      branch &&
-      (isGitHubStatus(error, 404) || isGitHubStatus(error, 409) || isGitHubStatus(error, 422))
-    ) {
+    if (isGitHubStatus(error, 409)) {
+      try {
+        const latestSha = await getExistingSha(path, client, repository, branch);
+        const response = await createOrUpdateContents(
+          path,
+          content,
+          message,
+          client,
+          repository,
+          branch,
+          latestSha,
+        );
+        return toWriteResult(path, response, !branch);
+      } catch (retryError) {
+        wrapGitHubError(`create or update file: ${path}`, retryError);
+      }
+    }
+
+    if (branch && (isGitHubStatus(error, 404) || isGitHubStatus(error, 422))) {
+      const defaultBranchSha = await getExistingSha(path, client, repository, undefined);
       const response = await createOrUpdateContents(
         path,
         content,
@@ -69,13 +106,9 @@ async function createOrUpdateWithBranchFallback(
         client,
         repository,
         undefined,
-        existingSha,
+        defaultBranchSha,
       );
-      return {
-        commitSha: response.data.commit.sha ?? "",
-        path: response.data.content?.path ?? path,
-        usedDefaultBranch: true,
-      };
+      return toWriteResult(path, response, true);
     }
     wrapGitHubError(`create or update file: ${path}`, error);
   }

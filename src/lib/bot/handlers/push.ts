@@ -1,4 +1,5 @@
 import type { Context } from "probot";
+import { isGitHubStatus } from "#lib/server/github";
 import { COMMIT_STATUS_CONTEXT } from "../constants";
 import { isContentPath } from "../content";
 import { logBotError } from "./error-handler";
@@ -102,6 +103,12 @@ async function reportContentStatus(
       description,
     });
   } catch (error) {
+    if (isGitHubStatus(error, 403)) {
+      context.log.warn(
+        "Content status was not created: the GitHub App installation needs the `statuses: write` permission.",
+      );
+      return;
+    }
     logBotError(context, "Failed to create content commit status", error);
   }
 }

@@ -78,7 +78,9 @@ function openCreateFolder() {
 
 async function createFolder(name: string) {
 	if (!selection?.installationId || !selection?.repository) {
-		throw new Error("Missing repository selection. Please re-select your repository.");
+		throw new Error(
+			"Missing repository selection. Please re-select your repository.",
+		);
 	}
 	const client = createLightCmsClient();
 	await client.cms.createFolder({
@@ -158,7 +160,8 @@ async function submitMoveEntry(event: SubmitEvent) {
 	event.preventDefault();
 	if (!moveEntryTarget || movingEntry) return;
 	if (!selection?.installationId || !selection?.repository) {
-		moveEntryError = "Missing repository selection. Please re-select your repository.";
+		moveEntryError =
+			"Missing repository selection. Please re-select your repository.";
 		return;
 	}
 	movingEntry = true;
@@ -177,9 +180,12 @@ async function submitMoveEntry(event: SubmitEvent) {
 		});
 		toast.success(`Moved "${slug}"`);
 		moveEntryTarget = null;
-		await goto(`/cms/${encodeURIComponent(collection.name)}?${withFolder(query, destinationFolder)}`, {
-			refreshAll: true,
-		});
+		await goto(
+			`/cms/${encodeURIComponent(collection.name)}?${withFolder(query, destinationFolder)}`,
+			{
+				refreshAll: true,
+			},
+		);
 	} catch (cause) {
 		moveEntryError = cause instanceof Error ? cause.message : String(cause);
 		toast.error(moveEntryError);

@@ -27,6 +27,7 @@ import {
 import { getCollection } from "#lib/server/config";
 import {
   createBranch as createRepoBranch,
+  isGitHubStatus,
   listBranches as listRepoBranches,
 } from "#lib/server/github";
 import { captureServerEvent } from "#lib/server/posthog";
@@ -77,6 +78,11 @@ async function orpcTry<T>(
     return await fn();
   } catch (cause) {
     console.error(cause);
+    if (isGitHubStatus(cause, 409)) {
+      throw new ORPCError("CONFLICT", {
+        message: "This file was updated on GitHub since it was loaded. Refresh and try again.",
+      });
+    }
     throw new ORPCError(errorCode, {
       message: fallbackMessage,
     });
@@ -208,7 +214,12 @@ const listCollection = authedProcedure
  * Delete an entry by slug.
  */
 const deleteEntry = authedProcedure
-  .input(repoInput.extend({ slug: z.string().trim().min(1), folder: z.string().default("") }))
+  .input(
+    repoInput.extend({
+      slug: z.string().trim().min(1),
+      folder: z.string().default(""),
+    }),
+  )
   .handler(async ({ input, context }) => {
     const { collection, ctx } = await resolveCollectionCtx(context.session.userId, input);
 
@@ -366,13 +377,17 @@ const saveFile = authedProcedure.input(saveFileInput).handler(async ({ input, co
     try {
       frontMatter = JSON.parse(input.frontMatter);
     } catch {
-      throw new ORPCError("BAD_REQUEST", { message: "Invalid front matter format." });
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Invalid front matter format.",
+      });
     }
 
     const frontMatterSchema = z.record(z.string(), z.unknown());
     const parsedFrontMatter = frontMatterSchema.safeParse(frontMatter);
     if (!parsedFrontMatter.success) {
-      throw new ORPCError("BAD_REQUEST", { message: "Front matter must be an object." });
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Front matter must be an object.",
+      });
     }
 
     finalContent = serializeEntry(parsedFrontMatter.data, input.content, input.frontMatterFormat);

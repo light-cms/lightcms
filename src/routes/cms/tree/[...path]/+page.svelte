@@ -69,7 +69,9 @@ $effect(() => {
 
 function getSelectionInput() {
 	if (!selection?.installationId || !selection?.repository) {
-		throw new Error("Missing repository selection. Please re-select your repository.");
+		throw new Error(
+			"Missing repository selection. Please re-select your repository.",
+		);
 	}
 	return {
 		installationId: selection.installationId,
@@ -134,9 +136,12 @@ async function submitCreateFile(event: SubmitEvent) {
 		});
 		toast.success(`Created file "${fullFilePath}"`);
 		createFileOpen = false;
-		await goto(collectionEntryUrl(fullFilePath, query) ?? treePathUrl(currentPath), {
-			refreshAll: true,
-		});
+		await goto(
+			collectionEntryUrl(fullFilePath, query) ?? treePathUrl(currentPath),
+			{
+				refreshAll: true,
+			},
+		);
 	});
 }
 
@@ -172,8 +177,12 @@ async function submitMoveFile(event: SubmitEvent) {
 		actionError = "Filename is required.";
 		return;
 	}
-	const normalizedFolder = destinationFolderInput.trim().replace(/^\/+|\/+$/g, "");
-	const destinationPath = normalizedFolder ? `${normalizedFolder}/${filename}` : filename;
+	const normalizedFolder = destinationFolderInput
+		.trim()
+		.replace(/^\/+|\/+$/g, "");
+	const destinationPath = normalizedFolder
+		? `${normalizedFolder}/${filename}`
+		: filename;
 	if (destinationPath === sourcePath) {
 		actionError = "Source and destination paths must be different.";
 		return;

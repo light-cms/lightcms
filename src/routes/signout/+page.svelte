@@ -1,10 +1,10 @@
 <script lang="ts">
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+import { Button } from "bits-ui";
 import { authClient, signOut } from "#lib/auth-client";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { goto } from "$app/navigation";
-import { Button } from "bits-ui";
 
 let _isSigningOut = $state(true);
 let _errorMessage = $state<string>("");

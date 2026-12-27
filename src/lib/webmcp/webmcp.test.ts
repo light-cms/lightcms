@@ -213,7 +213,9 @@ describe("Global WebMCP tools (search_docs, open_page)", () => {
       { signal: ac.signal },
     )) as Record<string, unknown>;
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/docs?locale=fr", { signal: ac.signal });
+    expect(fetchMock).toHaveBeenCalledWith("/api/docs?locale=fr", {
+      signal: ac.signal,
+    });
     expect(result.total_count).toBe(1);
   });
 
@@ -383,7 +385,12 @@ describe("CMS WebMCP tools", () => {
     const deleted = (await deleteTool.execute(
       {
         items: [
-          { kind: "entry", collection: "posts", path_or_slug: "draft-1", folder: "archive" },
+          {
+            kind: "entry",
+            collection: "posts",
+            path_or_slug: "draft-1",
+            folder: "archive",
+          },
           { kind: "folder", path_or_slug: "content/temp" },
         ],
       },
@@ -450,7 +457,10 @@ describe("Editor WebMCP tools", () => {
           return { addedChars: prompt.length, snapshot };
         },
         saveEntry: async () => {
-          if (!String(snapshot.frontmatter.title ?? "").trim()) {
+          if (
+            typeof snapshot.frontmatter.title !== "string" ||
+            !snapshot.frontmatter.title.trim()
+          ) {
             return { ok: false, error: "Title is required." };
           }
           snapshot = { ...snapshot, hasUnsavedChanges: false };

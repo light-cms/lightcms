@@ -134,7 +134,9 @@ export const load: PageServerLoad = async ({ locals, request, url }) => {
 export const actions: Actions = {
   default: async ({ locals, request }) => {
     if (!locals.session) {
-      return fail(401, { error: "Sign in to respond to this authorization request." });
+      return fail(401, {
+        error: "Sign in to respond to this authorization request.",
+      });
     }
 
     const formData = await request.formData();
@@ -142,7 +144,9 @@ export const actions: Actions = {
     const oauthQuery = typeof rawQuery === "string" ? rawQuery : "";
     const verified = await verifySignedQuery(oauthQuery);
     if (!verified) {
-      return fail(400, { error: "This authorization request is invalid or has expired." });
+      return fail(400, {
+        error: "This authorization request is invalid or has expired.",
+      });
     }
 
     const decision = formData.get("decision");
@@ -152,7 +156,9 @@ export const actions: Actions = {
       .getAll("scopes")
       .filter((value): value is string => typeof value === "string" && value.trim().length > 0);
     if (accept && requestedScopes.length > 0 && selectedScopes.length === 0) {
-      return fail(400, { error: "Select at least one permission or deny access." });
+      return fail(400, {
+        error: "Select at least one permission or deny access.",
+      });
     }
     const scope = selectedScopes.length > 0 ? selectedScopes.join(" ") : undefined;
 

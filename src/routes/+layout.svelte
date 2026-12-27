@@ -1,172 +1,175 @@
 
 <script lang="ts">
-  import Blocks from "@lucide/svelte/icons/blocks";
-  import BookOpen from "@lucide/svelte/icons/book-open";
-  import GitBranch from "@lucide/svelte/icons/git-branch";
-  import Info from "@lucide/svelte/icons/info";
-  import LogIn from "@lucide/svelte/icons/log-in";
-  import Menu from "@lucide/svelte/icons/menu";
-  import Newspaper from "@lucide/svelte/icons/newspaper";
-  import Trophy from "@lucide/svelte/icons/trophy";
-  import X from "@lucide/svelte/icons/x";
-  import { ModeWatcher } from "mode-watcher";
-  import { Avatar, Button, Popover, Separator } from "bits-ui";
-  import {
-    getTextDirection,
-    locales,
-    localizeHref,
-    resolveLocaleFromPathname,
-    setLocale,
+import Blocks from "@lucide/svelte/icons/blocks";
+import BookOpen from "@lucide/svelte/icons/book-open";
+import GitBranch from "@lucide/svelte/icons/git-branch";
+import Info from "@lucide/svelte/icons/info";
+import LogIn from "@lucide/svelte/icons/log-in";
+import Menu from "@lucide/svelte/icons/menu";
+import Newspaper from "@lucide/svelte/icons/newspaper";
+import Trophy from "@lucide/svelte/icons/trophy";
+import X from "@lucide/svelte/icons/x";
+import { Avatar, Button, Popover, Separator } from "bits-ui";
+import { ModeWatcher } from "mode-watcher";
+import {
+	getTextDirection,
+	locales,
+	localizeHref,
+	resolveLocaleFromPathname,
+	setLocale,
 	stripLocaleFromPathname,
-  } from "#lib/i18n";
-  import * as m from "#lib/i18n/messages";
-  import { browser } from "$app/env";
-  import "./layout.css";
+} from "#lib/i18n";
+import * as m from "#lib/i18n/messages";
+import { browser } from "$app/env";
+import "./layout.css";
 
-  import { mode } from "mode-watcher";
-  import { onMount } from "svelte";
-  import { Toaster } from "svelte-sonner";
-  import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
-  import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
-  import MetaTags from "#lib/components/custom/MetaTags.svelte";
-  import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
-  import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
-  import Featured from "#lib/components/Featured.svelte";
-  import { SITE } from "#lib/seo";
-  import { DEFAULT_THEME_ID, MODE_STORAGE_KEY, THEME_STORAGE_KEY } from "#lib/themes";
+import { mode } from "mode-watcher";
+import { onMount } from "svelte";
+import { Toaster } from "svelte-sonner";
+import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
+import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
+import MetaTags from "#lib/components/custom/MetaTags.svelte";
+import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
+import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
+import Featured from "#lib/components/Featured.svelte";
+import { SITE } from "#lib/seo";
+import {
+	DEFAULT_THEME_ID,
+	MODE_STORAGE_KEY,
+	THEME_STORAGE_KEY,
+} from "#lib/themes";
 
-  import {
-    createGlobalTools,
-    registerWebMcpTools,
+import {
+	createGlobalTools,
+	registerWebMcpTools,
 	subscribeWebMcpLifecycle,
-  } from "#lib/webmcp";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
+} from "#lib/webmcp";
+import { goto } from "$app/navigation";
+import { page } from "$app/state";
 
 let { children, data } = $props();
 
-  const session = $derived(data.session);
-  const user = $derived(data.user);
+const session = $derived(data.session);
+const user = $derived(data.user);
 const userInitial = $derived(
 	(user?.name ?? user?.email ?? "U").charAt(0).toUpperCase(),
 );
-  const currentPath = $derived(stripLocaleFromPathname(page.url.pathname));
-  const isDocs = $derived(currentPath.startsWith("/docs"));
-  const isCmsActive = $derived(currentPath.startsWith("/cms"));
-  const isAboutActive = $derived(currentPath === "/about");
-  const isHallOfFameActive = $derived(currentPath.startsWith("/hall-of-fame"));
-  const workspaceHref = $derived(session ? "/cms" : "/auth?next=%2Fcms");
+const currentPath = $derived(stripLocaleFromPathname(page.url.pathname));
+const isDocs = $derived(currentPath.startsWith("/docs"));
+const isCmsActive = $derived(currentPath.startsWith("/cms"));
+const isAboutActive = $derived(currentPath === "/about");
+const isHallOfFameActive = $derived(currentPath.startsWith("/hall-of-fame"));
+const workspaceHref = $derived(session ? "/cms" : "/auth?next=%2Fcms");
 const containerMaxWidthClass = $derived(
 	isDocs ? "max-w-[1536px]" : "max-w-7xl",
 );
 const mainContainerClass = $derived(
 	isDocs
-    ? "max-w-[1536px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6"
+		? "max-w-[1536px] px-4 sm:px-6 lg:px-8 py-4 sm:py-6"
 		: "max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-12",
 );
 
-  function getNavLinkClass(isActive: boolean): string {
-	const base =
-		"btn btn-sm min-h-11 px-3 text-sm font-medium transition-colors";
-    if (isActive) {
-      return `${base} preset-tonal font-semibold text-surface-950-50`;
-    }
-    return `${base} text-surface-700-300 hover:preset-tonal hover:text-surface-950-50`;
-  }
+function getNavLinkClass(isActive: boolean): string {
+	const base = "btn btn-sm min-h-11 px-3 text-sm font-medium transition-colors";
+	if (isActive) {
+		return `${base} preset-tonal font-semibold text-surface-950-50`;
+	}
+	return `${base} text-surface-700-300 hover:preset-tonal hover:text-surface-950-50`;
+}
 
-  $effect(() => {
-    const locale = resolveLocaleFromPathname(page.url.pathname);
-    setLocale(locale);
-    if (browser) {
-      document.documentElement.lang = locale;
-      document.documentElement.dir = getTextDirection(locale);
-    }
-  });
+$effect(() => {
+	const locale = resolveLocaleFromPathname(page.url.pathname);
+	setLocale(locale);
+	if (browser) {
+		document.documentElement.lang = locale;
+		document.documentElement.dir = getTextDirection(locale);
+	}
+});
 
 let posthogClient = $state<typeof import("posthog-js").default | undefined>(
 	undefined,
 );
-  let identifiedUserId: string | undefined;
-  let starDialogOpen = $state(false);
-  let mobileMenuOpen = $state(false);
+let identifiedUserId: string | undefined;
+let starDialogOpen = $state(false);
+let mobileMenuOpen = $state(false);
 
-  $effect(() => {
-    if (page.url.pathname) {
-      mobileMenuOpen = false;
-    }
-  });
+$effect(() => {
+	if (page.url.pathname) {
+		mobileMenuOpen = false;
+	}
+});
 
-  function identifyCurrentUser() {
-    if (!posthogClient) {
-      return;
-    }
+function identifyCurrentUser() {
+	if (!posthogClient) {
+		return;
+	}
 
-    if (!user) {
-      if (identifiedUserId) {
-        posthogClient.reset();
-        identifiedUserId = undefined;
-      }
-      return;
-    }
+	if (!user) {
+		if (identifiedUserId) {
+			posthogClient.reset();
+			identifiedUserId = undefined;
+		}
+		return;
+	}
 
-    if (user.id === identifiedUserId) {
-      return;
-    }
+	if (user.id === identifiedUserId) {
+		return;
+	}
 
-    if (identifiedUserId) {
-      posthogClient.reset();
-    }
+	if (identifiedUserId) {
+		posthogClient.reset();
+	}
 
 	posthogClient.identify(user.id, {
 		email: user.email,
 		name: user.name,
 	});
-    identifiedUserId = user.id;
-  }
+	identifiedUserId = user.id;
+}
 
-  onMount(() => {
+onMount(() => {
 	const unregisterGlobalTools = registerWebMcpTools(
 		createGlobalTools({
-      getDocsSections: () => page.data.sections,
-      getLocale: () => resolveLocaleFromPathname(page.url.pathname),
-      getCurrentSearch: () => page.url.search,
-      localizePath: (path) => localizeHref(path),
-      navigate: async (url) => {
-        await goto(url);
+			getDocsSections: () => page.data.sections,
+			getLocale: () => resolveLocaleFromPathname(page.url.pathname),
+			getCurrentSearch: () => page.url.search,
+			localizePath: (path) => localizeHref(path),
+			navigate: async (url) => {
+				await goto(url);
 			},
 		}),
 	);
-    const unsubscribeLifecycle = subscribeWebMcpLifecycle({});
+	const unsubscribeLifecycle = subscribeWebMcpLifecycle({});
 
-    return () => {
-      unregisterGlobalTools();
-      unsubscribeLifecycle();
-    };
-  });
+	return () => {
+		unregisterGlobalTools();
+		unsubscribeLifecycle();
+	};
+});
 
-  onMount(async () => {
-    const { isPostHogInitialized } = await import("../hooks.client");
-    if (isPostHogInitialized()) {
-      posthogClient = (await import("posthog-js")).default;
-      identifyCurrentUser();
-    }
+onMount(async () => {
+	const { isPostHogInitialized } = await import("../hooks.client");
+	if (isPostHogInitialized()) {
+		posthogClient = (await import("posthog-js")).default;
+		identifyCurrentUser();
+	}
 
-    const dismissed = localStorage.getItem("lightcms-star-dialog-dismissed");
-    if (!dismissed) {
+	const dismissed = localStorage.getItem("lightcms-star-dialog-dismissed");
+	if (!dismissed) {
 		setTimeout(() => {
-          starDialogOpen = true;
+			starDialogOpen = true;
 		}, 3000);
-    }
-  });
+	}
+});
 
-  $effect(() => {
-    identifyCurrentUser();
-  });
+$effect(() => {
+	identifyCurrentUser();
+});
 
-  function _dismissStarDialog() {
-    localStorage.setItem("lightcms-star-dialog-dismissed", "true");
-    starDialogOpen = false;
-  }
+function _dismissStarDialog() {
+	localStorage.setItem("lightcms-star-dialog-dismissed", "true");
+	starDialogOpen = false;
+}
 </script>
 
 <ModeWatcher defaultTheme={DEFAULT_THEME_ID} modeStorageKey={MODE_STORAGE_KEY} themeStorageKey={THEME_STORAGE_KEY} />

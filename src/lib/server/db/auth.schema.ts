@@ -1,12 +1,12 @@
 import { relations } from "drizzle-orm";
 import {
+  boolean,
+  index,
+  integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
-  boolean,
-  integer,
-  jsonb,
-  index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 

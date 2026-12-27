@@ -300,7 +300,10 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "kind": { "type": "string", "enum": ["folder", "entry", "file"] },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["folder", "entry", "file"]
+                    },
                     "name": { "type": "string" },
                     "path": { "type": "string" },
                     "slug": { "type": "string" },

@@ -1,16 +1,16 @@
 import { relations } from "drizzle-orm/relations";
 import {
-  user,
   account,
+  githubInstallation,
+  oauthAccessToken,
+  oauthClient,
+  oauthClientResource,
+  oauthConsent,
+  oauthRefreshToken,
+  oauthResource,
   passkey,
   session,
-  oauthClient,
-  oauthAccessToken,
-  oauthRefreshToken,
-  oauthClientResource,
-  oauthResource,
-  oauthConsent,
-  githubInstallation,
+  user,
 } from "./schema";
 
 export const accountRelations = relations(account, ({ one }) => ({

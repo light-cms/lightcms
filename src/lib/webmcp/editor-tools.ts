@@ -209,11 +209,11 @@ export function createEditorTools(deps: EditorToolsDeps): WebMCP.ModelContextToo
       const mode = input.mode;
       if (mode !== undefined) {
         if (mode !== "rich" && mode !== "markdown") {
-          return createWebMcpError(
-            `Unsupported editor mode "${String(mode)}".`,
-            "INVALID_MODE",
-            true,
-          );
+          let modeLabel = JSON.stringify(mode);
+          if (typeof mode === "string") {
+            modeLabel = mode;
+          }
+          return createWebMcpError(`Unsupported editor mode "${modeLabel}".`, "INVALID_MODE", true);
         }
         if (!snapshot.isMarkdown) {
           return createWebMcpError(

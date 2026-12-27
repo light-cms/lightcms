@@ -9,15 +9,16 @@ import type { ActionData, PageData } from "./$types";
 let { data, form }: { data: PageData; form?: ActionData } = $props();
 
 const SCOPE_LABELS: Record<string, string> = {
-  openid: "Verify your LightCMS identity",
-  profile: "Read your basic profile name",
-  email: "Read your email address",
-  offline_access: "Maintain access when you are away (refresh tokens)",
-  "mcp:tools": "List, search, read, and edit LightCMS docs and connected repositories via MCP",
+	openid: "Verify your LightCMS identity",
+	profile: "Read your basic profile name",
+	email: "Read your email address",
+	offline_access: "Maintain access when you are away (refresh tokens)",
+	"mcp:tools":
+		"List, search, read, and edit LightCMS docs and connected repositories via MCP",
 };
 
 function describeScope(scope: string): string {
-  return SCOPE_LABELS[scope] ?? `Access scope "${scope}"`;
+	return SCOPE_LABELS[scope] ?? `Access scope "${scope}"`;
 }
 </script>
 

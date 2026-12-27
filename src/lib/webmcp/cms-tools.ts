@@ -927,7 +927,10 @@ export function createCmsTools(deps: CmsToolsDeps): WebMCP.ModelContextTool[] {
         if (result.status === "fulfilled") {
           moved.push(result.value);
         } else {
-          failed.push({ item: label, error: formatCause(result.reason, "Move failed.") });
+          failed.push({
+            item: label,
+            error: formatCause(result.reason, "Move failed."),
+          });
         }
       }
 
@@ -1086,7 +1089,10 @@ export function createCmsTools(deps: CmsToolsDeps): WebMCP.ModelContextTool[] {
         if (result.status === "fulfilled") {
           deleted.push(result.value);
         } else {
-          failed.push({ item: label, error: formatCause(result.reason, "Deletion failed.") });
+          failed.push({
+            item: label,
+            error: formatCause(result.reason, "Deletion failed."),
+          });
         }
       }
 

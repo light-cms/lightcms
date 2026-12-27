@@ -1,8 +1,8 @@
 <script lang="ts">
 import ArrowUp from "@lucide/svelte/icons/arrow-up";
-import { Button } from "#lib/components/ui/button/index";
 import ExternalLink from "@lucide/svelte/icons/external-link";
 import { onDestroy, onMount } from "svelte";
+import { Button } from "#lib/components/ui/button/index";
 import * as m from "#lib/i18n/messages";
 import type { DocHeading } from "#lib/server/markdown";
 import { cn } from "#lib/utils";

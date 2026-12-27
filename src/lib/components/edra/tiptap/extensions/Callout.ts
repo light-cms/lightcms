@@ -36,7 +36,6 @@ export const Callout = (component: Component<NodeViewProps>) =>
       },
 
       tokenize: (src: string, _tokens: any, lexer: any) => {
-        // Match $callout[emoji]\ncontent\n$
         const match = /^\$callout\s*(.*)?\n([\s\S]*?)\n\$/.exec(src);
 
         if (!match) {

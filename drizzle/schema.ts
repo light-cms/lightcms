@@ -1,18 +1,17 @@
 import {
-  pgTable,
-  text,
-  timestamp,
-  index,
-  foreignKey,
-  unique,
+  bigint,
   boolean,
+  foreignKey,
+  index,
   integer,
   jsonb,
-  uniqueIndex,
+  pgTable,
   primaryKey,
-  bigint,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
 
 export const greetedUsers = pgTable("greeted_users", {
   userId: text("user_id").primaryKey().notNull(),
@@ -39,8 +38,12 @@ export const account = pgTable(
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at", { mode: "string" }),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { mode: "string" }),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", {
+      mode: "string",
+    }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", {
+      mode: "string",
+    }),
     scope: text(),
     password: text(),
     createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
@@ -277,7 +280,9 @@ export const oauthRefreshToken = pgTable(
     revoked: timestamp({ mode: "string" }),
     rotatedAt: timestamp("rotated_at", { mode: "string" }),
     rotationReplayResponse: text("rotation_replay_response"),
-    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { mode: "string" }),
+    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", {
+      mode: "string",
+    }),
     authTime: timestamp("auth_time", { mode: "string" }),
     confirmation: jsonb(),
     scopes: text().array().notNull(),

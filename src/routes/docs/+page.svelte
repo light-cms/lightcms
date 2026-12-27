@@ -2,10 +2,10 @@
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import BookOpen from "@lucide/svelte/icons/book-open";
 import FileText from "@lucide/svelte/icons/file-text";
+import { Button } from "bits-ui";
 import { DocsBlogBanner } from "#lib/components/custom";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
-import { Button } from "bits-ui";
 
 interface DocPost {
 	slug: string;

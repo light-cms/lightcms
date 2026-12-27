@@ -1,11 +1,12 @@
 <script lang="ts">
 import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import CircleAlert from "@lucide/svelte/icons/circle-alert";
+import { Button } from "bits-ui";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 import { SITE } from "#lib/seo";
 import { page } from "$app/state";
-import { Button } from "bits-ui";
+
 const status = $derived(page.status);
 const message = $derived(page.error?.message);
 

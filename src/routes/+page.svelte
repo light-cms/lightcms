@@ -1,11 +1,11 @@
 <script lang="ts">
 import ArrowRight from "@lucide/svelte/icons/arrow-right";
 import Check from "@lucide/svelte/icons/check";
+import { Button } from "bits-ui";
 import DemoPreview from "#lib/components/DemoPreview.svelte";
 import Hero from "#lib/components/Hero.svelte";
 import LandingFaq from "#lib/components/LandingFaq.svelte";
 import Supademo from "#lib/components/Supademo.svelte";
-import { Button } from "bits-ui";
 import { localizeHref } from "#lib/i18n";
 import * as m from "#lib/i18n/messages";
 

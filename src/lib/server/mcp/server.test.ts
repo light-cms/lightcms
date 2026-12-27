@@ -177,7 +177,12 @@ describe("LightCMS /api/mcp server handler", () => {
       branch: undefined,
     }));
     const listRepositories = vi.fn(async () => [
-      { name: "blog", fullName: "acme/blog", private: false, defaultBranch: "main" },
+      {
+        name: "blog",
+        fullName: "acme/blog",
+        private: false,
+        defaultBranch: "main",
+      },
     ]);
 
     const handler = createLightCmsMcpHandler({
@@ -199,7 +204,9 @@ describe("LightCMS /api/mcp server handler", () => {
     expect(openRes.status).toBe(200);
     const openRpc = await parseMcpResponse(openRes);
     const openStructured = (
-      openRpc.result as { structuredContent: { repositories: Array<{ fullName: string }> } }
+      openRpc.result as {
+        structuredContent: { repositories: Array<{ fullName: string }> };
+      }
     ).structuredContent;
     expect(openStructured.repositories[0]?.fullName).toBe("acme/blog");
     expect(listInstallations).toHaveBeenCalledWith("user-abc");
@@ -225,7 +232,9 @@ describe("LightCMS /api/mcp server handler", () => {
     process.env.DATABASE_URL = "postgres://user:pass@localhost:5432/lightcms";
 
     const apiMetaReq = new Request("https://www.lightcms.me/.well-known/oauth-protected-resource");
-    const apiMetaRes = await getProtectedResource({ request: apiMetaReq } as never);
+    const apiMetaRes = await getProtectedResource({
+      request: apiMetaReq,
+    } as never);
     expect(apiMetaRes.status).toBe(200);
     const apiMeta = (await apiMetaRes.json()) as {
       resource: string;
@@ -239,7 +248,9 @@ describe("LightCMS /api/mcp server handler", () => {
     const rootMetaReq = new Request(
       "https://www.lightcms.me/.well-known/oauth-protected-resource/mcp",
     );
-    const rootMetaRes = await getProtectedResourceSubpath({ request: rootMetaReq } as never);
+    const rootMetaRes = await getProtectedResourceSubpath({
+      request: rootMetaReq,
+    } as never);
     expect(rootMetaRes.status).toBe(200);
     const rootMeta = (await rootMetaRes.json()) as { resource: string };
     expect(rootMeta.resource).toBe("https://www.lightcms.me/mcp");
@@ -247,7 +258,9 @@ describe("LightCMS /api/mcp server handler", () => {
     const authServerReq = new Request(
       "https://www.lightcms.me/.well-known/oauth-authorization-server",
     );
-    const authServerRes = await getAuthServerMeta({ request: authServerReq } as never);
+    const authServerRes = await getAuthServerMeta({
+      request: authServerReq,
+    } as never);
     expect(authServerRes.status).toBe(200);
     const authServerMeta = (await authServerRes.json()) as {
       issuer: string;
@@ -280,11 +293,15 @@ describe("LightCMS /api/mcp server handler", () => {
     expect(oidcMeta.jwks_uri).toBe("https://www.lightcms.me/api/auth/jwks");
     expect(oidcMeta.userinfo_endpoint).toBe("https://www.lightcms.me/api/auth/oauth2/userinfo");
 
-    const corsRes = await optionsProtectedResource({ request: apiMetaReq } as never);
+    const corsRes = await optionsProtectedResource({
+      request: apiMetaReq,
+    } as never);
     expect(corsRes.status).toBe(200);
     expect(corsRes.headers.get("access-control-allow-origin")).toBe("*");
 
-    const authCorsRes = await optionsAuthServerMeta({ request: authServerReq } as never);
+    const authCorsRes = await optionsAuthServerMeta({
+      request: authServerReq,
+    } as never);
     expect(authCorsRes.status).toBe(200);
     expect(authCorsRes.headers.get("access-control-allow-origin")).toBe("*");
   });

@@ -81,9 +81,12 @@ describe("preview image frontmatter helpers", () => {
       getPreviewImageRowValue([{ id: "1", key: "title", type: "string", value: "Hello" }]),
     ).toBe("");
 
-    expect(getFrontmatterPreviewImageValue({ title: "Hello", Image: "/og-image.png" })).toBe(
-      "/og-image.png",
-    );
+    expect(
+      getFrontmatterPreviewImageValue({
+        title: "Hello",
+        Image: "/og-image.png",
+      }),
+    ).toBe("/og-image.png");
     expect(getFrontmatterPreviewImageValue({ title: "Hello" })).toBe("");
     expect(getFrontmatterPreviewImageValue(undefined)).toBe("");
   });

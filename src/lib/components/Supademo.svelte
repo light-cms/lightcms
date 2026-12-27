@@ -1,5 +1,4 @@
 <script lang="ts">
-
 import { Button } from "bits-ui";
 import { onMount } from "svelte";
 import * as m from "#lib/i18n/messages";

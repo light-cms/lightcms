@@ -262,7 +262,7 @@ export const SelectAcrossAtoms = Extension.create({
               );
               return false;
             },
-            contextmenu(view, event) {
+            contextmenu(view, _event) {
               // Some browsers still fire contextmenu; restore the selection then allow the menu
               if (!preservedOnRightClick) return false;
               restorePreservedSelection(view, preservedOnRightClick);
@@ -274,7 +274,6 @@ export const SelectAcrossAtoms = Extension.create({
                   preservedOnRightClick = null;
                 }
               });
-              void event;
               return false;
             },
             mousemove(view, event) {

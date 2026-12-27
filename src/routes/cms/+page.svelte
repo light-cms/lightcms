@@ -56,7 +56,9 @@ async function createCollection(name: string) {
 		name: cleanName,
 	});
 	toast.success(`Created collection "${cleanName}"`);
-	await goto(`/cms/${encodeURIComponent(cleanName)}?${query}`, { refreshAll: true });
+	await goto(`/cms/${encodeURIComponent(cleanName)}?${query}`, {
+		refreshAll: true,
+	});
 }
 const branches = $derived(data.branches ?? []);
 const defaultBranch = $derived(data.defaultBranch ?? "");

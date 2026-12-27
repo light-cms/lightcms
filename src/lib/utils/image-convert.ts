@@ -138,7 +138,10 @@ export async function convertImageToWebp(
 
     if (!output || output.length === 0) return file;
 
-    return new File([output], toWebpFilename(file.name), {
+    const outputBuffer = new ArrayBuffer(output.byteLength);
+    new Uint8Array(outputBuffer).set(output);
+
+    return new File([outputBuffer], toWebpFilename(file.name), {
       type: "image/webp",
       lastModified: file.lastModified,
     });

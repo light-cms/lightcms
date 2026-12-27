@@ -46,7 +46,8 @@ const SAMPLE_DOCS: Record<CollectionKey, SampleDocument> = {
 		folderPath: "content/docs",
 		title: "Connecting your repository",
 		author: "Maintainers",
-		description: "Install the GitHub App and pick your branch and content folder.",
+		description:
+			"Install the GitHub App and pick your branch and content folder.",
 		tags: ["astro", "git"],
 		body: "Connect any Hugo, Astro, Zola, Jekyll, or SvelteKit repository in minutes.\n\n## How publishing works\n\nLightCMS reads your existing Markdown files and commits updates straight to your selected branch.",
 	},
@@ -130,11 +131,7 @@ function buildMarkdownDocument(
 	const tagLines =
 		tags.length > 0 ? tags.map((tag) => `  - ${tag}`).join("\n") : "  - post";
 
-	const lines = [
-		"---",
-		`title: "${safeTitle}"`,
-		`author: "${safeAuthor}"`,
-	];
+	const lines = ["---", `title: "${safeTitle}"`, `author: "${safeAuthor}"`];
 
 	if (safeDesc.length > 0) {
 		lines.push(`description: "${safeDesc}"`);
