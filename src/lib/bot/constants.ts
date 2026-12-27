@@ -1,4 +1,4 @@
-export const CONTENT_EXTENSIONS: readonly string[] = [".md", ".smd", ".mdx"];
+export const CONTENT_EXTENSIONS: readonly string[] = [".md", ".smd", ".mdx", ".markdown"];
 
 /** Label applied to pull requests that touch content files. */
 export const CONTENT_LABEL = "content";

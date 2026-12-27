@@ -74,7 +74,7 @@ async function findBotCommentId(
   repo: string,
   prNumber: number,
 ): Promise<number | bigint | undefined> {
-  const { data: comments } = await context.octokit.rest.issues.listComments({
+  const comments = await context.octokit.paginate(context.octokit.rest.issues.listComments, {
     owner,
     repo,
     issue_number: prNumber,
@@ -125,10 +125,11 @@ async function ensureContentLabel(
   repo: string,
   prNumber: number,
 ) {
-  const { data: labels } = await context.octokit.rest.issues.listLabelsOnIssue({
+  const labels = await context.octokit.paginate(context.octokit.rest.issues.listLabelsOnIssue, {
     owner,
     repo,
     issue_number: prNumber,
+    per_page: GITHUB_PAGE_SIZE,
   });
 
   for (const label of labels) {
@@ -151,7 +152,7 @@ async function reviewContentChanges(context: PullRequestContext) {
   const repo = payload.repository.name;
   const prNumber = payload.pull_request.number;
 
-  const { data: files } = await context.octokit.rest.pulls.listFiles({
+  const files = await context.octokit.paginate(context.octokit.rest.pulls.listFiles, {
     owner,
     repo,
     pull_number: prNumber,
@@ -172,7 +173,7 @@ async function reviewContentChanges(context: PullRequestContext) {
 export async function handlePullRequest(context: PullRequestContext) {
   const { payload, log } = context;
 
-  if (isBotAuthor(context)) {
+  if (context.isBot || isBotAuthor(context)) {
     return;
   }
 

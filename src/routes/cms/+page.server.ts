@@ -16,22 +16,46 @@ import { fetchTemplates, type TemplatesResult } from "#lib/templates";
 import type { PageServerLoad } from "./$types";
 
 const TEMPLATE_OWNER = "light-cms";
+const TEMPLATE_CACHE_TTL_MS = 10 * 60 * 1000;
 const serverFetch = globalThis.fetch;
 
+let cachedTemplates: { value: TemplatesResult; expiresAt: number } | null = null;
+let inFlightTemplates: Promise<TemplatesResult> | null = null;
+
 async function loadTemplates(): Promise<TemplatesResult> {
-  try {
-    const templates = await fetchTemplates(TEMPLATE_OWNER, {
-      fetch: serverFetch,
-      org: true,
-    });
-    return { templates, error: null };
-  } catch (cause) {
-    console.warn("Failed to load repository templates:", cause);
-    return {
-      templates: [],
-      error: "Could not load templates from GitHub. Please try again later.",
-    };
+  const now = Date.now();
+  if (cachedTemplates && now < cachedTemplates.expiresAt) {
+    return cachedTemplates.value;
   }
+
+  if (inFlightTemplates) {
+    return inFlightTemplates;
+  }
+
+  inFlightTemplates = (async () => {
+    try {
+      const templates = await fetchTemplates(TEMPLATE_OWNER, {
+        fetch: serverFetch,
+        org: true,
+      });
+      const result: TemplatesResult = { templates, error: null };
+      cachedTemplates = {
+        value: result,
+        expiresAt: Date.now() + TEMPLATE_CACHE_TTL_MS,
+      };
+      return result;
+    } catch (cause) {
+      console.warn("Failed to load repository templates:", cause);
+      return {
+        templates: [],
+        error: "Could not load templates from GitHub. Please try again later.",
+      };
+    } finally {
+      inFlightTemplates = null;
+    }
+  })();
+
+  return inFlightTemplates;
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {

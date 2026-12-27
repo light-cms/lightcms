@@ -6,12 +6,36 @@ function missingHeadersResponse(): Response {
   return Response.json({ error: "Missing required GitHub webhook headers" }, { status: 400 });
 }
 
+function invalidPayloadResponse(): Response {
+  return Response.json({ error: "Invalid webhook JSON payload" }, { status: 400 });
+}
+
 function signatureErrorResponse(): Response {
   return Response.json({ error: "Invalid webhook signature" }, { status: 401 });
 }
 
 function processingErrorResponse(): Response {
   return Response.json({ error: "Failed to process webhook" }, { status: 500 });
+}
+
+function collectErrorMessages(error: unknown): string[] {
+  if (error instanceof AggregateError) {
+    return [error.message, ...error.errors.flatMap(collectErrorMessages)];
+  }
+  if (error instanceof Error) {
+    return [error.message];
+  }
+  return [String(error)];
+}
+
+function isSignatureVerificationError(error: unknown): boolean {
+  return collectErrorMessages(error).some((message) =>
+    message.includes("signature does not match event payload and secret"),
+  );
+}
+
+function isInvalidJsonPayloadError(error: unknown): boolean {
+  return collectErrorMessages(error).some((message) => message === "Invalid JSON");
 }
 
 export const POST: RequestHandler = async ({ request }): Promise<Response> => {
@@ -34,13 +58,19 @@ export const POST: RequestHandler = async ({ request }): Promise<Response> => {
       signature,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (message.toLowerCase().includes("signature")) {
+    if (isSignatureVerificationError(error)) {
       console.error("GitHub webhook signature verification failed", {
         deliveryId,
       });
       return signatureErrorResponse();
     }
+    if (isInvalidJsonPayloadError(error)) {
+      console.error("GitHub webhook payload was not valid JSON", {
+        deliveryId,
+      });
+      return invalidPayloadResponse();
+    }
+    const message = error instanceof Error ? error.message : String(error);
     console.error("GitHub webhook processing failed", { deliveryId, message });
     return processingErrorResponse();
   }

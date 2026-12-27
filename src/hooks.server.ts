@@ -198,6 +198,20 @@ function enrichActiveSpans(event: RequestEvent): void {
   enrichCurrentSpan(posthog);
 }
 
+function hasSessionCredentials(headers: Headers): boolean {
+  const authorization = headers.get("authorization");
+  if (authorization && authorization.trim().length > 0) {
+    return true;
+  }
+
+  const cookie = headers.get("cookie");
+  if (!cookie) {
+    return false;
+  }
+
+  return cookie.includes("session_token=");
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
   const csrfResponse = checkCsrf(event);
   if (csrfResponse) {
@@ -228,7 +242,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   return posthog.withContext(
     { distinctId: headerDistinctId, sessionId },
     async () => {
-      if (!building) {
+      if (!building && hasSessionCredentials(event.request.headers)) {
         const session = await getAuth().api.getSession({
           headers: event.request.headers,
         });

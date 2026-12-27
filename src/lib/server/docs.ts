@@ -140,7 +140,14 @@ function toDocLocale(path: string): string | undefined {
   return locale;
 }
 
+const DOCS_CACHE = new Map<string, DocEntry[]>();
+
 export async function loadDocEntries(locale: string = baseLocale): Promise<DocEntry[]> {
+  const cached = DOCS_CACHE.get(locale);
+  if (cached) {
+    return cached.slice();
+  }
+
   const modules = import.meta.glob(
     [
       "../../routes/docs/src/**/*.md",
@@ -260,7 +267,8 @@ export async function loadDocEntries(locale: string = baseLocale): Promise<DocEn
     return a.slug.localeCompare(b.slug);
   });
 
-  return result;
+  DOCS_CACHE.set(locale, result);
+  return result.slice();
 }
 
 export function groupDocsBySection(entries: DocEntry[]): DocNavSection[] {

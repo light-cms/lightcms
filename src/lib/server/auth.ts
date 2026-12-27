@@ -21,9 +21,9 @@ export function resolveMcpResources(): { apiMcp: string; rootMcp: string } {
   };
 }
 
-const mcpResources = resolveMcpResources();
-
 function createAuth() {
+  const mcpResources = resolveMcpResources();
+
   return betterAuth({
     appName: "LightCMS",
     database: drizzleAdapter(db, {

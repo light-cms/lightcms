@@ -1,4 +1,6 @@
-import type { Actions, PageServerLoad } from "./$types";
+import type { PageLoad } from "./$types";
+
+export const prerender = true;
 
 const demoBody = `## A live, editable preview
 
@@ -34,7 +36,7 @@ const post = {
 - [ ] Publish your first post
 `;
 
-export const load: PageServerLoad = () => {
+export const load: PageLoad = () => {
   return {
     file: {
       path: "posts/hello-lightcms.md",
@@ -57,10 +59,4 @@ export const load: PageServerLoad = () => {
     repository: "lightcms/demo",
     branch: "main",
   };
-};
-
-export const actions: Actions = {
-  save: async () => {
-    return { success: true, savedAt: new Date().toISOString() };
-  },
 };

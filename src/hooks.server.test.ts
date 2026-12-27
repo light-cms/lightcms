@@ -144,17 +144,32 @@ describe("hooks.server", () => {
       user: { id: "user-42", email: "user@example.com" },
     });
 
-    const event = createEvent("https://lightcms.example/cms");
+    const event = createEvent("https://lightcms.example/cms", {
+      cookie: "better-auth.session_token=sess-tok",
+    });
     const resolve = vi.fn().mockResolvedValue(new Response("ok"));
 
     await handle({ event, resolve });
 
+    expect(getSessionMock).toHaveBeenCalledTimes(1);
     expect(withContextMock).toHaveBeenCalledTimes(2);
     expect(withContextMock.mock.calls[1][0]).toEqual({
       distinctId: "user-42",
       sessionId: undefined,
     });
     expect(event.locals.posthogError?.distinctId).toBe("user-42");
+  });
+
+  it("skips getSession lookup when request has no session cookie or Authorization header", async () => {
+    const event = createEvent("https://lightcms.example/api/docs");
+    const resolve = vi.fn().mockResolvedValue(new Response("ok"));
+
+    await handle({ event, resolve });
+
+    expect(getSessionMock).not.toHaveBeenCalled();
+    expect(event.locals.session).toBeUndefined();
+    expect(event.locals.user).toBeUndefined();
+    expect(resolve).toHaveBeenCalledTimes(1);
   });
 
   it("captures unknown server errors immediately via captureExceptionImmediate", async () => {

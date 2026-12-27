@@ -1,4 +1,5 @@
 import type { Context } from "probot";
+import { parseDocumentFrontMatter } from "#lib/server/cms/frontmatter";
 import { isGitHubStatus } from "#lib/server/github";
 import { COMMIT_STATUS_CONTEXT } from "../constants";
 import { isContentPath } from "../content";
@@ -7,7 +8,10 @@ import { logBotError } from "./error-handler";
 type PushContext = Context<"push">;
 
 const REFS_HEADS_PREFIX = "refs/heads/";
-const FRONT_MATTER_DELIMITER = "---";
+const YAML_OPEN_PATTERN = /^---[ \t]*(?:\r?\n|$)/;
+const YAML_CLOSE_PATTERN = /\r?\n---[ \t]*(?:\r?\n|$)/;
+const TOML_OPEN_PATTERN = /^\+\+\+[ \t]*(?:\r?\n|$)/;
+const TOML_CLOSE_PATTERN = /\r?\n\+\+\+[ \t]*(?:\r?\n|$)/;
 
 function collectContentPaths(context: PushContext): string[] {
   const commits = context.payload.commits ?? [];
@@ -16,10 +20,16 @@ function collectContentPaths(context: PushContext): string[] {
   for (const commit of commits) {
     const added = commit.added ?? [];
     const modified = commit.modified ?? [];
+    const removed = commit.removed ?? [];
+
     for (const path of [...added, ...modified]) {
       if (isContentPath(path)) {
         paths.add(path);
       }
+    }
+
+    for (const path of removed) {
+      paths.delete(path);
     }
   }
 
@@ -34,11 +44,41 @@ function branchFromRef(ref: string): string | undefined {
 }
 
 function hasUnclosedFrontMatter(body: string): boolean {
-  if (body.startsWith(FRONT_MATTER_DELIMITER) === false) {
-    return false;
+  const normalized = body.replace(/^\uFEFF/, "");
+
+  const yamlMatch = YAML_OPEN_PATTERN.exec(normalized);
+  if (yamlMatch) {
+    const rest = normalized.slice(yamlMatch[0].length - 1);
+    return !YAML_CLOSE_PATTERN.test(rest);
   }
-  const closingIndex = body.indexOf(FRONT_MATTER_DELIMITER, FRONT_MATTER_DELIMITER.length);
-  return closingIndex === -1;
+
+  const tomlMatch = TOML_OPEN_PATTERN.exec(normalized);
+  if (tomlMatch) {
+    const rest = normalized.slice(tomlMatch[0].length - 1);
+    return !TOML_CLOSE_PATTERN.test(rest);
+  }
+
+  return false;
+}
+
+function validateFrontMatterSyntax(path: string, body: string): string | undefined {
+  if (hasUnclosedFrontMatter(body)) {
+    return `Unclosed frontmatter in ${path}`;
+  }
+
+  // .smd files use Ziggy syntax rather than YAML/TOML, so only check balanced delimiters.
+  if (path.toLowerCase().endsWith(".smd")) {
+    return undefined;
+  }
+
+  try {
+    parseDocumentFrontMatter(body);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return `Invalid frontmatter in ${path}: ${detail}`;
+  }
+
+  return undefined;
 }
 
 async function validateContentFile(
@@ -67,12 +107,11 @@ async function validateContentFile(
   const encoding = "base64" as BufferEncoding;
   const decoded = Buffer.from(data.content, encoding).toString("utf-8");
 
-  if (hasUnclosedFrontMatter(decoded)) {
-    context.log.warn({ file: path }, "Unclosed frontmatter delimiter in content file");
-    return `Unclosed frontmatter in ${path}`;
+  const problem = validateFrontMatterSyntax(path, decoded);
+  if (problem !== undefined) {
+    context.log.warn({ file: path, problem }, "Frontmatter validation failed for content file");
   }
-
-  return undefined;
+  return problem;
 }
 
 async function reportContentStatus(
@@ -116,8 +155,8 @@ async function reportContentStatus(
 /**
  * Validate CMS content on pushes to the default branch.
  *
- * Only added and modified content files are fetched. Each file is
- * validated independently so one missing file cannot abort the rest,
+ * Only added and modified content files that were not subsequently removed are fetched.
+ * Each file is validated independently so one missing file cannot abort the rest,
  * and the final commit status reflects the aggregate result instead of
  * unconditionally reporting success.
  */
@@ -186,3 +225,9 @@ export async function handlePush(context: PushContext) {
     await reportContentStatus(context, owner, repoName, headSha, contentPaths.length, problems);
   }
 }
+
+export const __testing = {
+  collectContentPaths,
+  hasUnclosedFrontMatter,
+  validateFrontMatterSyntax,
+};
