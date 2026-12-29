@@ -403,7 +403,12 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 <div class="flex items-center gap-1.5">
                   <Input.Root
                     type="text"
-                    bind:value={newTagInputs[row.id]}
+                    bind:value={
+                      () => newTagInputs[row.id] ?? "",
+                      (nextValue) => {
+                        newTagInputs[row.id] = nextValue;
+                      }
+                    }
                     placeholder="add item..."
                     aria-label={`Add item to ${row.key || "array"}`}
                     class="input field-xs h-7 w-48 font-mono"
