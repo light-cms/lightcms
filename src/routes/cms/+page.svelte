@@ -192,7 +192,7 @@ onMount(() => {
         <span>Workspace</span>
       </div>
       <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl">Publishing Console</h1>
-      <button
+      <Button.Root
         type="button"
         class="btn btn-sm group rounded-full border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold hover:border-primary-500 hover:bg-primary-500/10"
         onclick={() => (_templatesOpen = true)}
@@ -203,7 +203,7 @@ onMount(() => {
           size={14}
           class="text-surface-700-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
-      </button>
+      </Button.Root>
     </div>
     <div class="flex items-center gap-3">
       {#if data.selection}
@@ -213,13 +213,13 @@ onMount(() => {
         >
           <FolderOpen size={14} class="text-primary-500" /> Repository Files
         </a>
-        <button
+        <Button.Root
           type="button"
           class="btn btn-sm preset-outlined-surface-200-800 rounded-full gap-1.5 text-xs font-semibold hover:preset-tonal"
           onclick={() => (_createFolderOpen = true)}
         >
           <FolderPlus size={14} /> New Folder
-        </button>
+        </Button.Root>
       {/if}
       <div class="badge preset-outlined-surface-200-800 gap-2 px-4 py-2 text-xs font-bold shadow-xs">
         <Layers size={16} class="text-primary-500" />

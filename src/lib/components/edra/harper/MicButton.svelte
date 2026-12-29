@@ -3,7 +3,7 @@ import Loader2Icon from "@lucide/svelte/icons/loader-2";
 import Mic from "@lucide/svelte/icons/mic";
 import MicAudioLines from "@lucide/svelte/icons/mic-audio-lines";
 import MicOff from "@lucide/svelte/icons/mic-off";
-import { Portal } from "bits-ui";
+import { Button as ButtonPrimitive, Portal } from "bits-ui";
 import { untrack } from "svelte";
 import { toast } from "svelte-sonner";
 import {
@@ -75,7 +75,7 @@ const speech = createSpeechRecognition({
 	maxDurationSeconds: 15,
 });
 
-let anchorEl = $state<HTMLButtonElement | null>(null);
+let anchorEl = $state<HTMLElement | null>(null);
 let panelEl = $state<HTMLDivElement | null>(null);
 
 const widget = createDraggableWidget({ getElement: () => panelEl });
@@ -169,8 +169,8 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
 
 <div class="inline-flex items-center">
 	{#if isWidgetOpen}
-		<button
-			bind:this={anchorEl}
+		<ButtonPrimitive.Root
+			bind:ref={anchorEl}
 			type="button"
 			onclick={handleClick}
 			disabled={speech.isTranscribing}
@@ -196,13 +196,13 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
 					<span class="relative inline-flex size-2 rounded-full bg-red-500"></span>
 				</span>
 			{/if}
-		</button>
+		</ButtonPrimitive.Root>
 	{:else}
 		<Tooltip
 			tooltip={speech.isSupported ? tooltip : 'Speech recognition not supported in this browser'}
 			shortCut={shortcut ? DICTATION_SHORTCUT_LABEL : ''}
 		>
-			<button
+			<ButtonPrimitive.Root
 				type="button"
 				onclick={handleClick}
 				disabled={!speech.isSupported}
@@ -216,7 +216,7 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
 				data-state="idle"
 			>
 				<Mic class="size-4" />
-			</button>
+			</ButtonPrimitive.Root>
 		</Tooltip>
 	{/if}
 </div>

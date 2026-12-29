@@ -8,7 +8,7 @@ import Mail from "@lucide/svelte/icons/mail";
 import Pencil from "@lucide/svelte/icons/pencil";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
-import { Avatar, Button, Label, Separator } from "bits-ui";
+import { Avatar, Button, Input, Label, Separator } from "bits-ui";
 import { untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { superForm } from "sveltekit-superforms";
@@ -482,7 +482,7 @@ $effect(() => {
             https://www.lightcms.me/mcp
           </p>
         </div>
-        <button
+        <Button.Root
           type="button"
           class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
           aria-label={copiedMcpUrl ? "MCP URL copied" : "Copy MCP URL"}
@@ -495,7 +495,7 @@ $effect(() => {
             <Copy size={15} />
             Copy
           {/if}
-        </button>
+        </Button.Root>
       </div>
       <div class="space-y-2.5 pt-2">
         <a
@@ -506,7 +506,7 @@ $effect(() => {
         </a>
 
         <div class="grid grid-cols-2 gap-2">
-          <button
+          <Button.Root
             type="button"
             class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
             disabled={isAddingPasskey}
@@ -514,14 +514,14 @@ $effect(() => {
           >
             <FingerprintPattern size={15} />
             {m.auth_add_passkey()}
-          </button>
-          <button
+          </Button.Root>
+          <Button.Root
             type="button"
             class="btn btn-sm preset-filled-error-500 gap-2 text-xs font-semibold"
             onclick={_signOutUser}
           >
             <LogOut size={15} /> {m.auth_sign_out()}
-          </button>
+          </Button.Root>
         </div>
 
         {#if isNamingPasskey}
@@ -534,10 +534,10 @@ $effect(() => {
           >
             <Label.Root class="label" for="passkey-name">
               <span class="label-text font-semibold">{m.auth_passkey_name_label()}</span>
-              <input
+              <Input.Root
                 id="passkey-name"
                 class="input"
-                bind:this={passkeyNameInput}
+                bind:ref={passkeyNameInput}
                 bind:value={newPasskeyName}
                 placeholder={m.auth_passkey_name_placeholder()}
                 autocomplete="off"
@@ -604,8 +604,8 @@ $effect(() => {
                       void renamePasskey(passkey.id);
                     }}
                   >
-                    <input
-                      bind:this={renamePasskeyInput}
+                    <Input.Root
+                      bind:ref={renamePasskeyInput}
                       bind:value={editingPasskeyName}
                       aria-label={m.auth_rename_passkey()}
                       autocomplete="off"
@@ -613,22 +613,22 @@ $effect(() => {
                       class="input field-sm flex-1"
                       disabled={savingPasskeyId === passkey.id}
                     />
-                    <button
+                    <Button.Root
                       type="submit"
                       class="btn btn-sm preset-filled text-xs font-semibold"
                       disabled={savingPasskeyId === passkey.id ||
                         !editingPasskeyName.trim()}
                     >
                       {m.auth_save_passkey_name()}
-                    </button>
-                    <button
+                    </Button.Root>
+                    <Button.Root
                       type="button"
                       class="btn btn-sm hover:preset-tonal text-xs font-semibold"
                       disabled={savingPasskeyId === passkey.id}
                       onclick={cancelRenamingPasskey}
                     >
                       {m.auth_cancel_passkey_name()}
-                    </button>
+                    </Button.Root>
                   </form>
                 {:else}
                   <div class="flex items-center justify-between gap-3">
@@ -641,7 +641,7 @@ $effect(() => {
                       </p>
                     </div>
                     <div class="flex shrink-0 items-center gap-1">
-                      <button
+                      <Button.Root
                         type="button"
                         class="btn-icon btn-icon-sm hover:preset-tonal"
                         aria-label={m.auth_rename_passkey()}
@@ -649,8 +649,8 @@ $effect(() => {
                         onclick={() => startRenamingPasskey(passkey)}
                       >
                         <Pencil size={14} />
-                      </button>
-                      <button
+                      </Button.Root>
+                      <Button.Root
                         type="button"
                         class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                         disabled={removingPasskeyId === passkey.id}
@@ -658,7 +658,7 @@ $effect(() => {
                         onclick={() => removePasskey(passkey.id)}
                       >
                         <Trash2 size={14} />
-                      </button>
+                      </Button.Root>
                     </div>
                   </div>
                 {/if}
@@ -669,15 +669,15 @@ $effect(() => {
       </div>
     {:else}
       <div class="grid gap-3 pt-2">
-        <button
+        <Button.Root
           type="button"
           class="btn btn-lg preset-filled w-full justify-center gap-2.5 text-sm font-semibold shadow-xs"
           disabled={isSigningInWithGitHub}
           onclick={signInWithGitHub}
         >
           <GitBranch size={18} /> {githubButtonText}
-        </button>
-        <button
+        </Button.Root>
+        <Button.Root
           type="button"
           class="btn btn-lg preset-outlined-surface-200-800 w-full justify-center gap-2.5 text-sm font-semibold hover:preset-tonal"
           disabled={isUsingPasskey}
@@ -685,7 +685,7 @@ $effect(() => {
         >
           <FingerprintPattern size={18} />
           {passkeyButtonText}
-        </button>
+        </Button.Root>
       </div>
 
       <div class="relative my-6 flex items-center justify-center">
@@ -711,7 +711,7 @@ $effect(() => {
             <span class="label label-text preset-tonal w-auto" aria-hidden="true">
               <Mail size={16} />
             </span>
-            <input
+            <Input.Root
               id="magic-link-email"
               name="email"
               autocomplete="email webauthn"
@@ -731,13 +731,13 @@ $effect(() => {
             {Array.isArray($authErrors.email) ? $authErrors.email[0] : $authErrors.email}
           </p>
         {/if}
-        <button
+        <Button.Root
           class="btn preset-outlined-surface-200-800 w-full font-semibold hover:preset-tonal"
           type="submit"
           disabled={$authSubmitting}
         >
           {submitButtonText}
-        </button>
+        </Button.Root>
       </form>
     {/if}
 

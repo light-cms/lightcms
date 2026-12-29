@@ -5,7 +5,7 @@ import Maximize from "@lucide/svelte/icons/maximize";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import Upload from "@lucide/svelte/icons/upload";
 import X from "@lucide/svelte/icons/x";
-import { Button, Dialog, Label } from "bits-ui";
+import { Button, Dialog, Input, Label } from "bits-ui";
 import { toast } from "svelte-sonner";
 import {
 	PREVIEW_IMAGE_KEY,
@@ -208,7 +208,7 @@ function handleImageError(): void {
         >
           Image URL or path
         </Label.Root>
-        <input
+        <Input.Root
           id="preview-image-url"
           type="text"
           {value}

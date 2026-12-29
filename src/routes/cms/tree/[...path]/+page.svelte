@@ -331,20 +331,20 @@ onMount(() => {
     </div>
 
     <div class="flex items-center gap-2.5">
-      <button
+      <Button.Root
         type="button"
         class="btn btn-sm preset-outlined-surface-200-800 gap-1.5 text-xs font-semibold hover:preset-tonal"
         onclick={() => (createFolderOpen = true)}
       >
         <FolderPlus size={14} /> New Folder
-      </button>
-      <button
+      </Button.Root>
+      <Button.Root
         type="button"
         class="btn btn-sm preset-filled gap-1.5 text-xs font-semibold"
         onclick={() => (createFileOpen = true)}
       >
         <Plus size={14} /> New File
-      </button>
+      </Button.Root>
     </div>
   </div>
 
@@ -424,7 +424,7 @@ onMount(() => {
               </span>
             </a>
             <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button
+              <Button.Root
                 type="button"
                 class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                 onclick={() => {
@@ -433,7 +433,7 @@ onMount(() => {
               }}
               >
                 <Trash2 size={14} />
-              </button>
+              </Button.Root>
             </div>
           </section>
         {/each}
@@ -483,7 +483,7 @@ onMount(() => {
                   Edit
                 </a>
               {/if}
-              <button
+              <Button.Root
                 type="button"
                 class="btn-icon btn-icon-sm hover:preset-tonal"
                 title="Move file"
@@ -491,8 +491,8 @@ onMount(() => {
                 onclick={() => openMoveDialog(fileItem)}
               >
                 <FolderInput size={14} />
-              </button>
-              <button
+              </Button.Root>
+              <Button.Root
                 type="button"
                 class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                 title="Delete file"
@@ -503,7 +503,7 @@ onMount(() => {
                 }}
               >
                 <Trash2 size={14} />
-              </button>
+              </Button.Root>
             </div>
           </section>
         {/each}

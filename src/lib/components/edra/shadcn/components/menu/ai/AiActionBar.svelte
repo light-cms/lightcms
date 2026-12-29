@@ -3,6 +3,7 @@ import ArrowUp from "@lucide/svelte/icons/arrow-up";
 import Check from "@lucide/svelte/icons/check";
 import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
 import Trash2 from "@lucide/svelte/icons/trash-2";
+import { Button as ButtonPrimitive, Input } from "bits-ui";
 import { fade } from "svelte/transition";
 import { Button } from "#lib/components/ui/button/index";
 import { cn } from "#lib/utils";
@@ -40,7 +41,7 @@ const actions = [
 >
 	<!-- Follow-up Prompt Input -->
 	<form class="flex items-center gap-1.5 px-3 py-2.5" onsubmit={handleFollowUpSubmit}>
-		<input
+		<Input.Root
 			type="text"
 			bind:value={followUpValue}
 			placeholder="Ask AI anything..."
@@ -63,7 +64,7 @@ const actions = [
 	<div class="flex flex-col gap-0.5 p-1">
 		{#each actions as item, idx (item.id)}
 			{const Icon = $derived(item.icon)}
-			<button
+			<ButtonPrimitive.Root
 				type="button"
 				onclick={item.action}
 				onpointerenter={() => (activeIndex = idx)}
@@ -76,7 +77,7 @@ const actions = [
 			>
 				<Icon class="size-4 shrink-0 text-muted-foreground" />
 				<span class="flex-1">{item.label}</span>
-			</button>
+			</ButtonPrimitive.Root>
 		{/each}
 	</div>
 </div>

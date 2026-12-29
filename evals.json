@@ -22,7 +22,7 @@
           "items": [
             {
               "slug": "self-hosting-lightcms",
-              "title": "Self-Hosting LightCMS",
+              "title": "Self Hosting LightCMS",
               "section": "Deployment",
               "badge": null,
               "description": "How to deploy and configure your own LightCMS instance."

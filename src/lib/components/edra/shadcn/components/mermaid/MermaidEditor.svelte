@@ -6,6 +6,7 @@ import Copy from "@lucide/svelte/icons/copy";
 import Eye from "@lucide/svelte/icons/eye";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import Workflow from "@lucide/svelte/icons/workflow";
+import { Textarea } from "bits-ui";
 import { Button } from "#lib/components/ui/button/index";
 import * as Tabs from "#lib/components/ui/tabs/index";
 import { cn } from "#lib/utils";
@@ -82,13 +83,13 @@ let {
 	<div class="flex min-h-0 flex-1 overflow-hidden">
 		{#if mode === 'both' || mode === 'code'}
 			<div class={cn('relative min-h-0 flex-1', mode === 'both' ? 'border-r' : '')}>
-				<textarea
+				<Textarea.Root
 					bind:value={editCode}
 					onkeydown={onKeydown}
 					placeholder="graph TD&#10;  A[Start] --> B[End]"
 					spellcheck={false}
 					class="mermaid-code-editor size-full resize-none border-none bg-muted/20 p-4 font-mono text-[13px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/40"
-				></textarea>
+				/>
 				<div class="absolute right-2 bottom-2 flex items-center gap-2 text-[9px] text-muted-foreground/50">
 					<span>⌘↵ Apply</span>
 					<span>Esc Cancel</span>

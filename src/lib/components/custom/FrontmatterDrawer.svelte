@@ -341,14 +341,14 @@ async function copyYaml() {
 							</span>
 							<div class="flex flex-wrap gap-1.5">
 								{#each unusedSuggestions as suggestion}
-									<button
+									<Button.Root
 										type="button"
 										class="chip preset-outlined-surface-200-800 hover:preset-tonal-primary font-mono text-xs"
 										onclick={() => addField(suggestion)}
 									>
 										<Plus size={11} />
 										{suggestion}
-									</button>
+									</Button.Root>
 								{/each}
 							</div>
 						</div>
@@ -371,7 +371,7 @@ async function copyYaml() {
 									<!-- Row 1: Key, Type Pill, Actions -->
 									<div class="flex items-center justify-between gap-2">
 										<div class="flex items-center gap-2 flex-1 min-w-0">
-											<input
+											<Input.Root
 												value={entry.key}
 												placeholder="Key name"
 												class="input field-xs font-mono font-semibold max-w-50"
@@ -404,7 +404,7 @@ async function copyYaml() {
 										</div>
 
 										<div class="flex items-center gap-1 shrink-0">
-											<button
+											<Button.Root
 												type="button"
 												class="btn-icon btn-icon-xs hover:preset-tonal"
 												disabled={position === 0}
@@ -412,8 +412,8 @@ async function copyYaml() {
 												title="Move up"
 											>
 												<ArrowUp size={12} />
-											</button>
-											<button
+											</Button.Root>
+											<Button.Root
 												type="button"
 												class="btn-icon btn-icon-xs hover:preset-tonal"
 												disabled={position === filteredEntries.length - 1}
@@ -421,15 +421,15 @@ async function copyYaml() {
 												title="Move down"
 											>
 												<ArrowDown size={12} />
-											</button>
-											<button
+											</Button.Root>
+											<Button.Root
 												type="button"
 												class="btn-icon btn-icon-xs hover:preset-tonal-error text-error-500"
 												onclick={() => removeField(index)}
 												title="Remove field"
 											>
 												<Trash2 size={12} />
-											</button>
+											</Button.Root>
 										</div>
 									</div>
 

@@ -3,7 +3,7 @@ import Check from "@lucide/svelte/icons/check";
 import ExternalLink from "@lucide/svelte/icons/external-link";
 import ShieldAlert from "@lucide/svelte/icons/shield-alert";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
-import { Button, Checkbox, Label } from "bits-ui";
+import { Button, Checkbox, Input, Label } from "bits-ui";
 import type { ActionData, PageData } from "./$types";
 
 let { data, form }: { data: PageData; form?: ActionData } = $props();
@@ -113,7 +113,7 @@ function describeScope(scope: string): string {
       {/if}
 
       <form method="POST" class="space-y-5">
-        <input type="hidden" name="oauth_query" value={data.oauthQuery} />
+        <Input.Root type="hidden" name="oauth_query" value={data.oauthQuery} />
 
         {#if data.scopes.length > 0}
           <div class="space-y-2.5">

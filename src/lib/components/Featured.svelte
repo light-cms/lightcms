@@ -1,5 +1,6 @@
 <script lang="ts">
 import XIcon from "@lucide/svelte/icons/x";
+import { Button } from "bits-ui";
 import FeaturedPop from "#lib/components/FeaturedPop.svelte";
 import {
 	Dialog,
@@ -12,13 +13,13 @@ import {
 let open = $state(false);
 </script>
 
-<button
+<Button.Root
   type="button"
   class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-input bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
   onclick={() => (open = true)}
 >
   Featured on
-</button>
+</Button.Root>
 
 <Dialog bind:open>
   <DialogContent showCloseButton={false} class="max-w-lg border border-border bg-card p-6 text-card-foreground shadow-xl">

@@ -267,7 +267,7 @@ function getCollectionNavClass(key: CollectionKey): string {
             Collections
           </p>
           <div class="grid grid-cols-3 gap-1 lg:grid-cols-1">
-            <button
+            <Button.Root
               type="button"
               onclick={() => selectCollection("posts")}
               class={getCollectionNavClass("posts")}
@@ -277,8 +277,8 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <span>Posts</span>
               </span>
               <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">12</span>
-            </button>
-            <button
+            </Button.Root>
+            <Button.Root
               type="button"
               onclick={() => selectCollection("docs")}
               class={getCollectionNavClass("docs")}
@@ -288,8 +288,8 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <span>Docs</span>
               </span>
               <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">8</span>
-            </button>
-            <button
+            </Button.Root>
+            <Button.Root
               type="button"
               onclick={() => selectCollection("pages")}
               class={getCollectionNavClass("pages")}
@@ -299,7 +299,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <span>Pages</span>
               </span>
               <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">4</span>
-            </button>
+            </Button.Root>
           </div>
         </div>
 
@@ -434,7 +434,7 @@ function getCollectionNavClass(key: CollectionKey): string {
               <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
                 {#each AVAILABLE_TAGS as tag (tag)}
                   {const isSelected = $derived(selectedTags.includes(tag))}
-                  <button
+                  <Button.Root
                     type="button"
                     aria-pressed={isSelected}
                     onclick={() => toggleTag(tag)}
@@ -443,7 +443,7 @@ function getCollectionNavClass(key: CollectionKey): string {
                       : 'preset-outlined-surface-200-800 bg-surface-50-950 hover:preset-tonal'}"
                   >
                     {tag}
-                  </button>
+                  </Button.Root>
                 {/each}
               </div>
             </div>
@@ -458,46 +458,46 @@ function getCollectionNavClass(key: CollectionKey): string {
                 role="toolbar"
                 aria-label="Markdown formatting"
               >
-                <button
+                <Button.Root
                   type="button"
                   aria-label="Insert bold syntax"
                   onclick={() => applyFormat("bold")}
                   class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Bold size={14} aria-hidden="true" />
-                </button>
-                <button
+                </Button.Root>
+                <Button.Root
                   type="button"
                   aria-label="Insert italic syntax"
                   onclick={() => applyFormat("italic")}
                   class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Italic size={14} aria-hidden="true" />
-                </button>
-                <button
+                </Button.Root>
+                <Button.Root
                   type="button"
                   aria-label="Insert heading syntax"
                   onclick={() => applyFormat("heading")}
                   class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <Heading2 size={14} aria-hidden="true" />
-                </button>
-                <button
+                </Button.Root>
+                <Button.Root
                   type="button"
                   aria-label="Insert blockquote syntax"
                   onclick={() => applyFormat("quote")}
                   class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <TextQuote size={14} aria-hidden="true" />
-                </button>
-                <button
+                </Button.Root>
+                <Button.Root
                   type="button"
                   aria-label="Insert list item syntax"
                   onclick={() => applyFormat("list")}
                   class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
                 >
                   <List size={14} aria-hidden="true" />
-                </button>
+                </Button.Root>
               </div>
             </div>
 

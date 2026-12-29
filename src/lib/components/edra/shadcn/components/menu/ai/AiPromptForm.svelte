@@ -1,6 +1,7 @@
 <script lang="ts">
 import ArrowUp from "@lucide/svelte/icons/arrow-up";
 import Sparkles from "@lucide/svelte/icons/sparkles";
+import { Input } from "bits-ui";
 import { Button } from "#lib/components/ui/button/index";
 import MicButton from "../../../../harper/MicButton.svelte";
 
@@ -42,10 +43,10 @@ const appendTranscript = (text: string) => {
 		<Sparkles class="size-3.5" />
 	</div>
 
-	<input
+	<Input.Root
 		type="text"
 		bind:value
-		bind:this={inputRef}
+		bind:ref={inputRef}
 		placeholder={hasSelection ? "Ask AI anything..." : "Ask AI to write anything..."}
 		class="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
 	/>

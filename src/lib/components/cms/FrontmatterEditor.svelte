@@ -6,7 +6,7 @@ import ChevronRight from "@lucide/svelte/icons/chevron-right";
 import Plus from "@lucide/svelte/icons/plus";
 import Trash2 from "@lucide/svelte/icons/trash-2";
 import X from "@lucide/svelte/icons/x";
-import { Button, Checkbox, Collapsible, Label, Select } from "bits-ui";
+import { Button, Checkbox, Collapsible, Input, Label, Select, Textarea } from "bits-ui";
 import { toast } from "svelte-sonner";
 
 import type {
@@ -263,7 +263,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
 
         <div class="card preset-outlined-surface-200-800 group flex flex-col gap-2 p-2.5 shadow-2xs sm:flex-row sm:items-center">
           <div class="w-full sm:w-48 sm:shrink-0">
-            <input
+            <Input.Root
               type="text"
               value={row.key}
               placeholder="key"
@@ -323,7 +323,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
           <div class="min-w-0 flex-1">
             {#if row.type === "string"}
               <div class="flex items-center gap-1.5">
-                <input
+                <Input.Root
                   type="text"
                   value={typeof row.value === "string" ? row.value : String(row.value ?? "")}
                   placeholder="value"
@@ -344,9 +344,9 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 {/if}
               </div>
             {:else if row.type === "number"}
-              <input
+              <Input.Root
                 type="number"
-                value={row.value}
+                value={row.value === null || row.value === undefined ? "" : String(row.value)}
                 placeholder="0"
                 aria-label={`Numeric value for ${row.key || "field"}`}
                 class="input field-xs h-9 w-full font-mono sm:w-44"
@@ -401,7 +401,7 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 {/if}
 
                 <div class="flex items-center gap-1.5">
-                  <input
+                  <Input.Root
                     type="text"
                     bind:value={newTagInputs[row.id]}
                     placeholder="add item..."
@@ -419,14 +419,14 @@ function handleArrayKeyDown(e: KeyboardEvent, row: FrontmatterRow): void {
                 </div>
               </div>
             {:else if row.type === "complex value"}
-              <textarea
+              <Textarea.Root
                 rows={3}
                 value={row.rawComplexText ?? JSON.stringify(row.value, null, 2)}
                 placeholder="&#123; ... &#125;"
                 aria-label={`Complex JSON value for ${row.key || "field"}`}
                 class="textarea field-xs min-h-18 font-mono"
                 oninput={(e) => handleComplexValueChange(row, e.currentTarget.value)}
-              ></textarea>
+              />
             {/if}
           </div>
           <div class="flex shrink-0 items-center justify-end">

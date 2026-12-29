@@ -8,6 +8,7 @@ import Play from "@lucide/svelte/icons/play";
 import StickyNotePlus from "@lucide/svelte/icons/sticky-note-plus";
 import Video from "@lucide/svelte/icons/video";
 import type { NodeViewProps } from "@tiptap/core";
+import { Button as ButtonPrimitive, Label, Tabs } from "bits-ui";
 import { toast } from "svelte-sonner";
 import { Button } from "#lib/components/ui/button";
 import { Input } from "#lib/components/ui/input";
@@ -339,39 +340,43 @@ function _handleDrop(event: DragEvent) {
 </script>
 
 <NodeViewWrapper class="my-3 w-full!">
-	<div class="rounded-2xl border border-zinc-700/60 dark:border-zinc-700/50 bg-card p-4 sm:p-5 shadow-xs select-none space-y-4">
+	<Tabs.Root bind:value={activeTab} class="rounded-2xl border border-zinc-700/60 dark:border-zinc-700/50 bg-card p-4 sm:p-5 shadow-xs select-none space-y-4">
 		<!-- Tabs header if not solely youtube type -->
 		<div class="flex items-center justify-between border-b border-border/60 pb-3">
-			<div class="flex items-center gap-2">
+			<Tabs.List class="flex items-center gap-2">
 				{#if !isYoutubeType}
-					<button
-						type="button"
-						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer {activeTab === 'upload' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}"
-						onclick={() => (activeTab = "upload")}
+					<Tabs.Trigger
+						value="upload"
+						class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer text-muted-foreground hover:bg-muted data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
 					>
 						<CloudUpload class="size-3.5" />
 						<span>Upload File</span>
-					</button>
+					</Tabs.Trigger>
 				{/if}
-				<button
-					type="button"
-					class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer {activeTab === 'embed' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}"
-					onclick={() => (activeTab = "embed")}
+				<Tabs.Trigger
+					value="embed"
+					class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer text-muted-foreground hover:bg-muted data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
 				>
 					<Link2 class="size-3.5" />
 					<span>{isYoutubeType ? 'Embed YouTube Video (CDN)' : 'Embed URL / YouTube'}</span>
-				</button>
-			</div>
+				</Tabs.Trigger>
+			</Tabs.List>
 			<span class="text-[11px] font-mono text-muted-foreground uppercase">
 				{mediaType}
 			</span>
 		</div>
 
-		{#if activeTab === "upload"}
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
-			<div
-				role="button"
-				tabindex={0}
+		<Tabs.Content value="upload">
+			<input
+				type="file"
+				bind:this={fileInputRef}
+				accept={acceptTypes}
+				multiple
+				onchange={(e) => void handleFiles(e.currentTarget.files)}
+				class="hidden"
+			/>
+			<ButtonPrimitive.Root
+				type="button"
 				onclick={triggerFileInput}
 				ondragover={_handleDragOver}
 				ondragleave={_handleDragLeave}
@@ -383,15 +388,6 @@ function _handleDrop(event: DragEvent) {
 						: "border-zinc-700/60 dark:border-zinc-700/50 bg-transparent hover:border-zinc-500 hover:bg-zinc-900/30"
 				)}
 			>
-				<input
-					type="file"
-					bind:this={fileInputRef}
-					accept={acceptTypes}
-					multiple
-					onchange={(e) => void handleFiles(e.currentTarget.files)}
-					class="hidden"
-				/>
-
 				{#if isUploading}
 					<div class="flex flex-col items-center gap-2.5 py-3">
 						<Loader2 class="size-8 animate-spin text-[#8b5cf6]" />
@@ -424,14 +420,15 @@ function _handleDrop(event: DragEvent) {
 
 					<p class="mt-1.5 text-xs text-muted-foreground">Maximum 3 files, {mediaConstraint.label} each.</p>
 				{/if}
-			</div>
-		{:else}
+			</ButtonPrimitive.Root>
+		</Tabs.Content>
+		<Tabs.Content value="embed">
 			<!-- Embed Tab UI -->
 			<div class="space-y-4">
 				<div class="space-y-2">
-					<label for="embed-media-url" class="text-xs font-semibold text-foreground">
+					<Label.Root for="embed-media-url" class="text-xs font-semibold text-foreground">
 						{isYoutubeType ? 'YouTube Video URL or ID' : 'Media URL or YouTube Video'}
-					</label>
+					</Label.Root>
 					<div class="relative">
 						<Input
 							id="embed-media-url"
@@ -452,12 +449,12 @@ function _handleDrop(event: DragEvent) {
 
 				{#if mediaType === "image"}
 					<div class="space-y-1.5">
-						<label for="embed-media-alt-text" class="label">
+						<Label.Root for="embed-media-alt-text" class="label">
 							<span class="label-text text-xs font-semibold text-foreground">
 								{strings.extension.image.altTextLabel}
 							</span>
-						</label>
-						<input
+						</Label.Root>
+						<Input
 							id="embed-media-alt-text"
 							class="input w-full text-xs"
 							bind:value={embedAltText}
@@ -469,12 +466,12 @@ function _handleDrop(event: DragEvent) {
 					</div>
 				{:else if isYoutubeType}
 					<div class="space-y-1.5">
-						<label for="embed-media-alt-text" class="label">
+						<Label.Root for="embed-media-alt-text" class="label">
 							<span class="label-text text-xs font-semibold text-foreground">
 								{strings.extension.image.thumbnailAltTextLabel}
 							</span>
-						</label>
-						<input
+						</Label.Root>
+						<Input
 							id="embed-media-alt-text"
 							class="input w-full text-xs"
 							bind:value={embedAltText}
@@ -485,9 +482,9 @@ function _handleDrop(event: DragEvent) {
 						</p>
 					</div>
 					<div class="space-y-2">
-						<label for="embed-media-title" class="text-xs font-semibold text-foreground">
+						<Label.Root for="embed-media-title" class="text-xs font-semibold text-foreground">
 							{strings.extension.image.videoTitleLabel}
-						</label>
+						</Label.Root>
 						<Input
 							id="embed-media-title"
 							bind:value={embedTitle}
@@ -497,9 +494,9 @@ function _handleDrop(event: DragEvent) {
 					</div>
 				{:else if mediaType === "video"}
 					<div class="space-y-2">
-						<label for="embed-media-title" class="text-xs font-semibold text-foreground">
+						<Label.Root for="embed-media-title" class="text-xs font-semibold text-foreground">
 							{strings.extension.image.videoTitleLabel}
-						</label>
+						</Label.Root>
 						<Input
 							id="embed-media-title"
 							bind:value={embedTitle}
@@ -544,6 +541,6 @@ function _handleDrop(event: DragEvent) {
 					</Button>
 				</div>
 			</div>
-		{/if}
-	</div>
+		</Tabs.Content>
+	</Tabs.Root>
 </NodeViewWrapper>

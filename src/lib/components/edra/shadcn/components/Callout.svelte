@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Label } from "bits-ui";
 import { buttonVariants } from "#lib/components/ui/button/button";
 import { Input } from "#lib/components/ui/input";
 import * as Popover from "#lib/components/ui/popover";
@@ -34,9 +35,9 @@ function handleEmojiInput(e: Event) {
 			</Popover.Trigger>
 			<Popover.Content class="flex w-48 flex-col gap-2 shadow-lg" side="bottom" align="start">
 				<div class="flex flex-col gap-1.5">
-					<label for="emoji" class="text-[10px] font-bold text-muted-foreground uppercase"
-						>Emoji Icon</label
-					>
+					<Label.Root for="emoji" class="text-[10px] font-bold text-muted-foreground uppercase">
+						Emoji Icon
+					</Label.Root>
 					<Input
 						id="emoji"
 						value={emoji}

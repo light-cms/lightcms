@@ -14,7 +14,7 @@ import Sparkles from "@lucide/svelte/icons/sparkles";
 import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import XIcon from "@lucide/svelte/icons/x";
-import { Dialog, Progress } from "bits-ui";
+import { Button, Dialog, Progress } from "bits-ui";
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
 import {
@@ -198,7 +198,8 @@ async function submitMoveEntry(event: SubmitEvent) {
 			installationId: selection.installationId,
 			repository: selection.repository,
 			branch: selection.branch ?? undefined,
-			slug: collection.name,
+			collectionName: collection.name,
+			slug,
 			currentSlug: slug,
 			fromFolder: folder,
 			toFolder: destinationFolder,
@@ -341,21 +342,21 @@ onMount(() => {
 
 		<div class="flex items-center gap-2 shrink-0">
 			{#if !isRoot}
-				<button
+				<Button.Root
 					type="button"
 					class="btn btn-sm hover:preset-tonal-error gap-2 text-error-500"
 					onclick={() => openDeleteDialog({ name: segments[segments.length - 1] ?? folder, path: currentPath })}
 				>
 					<Trash size={16} /> Delete Folder
-				</button>
+				</Button.Root>
 			{/if}
-			<button
+			<Button.Root
 				type="button"
 				class="btn btn-sm preset-outlined-surface-200-800 gap-2 hover:preset-tonal"
 				onclick={openCreateFolder}
 			>
 				<FolderPlus size={16} /> New Folder
-			</button>
+			</Button.Root>
 			<a
 				href={newEntryUrl()}
 				class="btn btn-sm preset-filled gap-2 font-bold shadow-xs"
@@ -422,7 +423,7 @@ onMount(() => {
 			</p>
 			<div class="mt-6 flex flex-wrap items-center justify-center gap-3">
 				{#if isRoot}
-					<button
+					<Button.Root
 						type="button"
 						class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal"
 						disabled={initializing}
@@ -434,11 +435,11 @@ onMount(() => {
 						{:else}
 							Initialize Structure
 						{/if}
-					</button>
+					</Button.Root>
 				{/if}
-				<button type="button" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal" onclick={openCreateFolder}>
+				<Button.Root type="button" class="btn btn-sm preset-outlined-surface-200-800 gap-2 text-xs font-semibold hover:preset-tonal" onclick={openCreateFolder}>
 					<FolderPlus size={14} /> New Folder
-				</button>
+				</Button.Root>
 				<a
 					href={newEntryUrl()}
 					class="btn btn-sm preset-filled gap-2 text-xs font-bold shadow-xs"
@@ -481,14 +482,14 @@ onMount(() => {
 							</div>
 						</a>
 						<div class="flex items-center gap-1 shrink-0">
-							<button
+							<Button.Root
 								type="button"
 								class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500 opacity-70 hover:opacity-100"
 								onclick={() => openDeleteDialog(folderEntry)}
 								aria-label={`Delete folder ${folderEntry.name}`}
 							>
 								<Trash size={14} />
-							</button>
+							</Button.Root>
 							<ChevronRight
 								size={16}
 								class="shrink-0 text-surface-700-300 transition-all group-hover:text-primary-500 group-hover:translate-x-0.5 pointer-events-none"
@@ -552,7 +553,7 @@ onMount(() => {
 						<div class="mt-5 flex items-center justify-between border-t border-surface-200-800 pt-3 text-[10px] text-surface-700-300">
 							<span class="truncate font-mono">{entry.path.split('/').pop()}</span>
 							<div class="flex items-center gap-1">
-								<button
+								<Button.Root
 									type="button"
 									class="btn-icon btn-icon-sm hover:preset-tonal"
 									title="Move entry to folder"
@@ -563,7 +564,7 @@ onMount(() => {
 									})}
 								>
 									<FolderInput size={13} />
-								</button>
+								</Button.Root>
 								<a
 									href={entryUrl(entry)}
 									class="p-1 text-surface-700-300 group-hover:text-primary-500 group-hover:translate-x-0.5 transition-all"
@@ -618,15 +619,15 @@ onMount(() => {
 				</div>
 			{/if}
 			<footer class="flex justify-end gap-2 pt-2">
-				<button
+				<Button.Root
 					type="button"
 					class="btn preset-outlined-surface-200-800"
 					onclick={closeDeleteDialog}
 					disabled={deleting}
 				>
 					Cancel
-				</button>
-				<button
+				</Button.Root>
+				<Button.Root
 					type="button"
 					class="btn preset-filled-error-500 gap-2"
 					onclick={confirmDeleteFolder}
@@ -643,7 +644,7 @@ onMount(() => {
 						<Trash size={14} />
 						Delete permanently
 					{/if}
-				</button>
+				</Button.Root>
 			</footer>
 		</Dialog.Content>
 	</Dialog.Portal>
@@ -691,7 +692,7 @@ onMount(() => {
 							{#if !isRoot || folders.length > 0}
 								<div class="flex flex-wrap gap-1.5 pt-1">
 									{#if !isRoot}
-										<button
+										<Button.Root
 											type="button"
 											class="btn btn-xs font-mono {destinationFolder === ''
 												? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset'
@@ -699,11 +700,11 @@ onMount(() => {
 											onclick={() => (destinationFolder = "")}
 										>
 											/ (Root)
-										</button>
+										</Button.Root>
 									{/if}
 									{#each folders as fEntry}
 										{const optionFolder = $derived(folder ? `${folder}/${fEntry.name}` : fEntry.name)}
-										<button
+										<Button.Root
 											type="button"
 											class="btn btn-xs font-mono {destinationFolder === optionFolder
 												? 'preset-tonal-primary ring-2 ring-primary-500/40 ring-inset'
@@ -711,7 +712,7 @@ onMount(() => {
 											onclick={() => (destinationFolder = optionFolder)}
 										>
 											{fEntry.name}
-										</button>
+										</Button.Root>
 									{/each}
 								</div>
 							{:else}
@@ -723,15 +724,15 @@ onMount(() => {
 						<p class="text-xs font-semibold text-error-500" role="alert">{moveEntryError}</p>
 					{/if}
 					<footer class="flex justify-end gap-2 pt-2">
-						<button
+						<Button.Root
 							type="button"
 							class="btn preset-outlined-surface-200-800"
 							onclick={() => (moveEntryTarget = null)}
 							disabled={movingEntry}
 						>
 							Cancel
-						</button>
-						<button
+						</Button.Root>
+						<Button.Root
 							type="submit"
 							class="btn preset-filled gap-2"
 							disabled={movingEntry || destinationFolder === folder}
@@ -744,7 +745,7 @@ onMount(() => {
 								/>
 							{/if}
 							Move Entry
-						</button>
+						</Button.Root>
 					</footer>
 				</form>
 			</Dialog.Content>

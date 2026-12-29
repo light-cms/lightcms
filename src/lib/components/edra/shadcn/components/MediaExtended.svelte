@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { NodeViewProps } from "@tiptap/core";
 import { onMount, type Snippet } from "svelte";
+import { Input, Label } from "bits-ui";
 import { Button } from "#lib/components/ui/button";
 import { cn } from "#lib/utils";
 import strings from "../../strings";
@@ -133,7 +134,7 @@ function handleAltTextKeydown(event: KeyboardEvent) {
 			{/if}
 		</div>
 		{#if node.attrs.title !== null && node.attrs.title.trim() !== ''}
-			<input
+			<Input.Root
 				value={node.attrs.title}
 				type="text"
 				aria-label={strings.extension.media.caption}
@@ -158,10 +159,10 @@ function handleAltTextKeydown(event: KeyboardEvent) {
 			/>
 			{#if editor.isEditable && node.type.name === 'image' && altTextEditing}
 				<div class="space-y-1.5 px-1 py-2">
-					<label class="label block space-y-1 text-xs font-semibold text-foreground">
+					<Label.Root class="label block space-y-1 text-xs font-semibold text-foreground">
 						<span class="label-text">{strings.extension.media.altText}</span>
-						<input
-							bind:this={altTextInput}
+						<Input.Root
+							bind:ref={altTextInput}
 							type="text"
 							class="input w-full text-sm font-normal"
 							bind:value={altTextValue}
@@ -170,7 +171,7 @@ function handleAltTextKeydown(event: KeyboardEvent) {
 							onchange={handleAltTextChange}
 							onkeydown={handleAltTextKeydown}
 						/>
-					</label>
+					</Label.Root>
 					<p class="text-xs font-normal text-muted-foreground">
 						{strings.extension.media.altTextHint}
 					</p>

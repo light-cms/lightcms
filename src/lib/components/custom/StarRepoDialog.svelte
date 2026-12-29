@@ -2,6 +2,7 @@
 import Star from "@lucide/svelte/icons/star";
 import Users from "@lucide/svelte/icons/users";
 import XIcon from "@lucide/svelte/icons/x";
+import { Button } from "bits-ui";
 import {
 	Dialog,
 	DialogClose,
@@ -92,13 +93,13 @@ function handleOpenChange(nextOpen: boolean): void {
 		</div>
 
 		<DialogFooter class="flex justify-end bg-transparent p-0 border-0">
-			<button
+			<Button.Root
 				type="button"
 				class="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 				onclick={dismissDialog}
 			>
 				{m.star_dialog_later()}
-			</button>
+			</Button.Root>
 		</DialogFooter>
 	</DialogContent>
 </Dialog>

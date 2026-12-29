@@ -13,7 +13,7 @@ import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
 
-import { Button, Dialog, Label, Progress, Separator, Tabs } from "bits-ui";
+import { Button, Dialog, Input, Label, Progress, Separator, Tabs, Textarea } from "bits-ui";
 import { onMount, tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
@@ -764,14 +764,14 @@ onMount(() => {
     class="flex flex-col gap-4 border-b border-surface-200-800 pb-5 md:flex-row md:items-center md:justify-between"
   >
     <div class="flex items-center gap-3">
-      <button
+      <Button.Root
         type="button"
         onclick={handleCloseFile}
         class="btn-icon preset-outlined-surface-200-800 hover:preset-tonal"
         title={backTitle}
       >
         <ArrowLeft size={16} />
-      </button>
+      </Button.Root>
       <div class="space-y-1">
         <div class="flex items-center gap-2 text-xs text-surface-700-300">
           <span class="font-mono">{repository}</span>
@@ -797,28 +797,28 @@ onMount(() => {
       <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
       {#if canMove && installationId}
-        <button
+        <Button.Root
           type="button"
           class="btn-icon hover:preset-tonal"
           title="Move or rename file"
           onclick={() => (moveDialogOpen = true)}
         >
           <FolderInput size={16} />
-        </button>
+        </Button.Root>
       {/if}
 
       {#if canDelete && installationId}
-        <button
+        <Button.Root
           type="button"
           class="btn-icon hover:preset-tonal-error text-error-500"
           title="Delete file"
           onclick={() => (deleteDialogOpen = true)}
         >
           <Trash2 size={16} />
-        </button>
+        </Button.Root>
       {/if}
 
-      <button
+      <Button.Root
         type="button"
         onclick={() => void handleSave()}
         class="btn btn-sm preset-filled gap-1.5 font-semibold"
@@ -834,7 +834,7 @@ onMount(() => {
         {:else}
           <Save size={14} /> Save
         {/if}
-      </button>
+      </Button.Root>
     </div>
   </header>
 
@@ -920,7 +920,7 @@ onMount(() => {
         {/if}
       </div>
 
-      <button
+      <Button.Root
         type="button"
         class="btn btn-sm hover:preset-tonal gap-1.5 shrink-0"
         onclick={() => (contentFullscreen = true)}
@@ -929,7 +929,7 @@ onMount(() => {
       >
         <Maximize class="h-4 w-4" />
         Fullscreen
-      </button>
+      </Button.Root>
     </div>
 
     <Separator.Root class="hr" decorative />
@@ -978,7 +978,7 @@ onMount(() => {
           <div class="ml-auto flex min-w-0 items-center gap-2">
             <SaveStatus saving={isSaving} {hasUnsavedChanges} {lastSaved} />
 
-            <button
+            <Button.Root
               type="button"
               onclick={() => void handleSave()}
               class="btn btn-sm preset-filled gap-1.5"
@@ -989,8 +989,8 @@ onMount(() => {
                 {#if isSaving}Saving...{:else}Save{/if}
               </span>
               <kbd class="kbd hidden sm:inline">⌘S</kbd>
-            </button>
-            <button
+            </Button.Root>
+            <Button.Root
               type="button"
               class="btn btn-sm hover:preset-tonal gap-1.5"
               onclick={() => (contentFullscreen = false)}
@@ -998,7 +998,7 @@ onMount(() => {
               <Minimize class="h-4 w-4" />
               <span class="hidden sm:inline">Exit</span>
               <kbd class="kbd hidden sm:inline">Esc</kbd>
-            </button>
+            </Button.Root>
           </div>
         </div>
       {/if}
@@ -1027,7 +1027,7 @@ onMount(() => {
             <Edra.DragHandle />
           </Edra>
         {:else if file.isMarkdown && editorMode === "markdown"}
-          <textarea
+          <Textarea.Root
             id="workspace-markdown-editor"
             class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
@@ -1039,9 +1039,9 @@ onMount(() => {
               hasUnsavedChanges = true;
             }}
             placeholder="Write markdown..."
-          ></textarea>
+          />
         {:else}
-          <textarea
+          <Textarea.Root
             id="workspace-markdown-editor"
             class="textarea font-mono text-sm flex-1 min-h-0 w-full resize-none rounded-none border-0 ring-0! px-4 py-4 sm:px-8 {contentFullscreen
               ? 'max-w-3xl mx-auto w-full'
@@ -1052,7 +1052,7 @@ onMount(() => {
               hasUnsavedChanges = true;
             }}
             placeholder="File content..."
-          ></textarea>
+          />
         {/if}
       </div>
 
@@ -1087,9 +1087,9 @@ onMount(() => {
       class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-surface-200-800 pt-4"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button class="btn preset-outlined-surface-200-800" type="button" onclick={handleCloseFile}>
+        <Button.Root class="btn preset-outlined-surface-200-800" type="button" onclick={handleCloseFile}>
           Cancel
-        </button>
+        </Button.Root>
         <span class="text-xs opacity-75">
           Stored at <code class="font-mono break-all">{file.path}</code>
           {#if file.sha}
@@ -1100,7 +1100,7 @@ onMount(() => {
       </div>
 
       <div class="flex items-center gap-2 justify-end">
-        <button
+        <Button.Root
           type="button"
           onclick={() => void handleSave()}
           class="btn preset-filled gap-2"
@@ -1113,7 +1113,7 @@ onMount(() => {
             <Save size={16} />
             <span>Save entry</span>
           {/if}
-        </button>
+        </Button.Root>
       </div>
     </div>
   </div>
@@ -1141,21 +1141,21 @@ onMount(() => {
             </Dialog.Close>
           </header>
           <footer class="flex justify-end gap-2 pt-2">
-            <button
+            <Button.Root
               type="button"
               class="btn preset-outlined-surface-200-800"
               disabled={isDeleting}
               onclick={() => (deleteDialogOpen = false)}
             >
               Cancel
-            </button>
-            <button type="submit" class="btn preset-filled-error-500" disabled={isDeleting}>
+            </Button.Root>
+            <Button.Root type="submit" class="btn preset-filled-error-500" disabled={isDeleting}>
               {#if isDeleting}
                 Deleting...
               {:else}
                 Confirm Delete
               {/if}
-            </button>
+            </Button.Root>
           </footer>
         </form>
       </Dialog.Content>
@@ -1191,7 +1191,7 @@ onMount(() => {
 
             <Label.Root class="label" for="destination-folder">
               <span class="label-text">Destination Folder</span>
-              <input
+              <Input.Root
                 id="destination-folder"
                 name="destinationFolder"
                 class="input"
@@ -1203,7 +1203,7 @@ onMount(() => {
 
             <Label.Root class="label" for="new-filename">
               <span class="label-text">Filename</span>
-              <input
+              <Input.Root
                 id="new-filename"
                 name="newFilename"
                 class="input"
@@ -1215,21 +1215,21 @@ onMount(() => {
           </div>
 
           <footer class="flex justify-end gap-2 pt-2">
-            <button
+            <Button.Root
               type="button"
               class="btn preset-outlined-surface-200-800"
               disabled={isMoving}
               onclick={() => (moveDialogOpen = false)}
             >
               Cancel
-            </button>
-            <button type="submit" class="btn preset-filled" disabled={isMoving}>
+            </Button.Root>
+            <Button.Root type="submit" class="btn preset-filled" disabled={isMoving}>
               {#if isMoving}
                 Moving...
               {:else}
                 Move File
               {/if}
-            </button>
+            </Button.Root>
           </footer>
         </form>
       </Dialog.Content>

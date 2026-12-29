@@ -4,12 +4,16 @@ import { Command as CommandPrimitive } from "bits-ui";
 import * as InputGroup from "#lib/components/ui/input-group/index";
 import { cn } from "#lib/utils";
 
+type Props = Omit<CommandPrimitive.InputProps, "ref"> & {
+	ref?: HTMLInputElement | null;
+};
+
 let {
 	ref = $bindable(null),
 	class: className,
 	value = $bindable(""),
 	...restProps
-}: CommandPrimitive.InputProps = $props();
+}: Props = $props();
 </script>
 
 <div data-slot="command-input-wrapper" class="p-1 pb-0">

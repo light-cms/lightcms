@@ -1,6 +1,7 @@
 <script lang="ts">
+import { Button as ButtonPrimitive } from "bits-ui";
 import { cn } from "#lib/utils";
-import { type ButtonProps, buttonVariants } from "./button";
+import { buttonVariants, type ButtonProps } from "./button";
 
 let {
 	class: className,
@@ -16,21 +17,19 @@ let {
 </script>
 
 {#if href}
-	<a
-		bind:this={ref}
+	<ButtonPrimitive.Root
+		bind:ref
 		data-slot="button"
 		class={cn(buttonVariants({ variant, size }), className)}
-		href={disabled ? undefined : href}
-		aria-disabled={disabled}
-		role={disabled ? "link" : undefined}
-		tabindex={disabled ? -1 : undefined}
+		{href}
+		{disabled}
 		{...restProps}
 	>
 		{@render children?.()}
-	</a>
+	</ButtonPrimitive.Root>
 {:else}
-	<button
-		bind:this={ref}
+	<ButtonPrimitive.Root
+		bind:ref
 		data-slot="button"
 		class={cn(buttonVariants({ variant, size }), className)}
 		{type}
@@ -38,5 +37,5 @@ let {
 		{...restProps}
 	>
 		{@render children?.()}
-	</button>
+	</ButtonPrimitive.Root>
 {/if}

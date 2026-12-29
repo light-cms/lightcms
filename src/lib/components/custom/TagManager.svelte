@@ -1,6 +1,6 @@
 <script lang="ts">
 import X from "@lucide/svelte/icons/x";
-import { Input, Label } from "bits-ui";
+import { Button, Input, Label } from "bits-ui";
 
 interface Props {
 	tags: string[];
@@ -53,21 +53,21 @@ function handleKeydown(event: KeyboardEvent): void {
 </script>
 
 <div class="grid gap-2 max-w-md">
-	<input type="hidden" name={fieldName} value={tags.join(",")} />
+	<Input.Root type="hidden" name={fieldName} value={tags.join(",")} />
 	<Label.Root for="tags-input" class="font-semibold">{label}</Label.Root>
 	{#if description}<p class="text-xs opacity-70">{description}</p>{/if}
 	<div class="flex flex-wrap items-center gap-2 p-2.5">
 		{#each tags as value, index (value)}
 			<span class="inline-flex items-center gap-1">
 				<span>{value}</span>
-				<button
+				<Button.Root
 					type="button"
 					class="btn-icon btn-icon-xs hover:preset-tonal"
 					aria-label={`Remove ${value}`}
 					onclick={() => removeTag(index)}
 				>
 					<X class="h-3.5 w-3.5" />
-				</button>
+				</Button.Root>
 			</span>
 		{/each}
 		<Input.Root
@@ -80,12 +80,12 @@ function handleKeydown(event: KeyboardEvent): void {
 		/>
 	</div>
 	{#if tags.length > 0}
-		<button
+		<Button.Root
 			type="button"
 			class="btn btn-xs preset-outlined-surface-200-800 w-fit"
 			onclick={() => onTagsChange([])}
 		>
 			Clear all
-		</button>
+		</Button.Root>
 	{/if}
 </div>

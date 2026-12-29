@@ -13,16 +13,13 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [],
   },
-  server: {
-    allowedHosts: ["*.lightcms.me"],
-  },
   plugins: [
     enhancedImages(),
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
       csrf: {
-        trustedOrigins: ["*"],
+        trustedOrigins: ["*.lightcms.me"],
       },
       paths: {
         relative: false,

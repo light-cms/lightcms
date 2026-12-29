@@ -2,7 +2,7 @@
 import { Search } from "@lucide/svelte";
 import Menu from "@lucide/svelte/icons/menu";
 import X from "@lucide/svelte/icons/x";
-import { Dialog } from "bits-ui";
+import { Button, Dialog } from "bits-ui";
 import { DocSearchModal, DocSidebar } from "#lib/components/docs";
 import DocTableOfContents from "#lib/components/docs/DocTableOfContents.svelte";
 import * as m from "#lib/i18n/messages";
@@ -26,7 +26,7 @@ function _closeMobileMenu(): void {
 <DocSearchModal bind:open={searchOpen} {sections} />
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-surface-200-800 pb-4">
 	<div class="flex items-center gap-2">
-		<button
+		<Button.Root
 			type="button"
 			class="btn btn-sm preset-outlined-surface-200-800 h-8 gap-1.5 px-2.5 lg:hidden text-xs"
 			onclick={() => (mobileMenuOpen = true)}
@@ -34,11 +34,11 @@ function _closeMobileMenu(): void {
 		>
 			<Menu size={15} />
 			<span class="font-mono text-xs">{m.docs_menu()}</span>
-		</button>
+		</Button.Root>
 	</div>
 
 	<div class="flex items-center gap-2">
-		<button
+		<Button.Root
 			type="button"
 			onclick={() => (searchOpen = true)}
 			class="btn btn-sm preset-outlined-surface-200-800 group h-8 w-44 sm:w-64 justify-between px-3 text-xs hover:preset-tonal"
@@ -49,7 +49,7 @@ function _closeMobileMenu(): void {
 				<span class="truncate opacity-75">{m.docs_search_placeholder()}</span>
 			</span>
 			<kbd class="kbd hidden sm:inline-flex font-mono text-[10px]">⌘K</kbd>
-		</button>
+		</Button.Root>
 
 		<span class="badge preset-outlined-surface-200-800 hidden md:inline-flex font-mono text-[11px]">
 			v0.1.1
