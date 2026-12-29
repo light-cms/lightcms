@@ -20,7 +20,9 @@ let cachedAppKey = "";
 export function getGitHubApp(): GitHubAppInstance {
   const appId = process.env.GITHUB_APP_ID!;
   const privateKey = process.env.GITHUB_PRIVATE_KEY!;
-  const key = `${appId}\0${privateKey}`;
+  const clientId = process.env.GITHUB_CLIENT_ID?.trim() ?? "";
+  const clientSecret = process.env.GITHUB_CLIENT_SECRET?.trim() ?? "";
+  const key = `${appId}\0${privateKey}\0${clientId}\0${clientSecret}`;
 
   if (cachedApp && cachedAppKey === key) {
     return cachedApp;
@@ -29,6 +31,9 @@ export function getGitHubApp(): GitHubAppInstance {
   cachedApp = new GitHubApp({
     appId,
     privateKey,
+    ...(clientId.length > 0 && clientSecret.length > 0
+      ? { oauth: { clientId, clientSecret } }
+      : {}),
     Octokit: AppOctokit,
   });
   cachedAppKey = key;

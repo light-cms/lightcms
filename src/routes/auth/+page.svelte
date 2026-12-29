@@ -8,11 +8,12 @@ import Mail from "@lucide/svelte/icons/mail";
 import Pencil from "@lucide/svelte/icons/pencil";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import Trash2 from "@lucide/svelte/icons/trash-2";
-import { Avatar, Button, Input, Label, Separator } from "bits-ui";
+import { Button, Input, Label, Separator } from "bits-ui";
 import { untrack } from "svelte";
 import { fromAction } from "svelte/attachments";
 import { superForm } from "sveltekit-superforms";
 import { authClient, signIn, signOut } from "#lib/auth-client";
+import UserAvatar from "#lib/components/custom/UserAvatar.svelte";
 import * as m from "#lib/i18n/messages";
 import { getAuthenticatorName } from "#lib/passkey";
 import { goto } from "$app/navigation";
@@ -460,11 +461,11 @@ $effect(() => {
       <div
         class="card preset-tonal flex items-center gap-3.5 p-4"
       >
-        <Avatar.Root class="size-10 shrink-0 rounded-xl">
-          <Avatar.Fallback class="preset-tonal-primary font-extrabold"
-            >{(data.user.name ?? data.user.email ?? "U").charAt(0).toUpperCase()}</Avatar.Fallback
-          >
-        </Avatar.Root>
+        <UserAvatar
+          user={data.user}
+          class="size-10 rounded-xl"
+          fallbackClass="preset-tonal-primary font-extrabold"
+        />
         <div class="min-w-0 flex-1">
           <p
             class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"

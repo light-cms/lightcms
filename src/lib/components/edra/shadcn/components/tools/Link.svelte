@@ -11,7 +11,7 @@ import Tooltip from "../Tooltip.svelte";
 
 let open = $state(false);
 
-let value = $state<string>();
+let value = $state("");
 const editor = getEditor();
 const transaction = useEditorTransaction(editor);
 function isActive() {
@@ -21,9 +21,9 @@ function isActive() {
 
 function handleSubmit(e: Event) {
 	e.preventDefault();
-	if (value === undefined || value.trim() === "") return;
+	if (value.trim() === "") return;
 	editor.chain().focus().setLink({ href: value }).run();
-	value = undefined;
+	value = "";
 	open = false;
 }
 </script>

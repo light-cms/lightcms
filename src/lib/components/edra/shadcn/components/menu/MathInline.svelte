@@ -9,7 +9,8 @@ const editor = getEditor();
 const editorState = useEditorState({
 	editor,
 	selector: ({ editor }) => ({
-		latex: editor.getAttributes("inlineMath").latex as string,
+		latex:
+			(editor.getAttributes("inlineMath").latex as string | undefined) ?? "",
 	}),
 });
 let latex = $derived($editorState.latex);

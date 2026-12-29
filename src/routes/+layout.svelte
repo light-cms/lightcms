@@ -9,7 +9,7 @@ import Menu from "@lucide/svelte/icons/menu";
 import Newspaper from "@lucide/svelte/icons/newspaper";
 import Trophy from "@lucide/svelte/icons/trophy";
 import X from "@lucide/svelte/icons/x";
-import { Avatar, Button, Popover, Separator } from "bits-ui";
+import { Button, Popover, Separator } from "bits-ui";
 import { ModeWatcher } from "mode-watcher";
 import {
 	getTextDirection,
@@ -31,6 +31,7 @@ import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
 import MetaTags from "#lib/components/custom/MetaTags.svelte";
 import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
 import ToggleMode from "#lib/components/custom/ToggleMode.svelte";
+import UserAvatar from "#lib/components/custom/UserAvatar.svelte";
 import Featured from "#lib/components/Featured.svelte";
 import { SITE } from "#lib/seo";
 import {
@@ -51,9 +52,6 @@ let { children, data } = $props();
 
 const session = $derived(data.session);
 const user = $derived(data.user);
-const userInitial = $derived(
-	(user?.name ?? user?.email ?? "U").charAt(0).toUpperCase(),
-);
 const currentPath = $derived(stripLocaleFromPathname(page.url.pathname));
 const isDocs = $derived(currentPath.startsWith("/docs"));
 const isCmsActive = $derived(currentPath.startsWith("/cms"));
@@ -374,11 +372,11 @@ function _dismissStarDialog() {
           aria-label={m.auth_title()}
         >
           {#if session}
-            <Avatar.Root class="relative flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full border border-surface-200-800">
-              <Avatar.Fallback class="preset-filled-primary-500 flex size-full items-center justify-center text-[10px] font-bold"
-                >{userInitial}</Avatar.Fallback
-              >
-            </Avatar.Root>
+            <UserAvatar
+              {user}
+              class="size-5 rounded-full"
+              fallbackClass="preset-filled-primary-500 text-[10px]"
+            />
             <span>{m.auth_title()}</span>
           {:else}
             <LogIn size={15} aria-hidden="true" />

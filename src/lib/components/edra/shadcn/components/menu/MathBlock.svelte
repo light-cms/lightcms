@@ -7,7 +7,8 @@ const editor = getEditor();
 const editorState = useEditorState({
 	editor,
 	selector: ({ editor }) => ({
-		latex: editor.getAttributes("blockMath").latex as string,
+		latex:
+			(editor.getAttributes("blockMath").latex as string | undefined) ?? "",
 	}),
 });
 let latex = $derived($editorState.latex);

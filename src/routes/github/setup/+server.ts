@@ -3,7 +3,13 @@ import { db } from "#lib/server/db";
 import { githubInstallation } from "#lib/server/db/github.schema";
 import { getGitHubApp } from "#lib/server/github-app";
 import { verifyGitHubInstallState } from "#lib/server/github-install-state";
-import { canUserAdministerInstallation, getAccountLogin } from "#lib/server/github-user-access";
+import {
+  canClientAdministerInstallation,
+  canUserAdministerInstallation,
+  exchangeInstallationOAuthCode,
+  getAccountLogin,
+  type InstallationOAuthResult,
+} from "#lib/server/github-user-access";
 import { captureServerEvent } from "#lib/server/posthog";
 import type { RequestHandler } from "./$types";
 
@@ -21,6 +27,14 @@ function parseInstallationId(raw: string | null): number | null {
   if (parsed <= 0) return null;
 
   return parsed;
+}
+
+function buildAuthRedirectTarget(installationId: number | null): string {
+  if (installationId === null) {
+    return "/auth";
+  }
+  const setupNext = `${SETUP_ROUTE_PATH}?installation_id=${installationId}`;
+  return `/auth?next=${encodeURIComponent(setupNext)}`;
 }
 
 async function consumeInstallState(
@@ -42,8 +56,22 @@ async function authorizeSetup(
   userId: string,
   installationId: number,
   isStateValid: boolean,
+  oauthResult: InstallationOAuthResult,
 ): Promise<void> {
+  if (oauthResult.status === "conflict" && !isStateValid) {
+    throw error(403, "This GitHub account is already linked to a different LightCMS user.");
+  }
+
   if (isStateValid) return;
+
+  if (oauthResult.status === "authorized") {
+    const canAdministerWithOAuth = await canClientAdministerInstallation(
+      oauthResult.client,
+      oauthResult.githubAccountId,
+      installationId,
+    );
+    if (canAdministerWithOAuth) return;
+  }
 
   const canAdminister = await canUserAdministerInstallation(userId, installationId);
   if (canAdminister) return;
@@ -79,7 +107,17 @@ async function syncInstallationRecord(userId: string, installationId: number): P
 }
 
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
-  if (!locals.session) throw redirect(302, "/auth");
+  const installationId = parseInstallationId(url.searchParams.get("installation_id"));
+
+  if (!locals.session) {
+    throw redirect(302, buildAuthRedirectTarget(installationId));
+  }
+
+  const oauthCode = url.searchParams.get("code");
+  let oauthResult: InstallationOAuthResult = { status: "unavailable" };
+  if (oauthCode) {
+    oauthResult = await exchangeInstallationOAuthCode(locals.session.userId, oauthCode);
+  }
 
   if (url.searchParams.get("setup_action") === "request") {
     throw redirect(303, "/cms");
@@ -97,12 +135,11 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
     webhookSecret,
   );
 
-  const installationId = parseInstallationId(url.searchParams.get("installation_id"));
   if (installationId === null) {
     throw error(400, "A valid GitHub installation ID is required.");
   }
 
-  await authorizeSetup(locals.session.userId, installationId, isStateValid);
+  await authorizeSetup(locals.session.userId, installationId, isStateValid, oauthResult);
   await syncInstallationRecord(locals.session.userId, installationId);
   await captureServerEvent(locals.session.userId, "github_installation_completed");
 

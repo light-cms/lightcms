@@ -3,13 +3,14 @@ import { ORPCError, os, type } from "@orpc/server";
 import { streamText } from "ai";
 import { resolveAiConfig } from "#lib/server/ai";
 import { emitPostHogLog, flushAiObservability } from "#lib/server/ai-observability";
+import { getUserGitHubAvatar } from "#lib/server/github-user-access";
 import {
   isSpeechTranscriptionConfigured,
   type SpeechProvider,
   transcribeAudio,
 } from "#lib/server/transcription";
 import { cmsRouter } from "./cms-router";
-import { publicProcedure } from "./context";
+import { authedProcedure, publicProcedure } from "./context";
 
 const generateContent = publicProcedure
   .input(type<{ prompt: string }>())
@@ -147,6 +148,12 @@ export const router = {
     transcribe: transcribeSpeech,
     isConfigured: os.handler(async () => {
       return isSpeechTranscriptionConfigured();
+    }),
+  },
+  user: {
+    getAvatar: authedProcedure.handler(async ({ context }) => {
+      const avatarUrl = await getUserGitHubAvatar(context.session.userId);
+      return { avatarUrl };
     }),
   },
   cms: cmsRouter,

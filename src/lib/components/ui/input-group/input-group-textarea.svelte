@@ -5,7 +5,7 @@ import { cn } from "#lib/utils";
 
 let {
 	ref = $bindable(null),
-	value = $bindable(),
+	value = $bindable(""),
 	class: className,
 	...props
 }: ComponentProps<typeof Textarea> = $props();

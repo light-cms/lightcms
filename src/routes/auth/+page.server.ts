@@ -18,6 +18,9 @@ function resolvePostAuthDestination(url: URL): string {
   if (next?.startsWith("/cms")) {
     return next;
   }
+  if (next && /^\/github\/setup\?installation_id=[1-9][0-9]*$/.test(next)) {
+    return next;
+  }
   return "/cms";
 }
 

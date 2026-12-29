@@ -2,16 +2,20 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { RequestEvent } from "./$types";
 
 const {
+  canClientAdministerInstallationMock,
   canUserAdministerInstallationMock,
   captureServerEventMock,
+  exchangeInstallationOAuthCodeMock,
   getInstallationMock,
   insertMock,
   insertValuesMock,
   onConflictDoUpdateMock,
   verifyGitHubInstallStateMock,
 } = vi.hoisted(() => ({
+  canClientAdministerInstallationMock: vi.fn(),
   canUserAdministerInstallationMock: vi.fn(),
   captureServerEventMock: vi.fn(),
+  exchangeInstallationOAuthCodeMock: vi.fn(),
   getInstallationMock: vi.fn(),
   insertMock: vi.fn(),
   insertValuesMock: vi.fn(),
@@ -41,7 +45,9 @@ vi.mock("#lib/server/github-install-state", () => ({
 }));
 
 vi.mock("#lib/server/github-user-access", () => ({
+  canClientAdministerInstallation: canClientAdministerInstallationMock,
   canUserAdministerInstallation: canUserAdministerInstallationMock,
+  exchangeInstallationOAuthCode: exchangeInstallationOAuthCodeMock,
   getAccountLogin: (account: { login?: string }) => account.login ?? "",
 }));
 
@@ -78,8 +84,10 @@ function createMockEvent(
 
 describe("GET /github/setup", () => {
   beforeEach(() => {
+    canClientAdministerInstallationMock.mockReset().mockResolvedValue(false);
     canUserAdministerInstallationMock.mockReset().mockResolvedValue(false);
     captureServerEventMock.mockReset();
+    exchangeInstallationOAuthCodeMock.mockReset().mockResolvedValue({ status: "unavailable" });
     getInstallationMock.mockReset().mockResolvedValue({
       data: { account: { login: "lightcms" } },
     });
@@ -92,7 +100,19 @@ describe("GET /github/setup", () => {
     process.env.GITHUB_WEBHOOK_SECRET = "test-webhook-secret";
   });
 
-  it("redirects unauthenticated users to sign in", async () => {
+  it("redirects unauthenticated users to sign in while preserving valid installation ID", async () => {
+    const { event } = createMockEvent(
+      { installation_id: "123" },
+      null as unknown as RequestEvent["locals"]["session"],
+    );
+
+    await expect(GET(event)).rejects.toMatchObject({
+      status: 302,
+      location: "/auth?next=%2Fgithub%2Fsetup%3Finstallation_id%3D123",
+    });
+  });
+
+  it("redirects unauthenticated users without a valid installation ID to /auth", async () => {
     const { event } = createMockEvent({}, null as unknown as RequestEvent["locals"]["session"]);
 
     await expect(GET(event)).rejects.toMatchObject({
@@ -142,6 +162,46 @@ describe("GET /github/setup", () => {
       "user-123",
       "github_installation_completed",
     );
+  });
+
+  it("authorizes setup using GitHub OAuth code exchanged during installation", async () => {
+    verifyGitHubInstallStateMock.mockResolvedValue(false);
+    const mockClient = { rest: {} };
+    exchangeInstallationOAuthCodeMock.mockResolvedValue({
+      status: "authorized",
+      githubAccountId: "42",
+      client: mockClient,
+    });
+    canClientAdministerInstallationMock.mockResolvedValue(true);
+
+    const { event } = createMockEvent({
+      installation_id: "123",
+      setup_action: "install",
+      code: "oauth-code-123",
+    });
+
+    await expect(GET(event)).rejects.toMatchObject({
+      status: 303,
+      location: "/cms",
+    });
+    expect(exchangeInstallationOAuthCodeMock).toHaveBeenCalledWith("user-123", "oauth-code-123");
+    expect(canClientAdministerInstallationMock).toHaveBeenCalledWith(mockClient, "42", 123);
+    expect(insertMock).toHaveBeenCalled();
+  });
+
+  it("rejects setup when installation OAuth code belongs to another user and state is invalid", async () => {
+    verifyGitHubInstallStateMock.mockResolvedValue(false);
+    exchangeInstallationOAuthCodeMock.mockResolvedValue({ status: "conflict" });
+
+    const { event } = createMockEvent({
+      installation_id: "123",
+      code: "oauth-code-123",
+    });
+
+    await expect(GET(event)).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(getInstallationMock).not.toHaveBeenCalled();
   });
 
   it("returns a forbidden error when the user cannot administer the installation", async () => {

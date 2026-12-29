@@ -16,7 +16,7 @@ const editor = getEditor();
 const editorState = useEditorState({
 	editor,
 	selector: ({ editor }) => ({
-		link: editor.getAttributes("link").href as string,
+		link: (editor.getAttributes("link").href as string | undefined) ?? "",
 	}),
 });
 
