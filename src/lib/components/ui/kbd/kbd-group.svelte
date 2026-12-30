@@ -10,10 +10,10 @@ let {
 </script>
 
 <kbd
-	bind:this={ref}
-	data-slot="kbd-group"
-	class={cn("gap-1 inline-flex items-center", className)}
-	{...restProps}
+  bind:this={ref}
+  data-slot="kbd-group"
+  class={cn("gap-1 inline-flex items-center", className)}
+  {...restProps}
 >
-	{@render children?.()}
+  {@render children?.()}
 </kbd>

@@ -61,36 +61,36 @@ const structuredData = $derived.by((): string | undefined => {
 </script>
 
 <svelte:head>
-	<title>{resolved.title}</title>
+  <title>{resolved.title}</title>
 
-	{#if blocked}
-		<meta name="robots" content="noindex, nofollow" />
-	{:else}
-		<meta name="description" content={resolved.description} />
-		<link rel="canonical" href={canonical} />
-		{#each alternates as alternate (alternate.hreflang)}
-			<link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
-		{/each}
+  {#if blocked}
+    <meta name="robots" content="noindex, nofollow" />
+  {:else}
+    <meta name="description" content={resolved.description} />
+    <link rel="canonical" href={canonical} />
+    {#each alternates as alternate (alternate.hreflang)}
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    {/each}
 
-		<meta property="og:type" content={resolved.type} />
-		<meta property="og:site_name" content={SITE.name} />
-		<meta property="og:locale" content={ogLocaleFor(locale)} />
-		<meta property="og:title" content={resolved.title} />
-		<meta property="og:description" content={resolved.description} />
-		<meta property="og:url" content={canonical} />
-		<meta property="og:image" content={imageUrl} />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content={resolved.imageAlt} />
+    <meta property="og:type" content={resolved.type} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={ogLocaleFor(locale)} />
+    <meta property="og:title" content={resolved.title} />
+    <meta property="og:description" content={resolved.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolved.imageAlt} />
 
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={resolved.title} />
-		<meta name="twitter:description" content={resolved.description} />
-		<meta name="twitter:image" content={imageUrl} />
-		<meta name="twitter:image:alt" content={resolved.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={resolved.title} />
+    <meta name="twitter:description" content={resolved.description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={resolved.imageAlt} />
 
-		{#if structuredData !== undefined}
-			{@html structuredData}
-		{/if}
-	{/if}
+    {#if structuredData !== undefined}
+      {@html structuredData}
+    {/if}
+  {/if}
 </svelte:head>

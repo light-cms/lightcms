@@ -89,123 +89,123 @@ function handleRemoveLink() {
 </script>
 
 <div
-	class={cn(
-		'absolute -top-2 left-[calc(50%-3rem)] z-50! flex items-center gap-1 rounded-md border bg-background/50 p-1 opacity-0 backdrop-blur-sm transition-opacity',
-		!resizing && 'group-hover:opacity-100',
-		opened && 'opacity-100'
-	)}
+  class={cn(
+    "absolute -top-2 left-[calc(50%-3rem)] z-50! flex items-center gap-1 rounded-md border bg-background/50 p-1 opacity-0 backdrop-blur-sm transition-opacity",
+    !resizing && "group-hover:opacity-100",
+    opened && "opacity-100",
+  )}
 >
-	<Button
-		variant="ghost"
-		size="icon-xs"
-		class={cn(align === 'left' && 'bg-muted')}
-		onclick={() => onAlign('left')}
-		title={strings.extension.media.alignLeft}
-	>
-		<AlignLeft />
-	</Button>
-	<Button
-		variant="ghost"
-		size="icon-xs"
-		class={cn(align === 'center' && 'bg-muted')}
-		onclick={() => onAlign('center')}
-		title={strings.extension.media.alignCenter}
-	>
-		<AlignCenter />
-	</Button>
-	<Button
-		variant="ghost"
-		size="icon-xs"
-		class={cn(align === 'right' && 'bg-muted')}
-		onclick={() => onAlign('right')}
-		title={strings.extension.media.alignRight}
-	>
-		<AlignRight />
-	</Button>
-	{#if onLink}
-		<Popover.Root bind:open={linkPopoverOpen}>
-			<Popover.Trigger
-				class={buttonVariants({
-					variant: 'ghost',
-					size: 'icon-xs',
-					class: cn(href && 'bg-muted text-primary')
-				})}
-				title={href ? `${strings.extension.media.link}: ${href}` : strings.extension.media.link}
-			>
-				<LinkIcon />
-			</Popover.Trigger>
-			<Popover.Content class="w-80 p-2 text-sm shadow-md" align="center">
-				<form class="flex items-center gap-1" onsubmit={handleLinkSubmit}>
-					<Input
-						placeholder="https://example.com"
-						bind:value={linkInputValue}
-						class="h-8 text-xs"
-						type="url"
-					/>
-					<Button type="submit" size="icon-xs" variant="secondary" title="Save link">
-						<Check class="size-3.5" />
-					</Button>
-					{#if href}
-						<Button
-							type="button"
-							size="icon-xs"
-							variant="ghost"
-							title={strings.extension.media.removeLink}
-							class="text-destructive"
-							onclick={handleRemoveLink}
-						>
-							<Trash class="size-3.5" />
-						</Button>
-						<Button
-							type="button"
-							size="icon-xs"
-							variant="ghost"
-							title={strings.extension.media.openLink}
-							{href}
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-						>
-							<ExternalLink class="size-3.5" />
-						</Button>
-					{/if}
-				</form>
-			</Popover.Content>
-		</Popover.Root>
-	{/if}
-	<DropdownMenu.Root bind:open={opened}>
-		<DropdownMenu.Trigger
-			class={buttonVariants({ variant: 'ghost', size: 'icon-xs' })}
-			title={strings.extension.media.moreOptions}
-		>
-			<EllipsisVertical />
-		</DropdownMenu.Trigger>
-		<DropdownMenu.Content
-			align="start"
-			class="mt-1 overflow-auto text-sm"
-			onCloseAutoFocus={handleMenuCloseAutoFocus}
-		>
-			<DropdownMenu.Item onclick={onCaption}>
-				<Captions />
-				{strings.extension.media.caption}
-			</DropdownMenu.Item>
-			{#if showAltText}
-				<DropdownMenu.Item onclick={handleAltTextSelect}>
-					<FileText />
-					{strings.extension.media.editAltText}
-				</DropdownMenu.Item>
-			{/if}
-			<DropdownMenu.Item onclick={onDuplicate}>
-				<CopyIcon />
-				{strings.extension.media.duplicate}
-			</DropdownMenu.Item>
-			<DropdownMenu.Item onclick={onFullscreen}>
-				<Fullscreen />
-				{strings.extension.media.fullscreen}
-			</DropdownMenu.Item>
-			<DropdownMenu.Item onclick={onDelete} class="text-destructive">
-				<Trash />
-				{strings.extension.media.delete}
-			</DropdownMenu.Item>
-		</DropdownMenu.Content>
-	</DropdownMenu.Root>
+  <Button
+    variant="ghost"
+    size="icon-xs"
+    class={cn(align === "left" && "bg-muted")}
+    onclick={() => onAlign("left")}
+    title={strings.extension.media.alignLeft}
+  >
+    <AlignLeft />
+  </Button>
+  <Button
+    variant="ghost"
+    size="icon-xs"
+    class={cn(align === "center" && "bg-muted")}
+    onclick={() => onAlign("center")}
+    title={strings.extension.media.alignCenter}
+  >
+    <AlignCenter />
+  </Button>
+  <Button
+    variant="ghost"
+    size="icon-xs"
+    class={cn(align === "right" && "bg-muted")}
+    onclick={() => onAlign("right")}
+    title={strings.extension.media.alignRight}
+  >
+    <AlignRight />
+  </Button>
+  {#if onLink}
+    <Popover.Root bind:open={linkPopoverOpen}>
+      <Popover.Trigger
+        class={buttonVariants({
+          variant: "ghost",
+          size: "icon-xs",
+          class: cn(href && "bg-muted text-primary"),
+        })}
+        title={href ? `${strings.extension.media.link}: ${href}` : strings.extension.media.link}
+      >
+        <LinkIcon />
+      </Popover.Trigger>
+      <Popover.Content class="w-80 p-2 text-sm shadow-md" align="center">
+        <form class="flex items-center gap-1" onsubmit={handleLinkSubmit}>
+          <Input
+            placeholder="https://example.com"
+            bind:value={linkInputValue}
+            class="h-8 text-xs"
+            type="url"
+          />
+          <Button type="submit" size="icon-xs" variant="secondary" title="Save link">
+            <Check class="size-3.5" />
+          </Button>
+          {#if href}
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              title={strings.extension.media.removeLink}
+              class="text-destructive"
+              onclick={handleRemoveLink}
+            >
+              <Trash class="size-3.5" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              title={strings.extension.media.openLink}
+              {href}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              <ExternalLink class="size-3.5" />
+            </Button>
+          {/if}
+        </form>
+      </Popover.Content>
+    </Popover.Root>
+  {/if}
+  <DropdownMenu.Root bind:open={opened}>
+    <DropdownMenu.Trigger
+      class={buttonVariants({ variant: "ghost", size: "icon-xs" })}
+      title={strings.extension.media.moreOptions}
+    >
+      <EllipsisVertical />
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Content
+      align="start"
+      class="mt-1 overflow-auto text-sm"
+      onCloseAutoFocus={handleMenuCloseAutoFocus}
+    >
+      <DropdownMenu.Item onclick={onCaption}>
+        <Captions />
+        {strings.extension.media.caption}
+      </DropdownMenu.Item>
+      {#if showAltText}
+        <DropdownMenu.Item onclick={handleAltTextSelect}>
+          <FileText />
+          {strings.extension.media.editAltText}
+        </DropdownMenu.Item>
+      {/if}
+      <DropdownMenu.Item onclick={onDuplicate}>
+        <CopyIcon />
+        {strings.extension.media.duplicate}
+      </DropdownMenu.Item>
+      <DropdownMenu.Item onclick={onFullscreen}>
+        <Fullscreen />
+        {strings.extension.media.fullscreen}
+      </DropdownMenu.Item>
+      <DropdownMenu.Item onclick={onDelete} class="text-destructive">
+        <Trash />
+        {strings.extension.media.delete}
+      </DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu.Root>
 </div>

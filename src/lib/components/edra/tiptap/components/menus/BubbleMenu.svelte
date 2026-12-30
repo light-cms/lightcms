@@ -77,5 +77,5 @@ $effect(() => {
 </script>
 
 <div bind:this={rootEl} class={className} {...rest}>
-	{@render children()}
+  {@render children()}
 </div>

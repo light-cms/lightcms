@@ -22,7 +22,7 @@ export const PRIVACY_TITLE = `${SITE.name} Privacy Policy | Data Use and Account
 export const DOCS_TITLE = `${SITE.name} Documentation | Setup, Editing and Publishing`;
 
 export const HOME_DESCRIPTION =
-  "LightCMS is an open-source Git-backed CMS for static sites. Edit Markdown and frontmatter in your browser and publish to your GitHub repository.";
+  "LightCMS is an open-source git based CMS for static sites. Edit Markdown and frontmatter in your browser and publish to your GitHub repository.";
 
 export const DEMO_TITLE = `Try the LightCMS Editor | Live Markdown CMS Demo`;
 

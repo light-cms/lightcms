@@ -13,6 +13,6 @@ let {
 </script>
 
 <Avatar.Root>
-	<Avatar.Image {src} {alt} />
-	<Avatar.Fallback class="custom-fallback">{fallbackText}</Avatar.Fallback>
+  <Avatar.Image {src} {alt} />
+  <Avatar.Fallback class="custom-fallback">{fallbackText}</Avatar.Fallback>
 </Avatar.Root>

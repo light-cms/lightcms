@@ -29,34 +29,34 @@ function handleSubmit(e: Event) {
 </script>
 
 <Popover.Root bind:open>
-	<Popover.Trigger>
-		<Tooltip tooltip="Link">
-			<div
-				class={buttonVariants({
-					variant: 'ghost',
-					size: 'icon',
-					class: cn(
-						'hover:bg-accent hover:text-accent-foreground',
-						isActive() ? 'bg-accent text-accent-foreground' : ''
-					)
-				})}
-			>
-				<Link />
-				<ChevronDown class="size-2! text-muted-foreground" />
-			</div>
-		</Tooltip>
-	</Popover.Trigger>
-	<Popover.Content
-		portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
-		class="h-fit w-80 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
-	>
-		<form class="flex items-center gap-1 p-0.5" onsubmit={handleSubmit}>
-			<Input placeholder="Type or paste a link..." bind:value required type="url" />
-			<Tooltip tooltip="Insert link">
-				<Button type="submit" size="icon">
-					<Check />
-				</Button>
-			</Tooltip>
-		</form>
-	</Popover.Content>
+  <Popover.Trigger>
+    <Tooltip tooltip="Link">
+      <div
+        class={buttonVariants({
+          variant: "ghost",
+          size: "icon",
+          class: cn(
+            "hover:bg-accent hover:text-accent-foreground",
+            isActive() ? "bg-accent text-accent-foreground" : "",
+          ),
+        })}
+      >
+        <Link />
+        <ChevronDown class="size-2! text-muted-foreground" />
+      </div>
+    </Tooltip>
+  </Popover.Trigger>
+  <Popover.Content
+    portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
+    class="h-fit w-80 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+  >
+    <form class="flex items-center gap-1 p-0.5" onsubmit={handleSubmit}>
+      <Input placeholder="Type or paste a link..." bind:value required type="url" />
+      <Tooltip tooltip="Insert link">
+        <Button type="submit" size="icon">
+          <Check />
+        </Button>
+      </Tooltip>
+    </form>
+  </Popover.Content>
 </Popover.Root>

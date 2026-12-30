@@ -58,9 +58,7 @@ $effect(() => {
 <section
   class="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 text-center"
 >
-  <span
-    class="grid size-14 place-items-center rounded-2xl preset-tonal-primary shadow-xs"
-  >
+  <span class="grid size-14 place-items-center rounded-2xl preset-tonal-primary shadow-xs">
     <ArrowLeft size={28} />
   </span>
 

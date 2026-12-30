@@ -423,9 +423,7 @@ $effect(() => {
   <title>{m.auth_title()} | LightCMS</title>
 </svelte:head>
 
-<section
-  class="flex min-h-[calc(100vh-12rem)] items-center justify-center py-6 sm:py-12"
->
+<section class="flex min-h-[calc(100vh-12rem)] items-center justify-center py-6 sm:py-12">
   <div
     class="card preset-outlined-surface-200-800 bg-surface-100-900 relative w-full max-w-md space-y-6 rounded-3xl p-6 shadow-2xl backdrop-blur-2xl sm:p-8"
   >
@@ -450,7 +448,8 @@ $effect(() => {
         role="alert"
       >
         {#if authError === "account_not_linked"}
-          An account already exists with this email address. Automatic account linking is now enabled—please click Continue with GitHub again to link your accounts.
+          An account already exists with this email address. Automatic account linking is now
+          enabled—please click Continue with GitHub again to link your accounts.
         {:else}
           Authentication error: {authError}. Please try again.
         {/if}
@@ -458,18 +457,14 @@ $effect(() => {
     {/if}
 
     {#if data.session && data.user}
-      <div
-        class="card preset-tonal flex items-center gap-3.5 p-4"
-      >
+      <div class="card preset-tonal flex items-center gap-3.5 p-4">
         <UserAvatar
           user={data.user}
           class="size-10 rounded-xl"
           fallbackClass="preset-tonal-primary font-extrabold"
         />
         <div class="min-w-0 flex-1">
-          <p
-            class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"
-          >
+          <p class="text-[11px] font-semibold tracking-wide opacity-70 uppercase">
             {m.auth_signed_in_as()}
           </p>
           <p class="truncate text-sm font-bold">
@@ -499,10 +494,7 @@ $effect(() => {
         </Button.Root>
       </div>
       <div class="space-y-2.5 pt-2">
-        <a
-          href="/cms"
-          class="btn preset-filled w-full gap-2 font-semibold shadow-xs"
-        >
+        <a href="/cms" class="btn preset-filled w-full gap-2 font-semibold shadow-xs">
           <GitBranch size={16} /> {m.auth_go_to_cms()}
         </a>
 
@@ -560,9 +552,7 @@ $effect(() => {
                 class="btn btn-sm preset-filled text-xs font-semibold"
                 disabled={isAddingPasskey}
               >
-                {isAddingPasskey
-                  ? m.auth_adding_passkey()
-                  : m.auth_create_passkey()}
+                {isAddingPasskey ? m.auth_adding_passkey() : m.auth_create_passkey()}
               </Button.Root>
             </div>
           </form>
@@ -571,9 +561,7 @@ $effect(() => {
 
       <div class="space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <p
-            class="text-[11px] font-semibold tracking-wide opacity-70 uppercase"
-          >
+          <p class="text-[11px] font-semibold tracking-wide opacity-70 uppercase">
             {m.auth_passkeys_title()}
           </p>
           {#if passkeys.length > 0}
@@ -617,8 +605,7 @@ $effect(() => {
                     <Button.Root
                       type="submit"
                       class="btn btn-sm preset-filled text-xs font-semibold"
-                      disabled={savingPasskeyId === passkey.id ||
-                        !editingPasskeyName.trim()}
+                      disabled={savingPasskeyId === passkey.id || !editingPasskeyName.trim()}
                     >
                       {m.auth_save_passkey_name()}
                     </Button.Root>
@@ -707,7 +694,9 @@ $effect(() => {
         aria-busy={$authSubmitting}
       >
         <div class="grid gap-2">
-          <Label.Root class="label-text font-semibold" for="magic-link-email">{m.auth_email_label()}</Label.Root>
+          <Label.Root class="label-text font-semibold" for="magic-link-email">
+            {m.auth_email_label()}
+          </Label.Root>
           <div class="field-group grid-cols-[auto_1fr]">
             <span class="label label-text preset-tonal w-auto" aria-hidden="true">
               <Mail size={16} />

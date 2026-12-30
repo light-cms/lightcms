@@ -102,10 +102,40 @@ const footerActions: FooterAction[] = [
     <h2 class="text-xl font-bold tracking-tight sm:text-2xl">{m.about_touch_title()}</h2>
 
     <ul class="list-disc space-y-2 pl-5">
-      <li>Source code: <a href="https://github.com/light-cms/lightcms" target="_blank" rel="noopener noreferrer" class="anchor">github.com/light-cms/lightcms</a></li>
-      <li>Contact form: <a href="https://app.youform.com/forms/smwrhikc" target="_blank" rel="noopener noreferrer" class="anchor">send us a message</a></li>
+      <li>
+        Source code:
+        <a
+          href="https://github.com/light-cms/lightcms"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="anchor"
+        >
+          github.com/light-cms/lightcms
+        </a>
+      </li>
+      <li>
+        Contact form:
+        <a
+          href="https://app.youform.com/forms/smwrhikc"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="anchor"
+        >
+          send us a message
+        </a>
+      </li>
       <li>Email: <a href="mailto:hello@lightcms.me" class="anchor">hello@lightcms.me</a></li>
-      <li>Support the project: <a href="https://upi.pratyay.online/" target="_blank" rel="noopener noreferrer" class="anchor">upi.pratyay.online</a></li>
+      <li>
+        Support the project:
+        <a
+          href="https://buymeacoffee.com/pratyay360"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="anchor"
+        >
+          https://buymeacoffee.com/pratyay360
+        </a>
+      </li>
       <li><a href="/privacy" class="anchor">{m.about_action_privacy()}</a></li>
     </ul>
 
@@ -126,12 +156,7 @@ const footerActions: FooterAction[] = [
 
       <p class="text-xs text-surface-700-300">
         Source code:
-        <a
-          href={SITE.repository}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="anchor"
-        >
+        <a href={SITE.repository} target="_blank" rel="noopener noreferrer" class="anchor">
           {SITE.repository.replace("https://", "")}
         </a>
       </p>

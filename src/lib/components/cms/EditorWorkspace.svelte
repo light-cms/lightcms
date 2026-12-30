@@ -13,7 +13,16 @@ import Trash2 from "@lucide/svelte/icons/trash-2";
 import Type from "@lucide/svelte/icons/type";
 import X from "@lucide/svelte/icons/x";
 
-import { Button, Dialog, Input, Label, Progress, Separator, Tabs, Textarea } from "bits-ui";
+import {
+	Button,
+	Dialog,
+	Input,
+	Label,
+	Progress,
+	Separator,
+	Tabs,
+	Textarea,
+} from "bits-ui";
 import { onMount, tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
 import FrontmatterEditor from "#lib/components/cms/FrontmatterEditor.svelte";
@@ -556,7 +565,9 @@ async function handleDelete(event: SubmitEvent): Promise<void> {
 		toast.success("File deleted.");
 		await goto(backUrl, { refreshAll: true, replace: true });
 	} catch (cause) {
-		toast.error(cause instanceof Error ? cause.message : "Failed to delete file.");
+		toast.error(
+			cause instanceof Error ? cause.message : "Failed to delete file.",
+		);
 	} finally {
 		isDeleting = false;
 	}
@@ -633,7 +644,9 @@ async function handleMove(event: SubmitEvent): Promise<void> {
 				: `${window.location.pathname}${window.location.search}${window.location.hash}`;
 		await goto(nextUrl, { refreshAll: true, replace: true });
 	} catch (cause) {
-		toast.error(cause instanceof Error ? cause.message : "Failed to move file.");
+		toast.error(
+			cause instanceof Error ? cause.message : "Failed to move file.",
+		);
 	} finally {
 		isMoving = false;
 	}
@@ -1087,7 +1100,11 @@ onMount(() => {
       class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-surface-200-800 pt-4"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button.Root class="btn preset-outlined-surface-200-800" type="button" onclick={handleCloseFile}>
+        <Button.Root
+          class="btn preset-outlined-surface-200-800"
+          type="button"
+          onclick={handleCloseFile}
+        >
           Cancel
         </Button.Root>
         <span class="text-xs opacity-75">

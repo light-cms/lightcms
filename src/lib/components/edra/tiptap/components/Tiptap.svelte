@@ -10,5 +10,5 @@ setEditor(() => editor);
 </script>
 
 {#if editor && children}
-	{@render children()}
+  {@render children()}
 {/if}

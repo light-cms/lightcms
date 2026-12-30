@@ -11,7 +11,6 @@ let { data }: { data: { entry: ShowcaseEntry } } = $props();
 const entry = $derived(data.entry);
 </script>
 
-
 <article class="mx-auto max-w-4xl space-y-8 py-4 sm:py-8">
   <Button.Root
     href="/hall-of-fame"
@@ -22,7 +21,7 @@ const entry = $derived(data.entry);
   </Button.Root>
 
   <header class="space-y-5 border-b border-surface-200-800 pb-7">
-      <div class="space-y-3">
+    <div class="space-y-3">
       <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl lg:text-5xl">
         {entry.title}
       </h1>

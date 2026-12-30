@@ -16,27 +16,27 @@ const alignments = commands.alignment;
 </script>
 
 <DropdownMenu.Sub>
-	<DropdownMenu.SubTrigger openDelay={300}>
-		<TextAlignCenter />
-		AlignMent
-	</DropdownMenu.SubTrigger>
-	<DropdownMenu.SubContent>
-		<DropdownMenu.Label>Alignments</DropdownMenu.Label>
-		{#each alignments as alignment (alignment)}
-			{const Icon = $derived(alignment.icon)}
-			<DropdownMenu.Item
-				onclick={() => {
-					if (currentNode && currentNodePos) {
-						alignment.turnInto?.(editor, currentNode, currentNodePos);
-					}
-				}}
-			>
-				<Icon />
-				{alignment.tooltip}
-				<DropdownMenu.Shortcut class="rounded border bg-background p-0.5">
-					{alignment.shortCut}
-				</DropdownMenu.Shortcut>
-			</DropdownMenu.Item>
-		{/each}
-	</DropdownMenu.SubContent>
+  <DropdownMenu.SubTrigger openDelay={300}>
+    <TextAlignCenter />
+    AlignMent
+  </DropdownMenu.SubTrigger>
+  <DropdownMenu.SubContent>
+    <DropdownMenu.Label>Alignments</DropdownMenu.Label>
+    {#each alignments as alignment (alignment)}
+      {const Icon = $derived(alignment.icon)}
+      <DropdownMenu.Item
+        onclick={() => {
+          if (currentNode && currentNodePos) {
+            alignment.turnInto?.(editor, currentNode, currentNodePos);
+          }
+        }}
+      >
+        <Icon />
+        {alignment.tooltip}
+        <DropdownMenu.Shortcut class="rounded border bg-background p-0.5">
+          {alignment.shortCut}
+        </DropdownMenu.Shortcut>
+      </DropdownMenu.Item>
+    {/each}
+  </DropdownMenu.SubContent>
 </DropdownMenu.Sub>

@@ -10,6 +10,17 @@ export interface HallOfFameEntry {
   raw: string;
 }
 
+const GITHUB_REPO = "light-cms/hall-of-fame";
+const GITHUB_BRANCH = "main";
+
+interface CacheEntry {
+  data: HallOfFameEntry[];
+  expiry: number;
+}
+
+let cache: CacheEntry | null = null;
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
 function stringValue(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
@@ -37,50 +48,97 @@ function getWebsite(frontmatter: Record<string, unknown>): string | null {
   return null;
 }
 
-export async function loadHallOfFameEntries(): Promise<HallOfFameEntry[]> {
-  const modules = import.meta.glob<string>("../../routes/hall-of-fame/src/**/*.md", {
-    query: "?raw",
-    import: "default",
-    eager: true,
+function githubHeaders(): HeadersInit {
+  const token = process.env.GITHUB_TOKEN ?? process.env.GITHUB_PAT;
+  const headers: HeadersInit = { Accept: "application/vnd.github+json" };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function fetchGitHub<T>(path: string): Promise<T> {
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/${path}`, {
+    headers: githubHeaders(),
+    cache: "no-store",
   });
+  if (!res.ok) {
+    throw new Error(`GitHub API failed: ${res.status} ${res.statusText}`);
+  }
+  return res.json();
+}
+
+async function fetchRawMarkdown(filename: string): Promise<string> {
+  const res = await fetch(
+    `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/${filename}`,
+    { cache: "no-store" },
+  );
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${filename}: ${res.status} ${res.statusText}`);
+  }
+  return res.text();
+}
+
+export async function loadHallOfFameEntries(): Promise<HallOfFameEntry[]> {
+  const now = Date.now();
+  if (cache && now < cache.expiry) {
+    return cache.data;
+  }
+
+  const contents = await fetchGitHub<{ name: string; type: string }[]>(
+    `contents?ref=${GITHUB_BRANCH}`,
+  );
+
+  const mdFiles = contents
+    .filter((item) => item.type === "file" && item.name.endsWith(".md"))
+    .map((item) => item.name)
+    .sort();
 
   const entries: HallOfFameEntry[] = [];
 
-  for (const [path, raw] of Object.entries(modules)) {
-    const filename = path.split("/").pop() ?? "";
-    const slug = filename.replace(/\.md$/, "");
-    if (slug.startsWith("_") || raw.length === 0) {
-      continue;
-    }
+  await Promise.all(
+    mdFiles.map(async (filename) => {
+      const slug = filename.replace(/\.md$/, "");
+      if (slug.startsWith("_")) {
+        return;
+      }
 
-    let frontmatter: Record<string, unknown>;
-    let body: string;
-    try {
-      const parsed = matter(raw);
-      frontmatter = parsed.data;
-      body = parsed.content;
-    } catch {
-      continue;
-    }
+      const raw = await fetchRawMarkdown(filename);
+      if (raw.length === 0) {
+        return;
+      }
 
-    if (frontmatter.draft === true) {
-      continue;
-    }
+      let frontmatter: Record<string, unknown>;
+      let body: string;
+      try {
+        const parsed = matter(raw);
+        frontmatter = parsed.data;
+        body = parsed.content;
+      } catch {
+        return;
+      }
 
-    const title = stringValue(frontmatter.title) ?? slug.replaceAll("-", " ");
-    const description = stringValue(frontmatter.description) ?? "A site made with LightCMS.";
-    const imageMatch = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/.exec(body);
+      if (frontmatter.draft === true) {
+        return;
+      }
 
-    entries.push({
-      slug,
-      title,
-      description,
-      website: getWebsite(frontmatter),
-      image: imageMatch?.[2] ?? null,
-      imageAlt: imageMatch?.[1] || `${title} website preview`,
-      raw,
-    });
-  }
+      const title = stringValue(frontmatter.title) ?? slug.replaceAll("-", " ");
+      const description = stringValue(frontmatter.description) ?? "A site made with LightCMS.";
+      const imageMatch = /!\[([^\]]*)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/.exec(body);
 
-  return entries.sort((first, second) => first.title.localeCompare(second.title));
+      entries.push({
+        slug,
+        title,
+        description,
+        website: getWebsite(frontmatter),
+        image: imageMatch?.[2] ?? null,
+        imageAlt: imageMatch?.[1] || `${title} website preview`,
+        raw,
+      });
+    }),
+  );
+
+  const result = entries.sort((first, second) => first.title.localeCompare(second.title));
+  cache = { data: result, expiry: now + CACHE_TTL_MS };
+  return result;
 }

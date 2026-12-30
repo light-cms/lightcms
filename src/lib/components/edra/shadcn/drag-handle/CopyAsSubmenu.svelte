@@ -24,23 +24,23 @@ function context() {
 </script>
 
 <DropdownMenu.Sub>
-	<DropdownMenu.SubTrigger>
-		<Clipboard />
-		Copy to Clipboard
-	</DropdownMenu.SubTrigger>
-	<DropdownMenu.Content side="right">
-		<DropdownMenu.Label>Copy as</DropdownMenu.Label>
-		<DropdownMenu.Item onclick={() => void handleCopyToClipboard(context())}>
-			<Clipboard />
-			Copy Content
-		</DropdownMenu.Item>
-		<DropdownMenu.Item onclick={() => void handleCopyContentAs(context(), 'markdown')}>
-			<Command />
-			Copy as Markdown
-		</DropdownMenu.Item>
-		<DropdownMenu.Item onclick={() => void handleCopyContentAs(context(), 'json')}>
-			<Braces />
-			Copy as JSON
-		</DropdownMenu.Item>
-	</DropdownMenu.Content>
+  <DropdownMenu.SubTrigger>
+    <Clipboard />
+    Copy to Clipboard
+  </DropdownMenu.SubTrigger>
+  <DropdownMenu.Content side="right">
+    <DropdownMenu.Label>Copy as</DropdownMenu.Label>
+    <DropdownMenu.Item onclick={() => void handleCopyToClipboard(context())}>
+      <Clipboard />
+      Copy Content
+    </DropdownMenu.Item>
+    <DropdownMenu.Item onclick={() => void handleCopyContentAs(context(), "markdown")}>
+      <Command />
+      Copy as Markdown
+    </DropdownMenu.Item>
+    <DropdownMenu.Item onclick={() => void handleCopyContentAs(context(), "json")}>
+      <Braces />
+      Copy as JSON
+    </DropdownMenu.Item>
+  </DropdownMenu.Content>
 </DropdownMenu.Sub>

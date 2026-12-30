@@ -50,11 +50,7 @@ const selfHostChecklist = [
 </script>
 
 <div class="space-y-20 sm:space-y-28">
-  <section
-    id="features"
-    class="space-y-10 sm:space-y-12"
-    aria-labelledby="features-section-title"
-  >
+  <section id="features" class="space-y-10 sm:space-y-12" aria-labelledby="features-section-title">
     <div class="mx-auto max-w-2xl space-y-3 text-center">
       <h2
         id="features-section-title"
@@ -63,8 +59,8 @@ const selfHostChecklist = [
         {m.features_headline()}
       </h2>
       <p class="text-sm leading-relaxed text-surface-700-300 sm:text-base">
-        Writers get structured forms, rich text, and voice dictation. Your
-        repository keeps plain Markdown, branches, and complete Git history.
+        Writers get structured forms, rich text, and voice dictation. Your repository keeps plain
+        Markdown, branches, and complete Git history.
       </p>
     </div>
 
@@ -74,25 +70,19 @@ const selfHostChecklist = [
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
         >
           <div class="space-y-2">
-            <h3
-              class="text-lg font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
               An editor built around your content.
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-                Frontmatter schema with an editor which makes you feel like a writer again
+              Frontmatter schema with an editor which makes you feel like a writer again
             </p>
           </div>
 
-          <div
-            class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-4"
-          >
+          <div class="rounded-xl border border-surface-200-800 bg-surface-50-950 p-4">
             <div
               class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-200-800 pb-3"
             >
-              <div
-                class="flex items-center gap-1.5 text-xs font-medium text-surface-700-300"
-              >
+              <div class="flex items-center gap-1.5 text-xs font-medium text-surface-700-300">
                 <span
                   class="rounded border border-surface-200-800 bg-surface-200-800/50 px-2 py-1 text-surface-950-50"
                 >
@@ -105,9 +95,7 @@ const selfHostChecklist = [
               <div
                 class="inline-flex rounded-md border border-surface-200-800 bg-surface-200-800/40 p-0.5 text-[11px] font-medium"
               >
-                <span
-                  class="rounded bg-surface-100-900 px-2 py-0.5 text-surface-950-50 shadow-2xs"
-                >
+                <span class="rounded bg-surface-100-900 px-2 py-0.5 text-surface-950-50 shadow-2xs">
                   Editor
                 </span>
                 <span class="px-2 py-0.5 text-surface-700-300">Source</span>
@@ -118,8 +106,8 @@ const selfHostChecklist = [
                 Good writing starts with plain files.
               </p>
               <p class="text-xs leading-relaxed text-surface-700-300">
-                Edit titles, tags, dates, and body prose together without
-                touching terminal commands or YAML syntax by hand.
+                Edit titles, tags, dates, and body prose together without touching terminal commands
+                or YAML syntax by hand.
               </p>
             </div>
           </div>
@@ -129,36 +117,26 @@ const selfHostChecklist = [
         >
           <div class="flex items-start justify-between gap-4">
             <div class="space-y-2">
-              <h3
-                class="text-lg font-semibold tracking-tight text-surface-950-50"
-              >
+              <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
                 {m.feature_content_creation_title()}. Proofread locally.
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
                 {m.feature_content_creation_desc()}
               </p>
             </div>
-            <div
-              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-2"
-            >
+            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-2">
               <LottieIcon src="/speak.lottie" sizeClass="size-11" />
             </div>
           </div>
 
-          <div
-            class="space-y-3 rounded-xl border border-surface-200-800 bg-surface-50-950 p-4"
-          >
+          <div class="space-y-3 rounded-xl border border-surface-200-800 bg-surface-50-950 p-4">
             <div
               class="flex flex-wrap items-center justify-between gap-2 border-b border-surface-200-800 pb-3"
             >
               <span
                 class="inline-flex items-center gap-2 text-xs font-semibold text-surface-950-50"
               >
-                <Mic
-                  size={14}
-                  class="text-primary-600-400"
-                  aria-hidden="true"
-                />
+                <Mic size={14} class="text-primary-600-400" aria-hidden="true" />
                 <span>Dictation widget</span>
               </span>
               <span class="font-mono text-[11px] text-surface-700-300">
@@ -181,70 +159,38 @@ const selfHostChecklist = [
       </div>
 
       <!-- Middle Row 1: 3 Cards -->
-      <div
-        class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3"
-      >
+      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
           <div class="space-y-2">
-            <h3
-              class="text-base font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
               Automatic WebP media pipeline
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Upload JPG or PNG assets inside the editor. LightCMS converts them
-              to WebP and commits them to <span
-                class="font-mono text-xs text-surface-950-50"
-              >
-                /static/images
-              </span>.
+              Upload JPG or PNG assets inside the editor. LightCMS converts them to WebP and commits
+              them to <span class="font-mono text-xs text-surface-950-50">/static/images</span>.
             </p>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
-            <div
-              class="rounded-lg border border-surface-200-800 bg-surface-50-950 p-2.5"
-            >
+            <div class="rounded-lg border border-surface-200-800 bg-surface-50-950 p-2.5">
               <div
                 class="flex h-14 items-center justify-center rounded border border-surface-200-800 bg-surface-200-800/40"
               >
-                <ImageIcon
-                  size={18}
-                  class="text-surface-700-300"
-                  aria-hidden="true"
-                />
+                <ImageIcon size={18} class="text-surface-700-300" aria-hidden="true" />
               </div>
-              <p
-                class="mt-2 truncate font-mono text-[11px] text-surface-950-50"
-              >
-                cover.webp
-              </p>
-              <p class="font-mono text-[10px] text-surface-700-300">
-                Optimized
-              </p>
+              <p class="mt-2 truncate font-mono text-[11px] text-surface-950-50">cover.webp</p>
+              <p class="font-mono text-[10px] text-surface-700-300">Optimized</p>
             </div>
-            <div
-              class="rounded-lg border border-surface-200-800 bg-surface-50-950 p-2.5"
-            >
+            <div class="rounded-lg border border-surface-200-800 bg-surface-50-950 p-2.5">
               <div
                 class="flex h-14 items-center justify-center rounded border border-surface-200-800 bg-surface-200-800/40"
               >
-                <ImageIcon
-                  size={18}
-                  class="text-surface-700-300"
-                  aria-hidden="true"
-                />
+                <ImageIcon size={18} class="text-surface-700-300" aria-hidden="true" />
               </div>
-              <p
-                class="mt-2 truncate font-mono text-[11px] text-surface-950-50"
-              >
-                diagram.webp
-              </p>
-              <p class="font-mono text-[10px] text-surface-700-300">
-                /static/images
-              </p>
+              <p class="mt-2 truncate font-mono text-[11px] text-surface-950-50">diagram.webp</p>
+              <p class="font-mono text-[10px] text-surface-700-300">/static/images</p>
             </div>
           </div>
         </article>
@@ -254,9 +200,7 @@ const selfHostChecklist = [
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
           <div class="space-y-2">
-            <h3
-              class="text-base font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
               Keep your static generator
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
@@ -273,9 +217,7 @@ const selfHostChecklist = [
                   <span class="font-medium text-surface-950-50">
                     {stack.name}
                   </span>
-                  <span
-                    class="truncate pl-1 font-mono text-[10px] text-surface-700-300"
-                  >
+                  <span class="truncate pl-1 font-mono text-[10px] text-surface-700-300">
                     {stack.meta}
                   </span>
                 </div>
@@ -299,42 +241,28 @@ const selfHostChecklist = [
         >
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
-              <h3
-                class="text-base font-semibold tracking-tight text-surface-950-50"
-              >
+              <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
                 30 workspace languages
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
-                Built-in localization across 30 languages with full RTL and LTR
-                layout support for global writing teams.
+                Built-in localization across 30 languages with full RTL and LTR layout support for
+                global writing teams.
               </p>
             </div>
-            <div
-              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
-            >
+            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
               <LottieIcon src="/globe.lottie" sizeClass="size-10" />
             </div>
           </div>
 
-          <div
-            class="space-y-2 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3"
-          >
+          <div class="space-y-2 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3">
             <div
               class="flex items-center justify-between border-b border-surface-200-800 pb-2 text-xs"
             >
-              <span
-                class="inline-flex items-center gap-1.5 font-medium text-surface-950-50"
-              >
-                <Globe
-                  size={13}
-                  class="text-primary-600-400"
-                  aria-hidden="true"
-                />
+              <span class="inline-flex items-center gap-1.5 font-medium text-surface-950-50">
+                <Globe size={13} class="text-primary-600-400" aria-hidden="true" />
                 <span>Locale switcher</span>
               </span>
-              <span class="font-mono text-[11px] text-surface-700-300">
-                30 locales
-              </span>
+              <span class="font-mono text-[11px] text-surface-700-300">30 locales</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
               {#each sampleLanguages as lang (lang.code)}
@@ -353,17 +281,13 @@ const selfHostChecklist = [
       </div>
 
       <!-- Middle Row 2: 3 Cards -->
-      <div
-        class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3"
-      >
+      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
         <!-- Card 6: Everything Stays in Git -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
           <div class="space-y-2">
-            <h3
-              class="text-base font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
               Everything stays in Git
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
@@ -372,7 +296,8 @@ const selfHostChecklist = [
           </div>
 
           <pre
-            class="overflow-x-auto rounded-xl border border-surface-200-800 bg-surface-50-950 p-3 font-mono text-[11px] leading-relaxed text-surface-950-50"><span
+            class="overflow-x-auto rounded-xl border border-surface-200-800 bg-surface-50-950 p-3 font-mono text-[11px] leading-relaxed text-surface-950-50"
+          ><span
               class="text-surface-700-300">commit content/posts/welcome.md</span
             >
 ---
@@ -387,18 +312,14 @@ draft: false
         >
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
-              <h3
-                class="text-base font-semibold tracking-tight text-surface-950-50"
-              >
+              <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
                 {m.feature_copilot_title()}
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
                 {m.feature_copilot_desc()}
               </p>
             </div>
-            <div
-              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
-            >
+            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
               <LottieIcon src="/ai.lottie" sizeClass="size-10" />
             </div>
           </div>
@@ -406,15 +327,13 @@ draft: false
           <div
             class="space-y-2 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3 text-xs"
           >
-            <div
-              class="flex items-center gap-2 font-mono text-[11px] text-primary-600-400"
-            >
+            <div class="flex items-center gap-2 font-mono text-[11px] text-primary-600-400">
               <Code size={13} aria-hidden="true" />
               <span>OpenAI-compatible endpoint</span>
             </div>
             <p class="leading-relaxed text-surface-700-300">
-              Stream draft continuations, summaries, or frontmatter adjustments
-              directly inside the editor.
+              Stream draft continuations, summaries, or frontmatter adjustments directly inside the
+              editor.
             </p>
           </div>
         </article>
@@ -424,32 +343,22 @@ draft: false
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6 md:col-span-2 lg:col-span-1"
         >
           <div class="space-y-2">
-            <h3
-              class="text-base font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
               MCP &amp; WebMCP ready
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Connect AI assistants over OAuth-protected <span
-                class="font-mono text-xs text-surface-950-50"
-              >
-                /api/mcp
-              </span> or browser WebMCP tools with explicit user consent.
+              Connect AI assistants over OAuth-protected
+              <span class="font-mono text-xs text-surface-950-50">/api/mcp</span> or browser WebMCP
+              tools with explicit user consent.
             </p>
           </div>
 
-          <div
-            class="space-y-1.5 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3"
-          >
+          <div class="space-y-1.5 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3">
             {#each mcpTools as tool (tool)}
               <div
                 class="flex items-center gap-2 rounded border border-surface-200-800 bg-surface-200-800/30 px-2.5 py-1.5 font-mono text-[11px] text-surface-950-50"
               >
-                <Terminal
-                  size={12}
-                  class="shrink-0 text-primary-600-400"
-                  aria-hidden="true"
-                />
+                <Terminal size={12} class="shrink-0 text-primary-600-400" aria-hidden="true" />
                 <span class="truncate">{tool}</span>
               </div>
             {/each}
@@ -458,26 +367,18 @@ draft: false
       </div>
 
       <!-- Bottom Row: 3 Compact Capability Cards -->
-      <div
-        class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3"
-      >
+      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
         <!-- Card 9: Branch-First Publishing -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6"
         >
           <div class="flex items-center gap-2 text-surface-950-50">
-            <GitBranch
-              size={16}
-              class="shrink-0 text-primary-600-400"
-              aria-hidden="true"
-            />
-            <h3 class="text-base font-semibold tracking-tight">
-              Branch-first drafts
-            </h3>
+            <GitBranch size={16} class="shrink-0 text-primary-600-400" aria-hidden="true" />
+            <h3 class="text-base font-semibold tracking-tight">Branch-first drafts</h3>
           </div>
           <p class="text-sm leading-relaxed text-surface-700-300">
-            Create branches from the console, edit entries in isolation, and
-            review changes through pull requests before merging.
+            Create branches from the console, edit entries in isolation, and review changes through
+            pull requests before merging.
           </p>
         </article>
 
@@ -486,18 +387,12 @@ draft: false
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6"
         >
           <div class="flex items-center gap-2 text-surface-950-50">
-            <Mail
-              size={16}
-              class="shrink-0 text-primary-600-400"
-              aria-hidden="true"
-            />
-            <h3 class="text-base font-semibold tracking-tight">
-              Newsy newsletter sync
-            </h3>
+            <Mail size={16} class="shrink-0 text-primary-600-400" aria-hidden="true" />
+            <h3 class="text-base font-semibold tracking-tight">Newsy newsletter sync</h3>
           </div>
           <p class="text-sm leading-relaxed text-surface-700-300">
-            Pair your repository with Newsy to notify subscribers when new
-            Markdown posts land in Git.
+            Pair your repository with Newsy to notify subscribers when new Markdown posts land in
+            Git.
           </p>
           <a
             href={localizeHref("/docs/newsletter-newsy")}
@@ -512,18 +407,12 @@ draft: false
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6 md:col-span-2 lg:col-span-1"
         >
           <div class="flex items-center gap-2 text-surface-950-50">
-            <Leaf
-              size={16}
-              class="shrink-0 text-primary-600-400"
-              aria-hidden="true"
-            />
-            <h3 class="text-base font-semibold tracking-tight">
-              Zero-database static delivery
-            </h3>
+            <Leaf size={16} class="shrink-0 text-primary-600-400" aria-hidden="true" />
+            <h3 class="text-base font-semibold tracking-tight">Zero-database static delivery</h3>
           </div>
           <p class="text-sm leading-relaxed text-surface-700-300">
-            Pre-rendered static pages are served from CDN caches instead of
-            running per-request database queries.
+            Pre-rendered static pages are served from CDN caches instead of running per-request
+            database queries.
           </p>
           <a
             href={localizeHref("/docs/building-a-greener-web")}
@@ -537,10 +426,7 @@ draft: false
   </section>
 
   <!-- Section 2: Role-based 3-Column Section -->
-  <section
-    class="space-y-10 sm:space-y-12"
-    aria-labelledby="roles-section-title"
-  >
+  <section class="space-y-10 sm:space-y-12" aria-labelledby="roles-section-title">
     <div class="mx-auto max-w-2xl space-y-3 text-center">
       <h2
         id="roles-section-title"
@@ -558,19 +444,15 @@ draft: false
         <div class="space-y-4">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
-              <h3
-                class="text-lg font-semibold tracking-tight text-surface-950-50"
-              >
+              <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
                 For developers
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
-                Keep your Markdown files, YAML or TOML frontmatter schema, and
-                existing CI/CD deploys untouched.
+                Keep your Markdown files, YAML or TOML frontmatter schema, and existing CI/CD
+                deploys untouched.
               </p>
             </div>
-            <div
-              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
-            >
+            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
               <LottieIcon src="/developer.lottie" sizeClass="size-11" />
             </div>
           </div>
@@ -584,7 +466,9 @@ draft: false
         </div>
 
         <pre
-          class="overflow-x-auto rounded-xl border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-[11px] leading-relaxed text-surface-950-50">content/posts/hello.md
+          class="overflow-x-auto rounded-xl border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-[11px] leading-relaxed text-surface-950-50"
+        >
+content/posts/hello.md
 ---
 title: "Release notes"
 date: 2026-12-22
@@ -602,19 +486,13 @@ tags:
         <div class="space-y-4">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
-              <h3
-                class="text-lg font-semibold tracking-tight text-surface-950-50"
-              >
-                For writers
-              </h3>
+              <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">For writers</h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
-                Fill in structured fields for titles, dates, and tags, use voice
-                dictation, and publish without opening a terminal.
+                Fill in structured fields for titles, dates, and tags, use voice dictation, and
+                publish without opening a terminal.
               </p>
             </div>
-            <div
-              class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5"
-            >
+            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
               <LottieIcon src="/bloggers.lottie" sizeClass="size-11" />
             </div>
           </div>
@@ -664,14 +542,12 @@ tags:
       >
         <div class="space-y-4">
           <div class="space-y-2">
-            <h3
-              class="text-lg font-semibold tracking-tight text-surface-950-50"
-            >
+            <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
               For self-hosters
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Run LightCMS on your own infrastructure with your GitHub App,
-              passkeys, magic links, and 24 built-in themes.
+              Run LightCMS on your own infrastructure with your GitHub App, passkeys, magic links,
+              and 24 built-in themes.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -702,9 +578,7 @@ tags:
               class="flex items-center justify-between gap-2 border-b border-surface-200-800/60 pb-2 last:border-b-0 last:pb-0"
             >
               <dt class="text-surface-700-300">{item.label}</dt>
-              <dd
-                class="text-right font-mono text-[11px] font-medium text-surface-950-50"
-              >
+              <dd class="text-right font-mono text-[11px] font-medium text-surface-950-50">
                 {item.value}
               </dd>
             </div>

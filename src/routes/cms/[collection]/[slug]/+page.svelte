@@ -43,13 +43,15 @@ function collectionUrl(): string {
 function getSavedUrl(savedPath: string): string {
 	const collectionPath = data.collection.path.replace(/^\/+|\/+$/g, "");
 	const cleanPath = savedPath.replace(/^\/+|\/+$/g, "");
-	const collectionPrefix = collectionPath.length > 0 ? `${collectionPath}/` : "";
+	const collectionPrefix =
+		collectionPath.length > 0 ? `${collectionPath}/` : "";
 
 	if (collectionPrefix.length === 0 || cleanPath.startsWith(collectionPrefix)) {
 		const relative = cleanPath.slice(collectionPrefix.length);
 		const lastSlash = relative.lastIndexOf("/");
 		const nextFolder = lastSlash === -1 ? "" : relative.slice(0, lastSlash);
-		const savedFilename = lastSlash === -1 ? relative : relative.slice(lastSlash + 1);
+		const savedFilename =
+			lastSlash === -1 ? relative : relative.slice(lastSlash + 1);
 		const savedSlug = stripMarkdownExtension(savedFilename);
 		return `${buildEntryUrl(data.collection.name, data.query ?? "", savedSlug, nextFolder)}${window.location.hash}`;
 	}
@@ -120,7 +122,6 @@ const pageTitle = $derived.by(() => {
   {getSavedUrl}
   backUrl={collectionUrl()}
   backTitle={`Back to ${data.collection.label}`}
-
   canDelete={!data.isNew}
   canMove={!data.isNew}
   {callAI}

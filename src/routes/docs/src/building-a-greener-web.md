@@ -17,7 +17,7 @@ tags:
   - ssg
 ---
 
-### How Static Sites Help Build a More Environmentally Friendly Web
+## How Static Sites Help Build a More Environmentally Friendly Web
 
 Web pages use energy each time someone visits them, and dynamic pages often need CPU and database resources with every request. Static sites, however, build once and then deliver content from CDN caches. This process notably reduces energy use for each visit.
 

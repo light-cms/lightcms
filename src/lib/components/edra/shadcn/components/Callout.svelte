@@ -24,34 +24,34 @@ function handleEmojiInput(e: Event) {
 </script>
 
 <NodeViewWrapper
-	class={cn('my-4 flex gap-3 rounded-lg border bg-muted p-4 transition-colors dark:bg-muted/50')}
+  class={cn("my-4 flex gap-3 rounded-lg border bg-muted p-4 transition-colors dark:bg-muted/50")}
 >
-	<div contenteditable="false" class="mt-0.5 flex items-start select-none">
-		<Popover.Root>
-			<Popover.Trigger
-				class={buttonVariants({ variant: 'ghost', size: 'icon', class: 'p-0! text-lg' })}
-			>
-				{emoji}
-			</Popover.Trigger>
-			<Popover.Content class="flex w-48 flex-col gap-2 shadow-lg" side="bottom" align="start">
-				<div class="flex flex-col gap-1.5">
-					<Label.Root for="emoji" class="text-[10px] font-bold text-muted-foreground uppercase">
-						Emoji Icon
-					</Label.Root>
-					<Input
-						id="emoji"
-						value={emoji}
-						oninput={handleEmojiInput}
-						placeholder="Paste or type an emoji..."
-						class="h-8 text-sm"
-						maxlength={10}
-					/>
-				</div>
-			</Popover.Content>
-		</Popover.Root>
-	</div>
+  <div contenteditable="false" class="mt-0.5 flex items-start select-none">
+    <Popover.Root>
+      <Popover.Trigger
+        class={buttonVariants({ variant: "ghost", size: "icon", class: "p-0! text-lg" })}
+      >
+        {emoji}
+      </Popover.Trigger>
+      <Popover.Content class="flex w-48 flex-col gap-2 shadow-lg" side="bottom" align="start">
+        <div class="flex flex-col gap-1.5">
+          <Label.Root for="emoji" class="text-[10px] font-bold text-muted-foreground uppercase">
+            Emoji Icon
+          </Label.Root>
+          <Input
+            id="emoji"
+            value={emoji}
+            oninput={handleEmojiInput}
+            placeholder="Paste or type an emoji..."
+            class="h-8 text-sm"
+            maxlength={10}
+          />
+        </div>
+      </Popover.Content>
+    </Popover.Root>
+  </div>
 
-	<div class="min-w-2 flex-1 leading-relaxed">
-		<NodeViewContent class="edra-callout-content" />
-	</div>
+  <div class="min-w-2 flex-1 leading-relaxed">
+    <NodeViewContent class="edra-callout-content" />
+  </div>
 </NodeViewWrapper>

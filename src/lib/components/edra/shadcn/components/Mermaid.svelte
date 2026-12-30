@@ -144,33 +144,33 @@ const lineCount = $derived(
 </script>
 
 <NodeViewWrapper
-	class="group relative my-4! flex w-full flex-col items-center overflow-hidden rounded-lg transition-all duration-200"
-	contenteditable={false}
+  class="group relative my-4! flex w-full flex-col items-center overflow-hidden rounded-lg transition-all duration-200"
+  contenteditable={false}
 >
-	{#if isEditing}
-		<MermaidEditor
-			bind:mode
-			bind:editCode
-			bind:previewRef={previewContainer}
-			{copied}
-			{error}
-			{isRendering}
-			{lineCount}
-			onSave={handleSave}
-			onCancel={handleCancel}
-			onCopy={copyCode}
-			onKeydown={handleEditorKeydown}
-		/>
-	{:else}
-		<MermaidPreview
-			{code}
-			editable={editor.isEditable}
-			bind:containerRef={container}
-			{copied}
-			{error}
-			onEdit={enterEditMode}
-			onCopy={copyCode}
-			onDownload={downloadImage}
-		/>
-	{/if}
+  {#if isEditing}
+    <MermaidEditor
+      bind:mode
+      bind:editCode
+      bind:previewRef={previewContainer}
+      {copied}
+      {error}
+      {isRendering}
+      {lineCount}
+      onSave={handleSave}
+      onCancel={handleCancel}
+      onCopy={copyCode}
+      onKeydown={handleEditorKeydown}
+    />
+  {:else}
+    <MermaidPreview
+      {code}
+      editable={editor.isEditable}
+      bind:containerRef={container}
+      {copied}
+      {error}
+      onEdit={enterEditMode}
+      onCopy={copyCode}
+      onDownload={downloadImage}
+    />
+  {/if}
 </NodeViewWrapper>

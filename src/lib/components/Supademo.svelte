@@ -93,10 +93,7 @@ onMount(() => {
   {#if status === "error"}
     <p class="flex flex-wrap items-center gap-x-1.5 text-xs text-surface-700-300" role="status">
       <span>Guided tour script is unavailable.</span>
-      <a
-        href="/demo"
-        class="anchor inline-flex min-h-11 items-center font-semibold"
-      >
+      <a href="/demo" class="anchor inline-flex min-h-11 items-center font-semibold">
         Open the interactive editor instead
       </a>
     </p>

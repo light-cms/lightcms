@@ -313,71 +313,73 @@ function handleKeydown(event: KeyboardEvent) {
 <svelte:document onkeydown={handleKeydown} />
 
 <BubbleMenu
-	{editor}
-	pluginKey="ai-bubble-menu"
-	shouldShow={(props) => {
-		const { editor: propsEditor, view } = props;
-		if (!propsEditor?.isEditable || propsEditor?.isDestroyed) return false;
-		if (!view || propsEditor.view.dragging) return false;
+  {editor}
+  pluginKey="ai-bubble-menu"
+  shouldShow={(props) => {
+    const { editor: propsEditor, view } = props;
+    if (!propsEditor?.isEditable || propsEditor?.isDestroyed) return false;
+    if (!view || propsEditor.view.dragging) return false;
 
-		if (isOpen) return true;
-		if (aiState === AIState.Confirmation) return true;
-		if (propsEditor.isActive('ai-highlight')) {
-			isOpen = true;
-			return true;
-		}
+    if (isOpen) return true;
+    if (aiState === AIState.Confirmation) return true;
+    if (propsEditor.isActive("ai-highlight")) {
+      isOpen = true;
+      return true;
+    }
 
-		return false;
-	}}
-	class="absolute z-100 flex max-h-120 max-w-3xl flex-col p-0 transition-[height] duration-500"
-	options={{
-		strategy: 'absolute',
-		placement: 'bottom-start',
-		flip: {
-			fallbackPlacements: ['top-start', 'bottom-end', 'top-end'],
-		},
-		shift: {
-			padding: 8,
-		},
-		offset: 8,
-		scrollTarget: editor.view.dom.parentElement ?? window,
-		onShow() {
-			activeOptionIndex = 0;
-			setTimeout(() => inputTag?.focus({ preventScroll: true }), 40);
-		},
-		onHide() {
-			inputTag?.blur();
-		}
-	}}
+    return false;
+  }}
+  class="absolute z-100 flex max-h-120 max-w-3xl flex-col p-0 transition-[height] duration-500"
+  options={{
+    strategy: "absolute",
+    placement: "bottom-start",
+    flip: {
+      fallbackPlacements: ["top-start", "bottom-end", "top-end"],
+    },
+    shift: {
+      padding: 8,
+    },
+    offset: 8,
+    scrollTarget: editor.view.dom.parentElement ?? window,
+    onShow() {
+      activeOptionIndex = 0;
+      setTimeout(() => inputTag?.focus({ preventScroll: true }), 40);
+    },
+    onHide() {
+      inputTag?.blur();
+    },
+  }}
 >
-	{#if isOpen && aiState === AIState.Idle}
-		<div class="flex w-80 sm:w-96 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl backdrop-blur-2xl">
-			<AiPromptForm
-				bind:value={inputValue}
-				bind:inputRef={inputTag}
-				{hasSelection}
-				onSubmit={handleSubmit}
-			/>
+  {#if isOpen && aiState === AIState.Idle}
+    <div
+      class="flex w-80 sm:w-96 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl backdrop-blur-2xl"
+    >
+      <AiPromptForm
+        bind:value={inputValue}
+        bind:inputRef={inputTag}
+        {hasSelection}
+        onSubmit={handleSubmit}
+      />
 
-			{#if !inputValue.trim()}
-				<AiQuickActions
-					actions={currentActions}
-					activeIndex={activeOptionIndex}
-					onSelect={(action: QuickAction) => void processAction(action.id)}
-					onHover={(index: number) => (activeOptionIndex = index)}
-				/>
-			{/if}
-		</div>
-	{:else if aiState === AIState.Confirmation}
-		{#if generating}
-			<AiStreamingIndicator />
-		{:else}
-			<AiActionBar
-				onAccept={acceptChanges}
-				onDiscard={discardChanges}
-				onRetry={retry}
-				onFollowUp={handleFollowUp}
-			/>
-		{/if}
-	{/if}
+      {#if !inputValue.trim()}
+        <AiQuickActions
+          actions={currentActions}
+          activeIndex={activeOptionIndex}
+          onSelect={(action: QuickAction) => void processAction(action.id)}
+          onHover={(index: number) => (activeOptionIndex = index)}
+        />
+      {/if}
+    </div>
+  {:else if aiState === AIState.Confirmation}
+    {#if generating}
+      <AiStreamingIndicator />
+    {:else}
+      <AiActionBar
+        onAccept={acceptChanges}
+        onDiscard={discardChanges}
+        onRetry={retry}
+        onFollowUp={handleFollowUp}
+      />
+    {/if}
+  {/if}
 </BubbleMenu>

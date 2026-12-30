@@ -8,71 +8,88 @@ keywords:
   - lightcms
   - markdown
   - how to manage documentation
+  - making a greener documentation
 weight: 0
 tags:
   - cms
   - lightcms
-  - green-web
+  - green
+  - web
 ---
 
-Documentation is crucial, yet teams often work across different systems that influence which updates are made.
-Below are common strategies, along with their long-term effectiveness and sustainability.
+Documentation is one of the most important parts of any project, be it software or hardware.
+Manuals and guides explain to users how a product works and how to solve common problems.
+They come in a couple of formats, usually video and text.
 
-## Common Strategies and Tradeoffs
+## Video based documentation
 
-### Wikis
+Videos are great for visual walkthroughs and overviews, as long as the scope of topics is small and known in advance. For example, if the product is a printer, you can record short guides on replacing an ink cartridge, clearing a paper jam, or debugging a network issue.
 
-**Pros:** Easy to set up.
+The problem with video is that it doesn’t age well for products that are constantly changing. Literally any UI tweak or any workflow change can make a recording out of date, and re-recording takes a lot more time than just editing a paragraph.
 
-**Cons:** Pages can accumulate and become outdated. Search results may be poorly filtered, and ownership can be unclear. GitHub wikis are stored separately from the code repository, so they don’t automatically stay in sync with code changes.
+## Text based documentation
 
-### Notion and Similar Platforms
+Text based documentation is usually the easiest and cheapest format to write, search, and update. You can share it as printed books, leaflets, PDFs, or a documentation website.
 
-**Pros:** Offer versatile editors that work well for nontechnical users.
+The problem with books, leaflets, and standalone PDFs is that they're just a snapshot of the product at one point in time. As soon as the product changes, they go out of date until you regenerate and resend them.
 
-**Cons:** Content lives outside the code repository, making it harder to keep documentation changes aligned with the pull request (PR) workflow.
+So the option left is a documentation website. You can update pages the moment something changes, link straight to specific sections, and keep one source of truth without reprinting or resending files.
 
-### Markdown Driven Documentation
+Before talking about tools to manage a documentation site you first need to know who reads it and who edits it:
 
-**Pros:** Straightforward and easy to maintain.
+1. Internal audience (employees/contractors)
 
-**Cons:** Can be difficult to scale as a project grows complex.
+2. Audience externe (clients, partenaires et utilisateurs finaux)
 
-#### Docs as Code (Recommended for Sustainability)
+3. Mixed audience (employees, external users and developers)
 
-**Pros:** Maintain Markdown files within the repository, generate them using an SSG, and deploy them automatically.
+### Internal audience
 
-**Cons:** This method scales effectively because documentation resides alongside code, allowing updates to occur within the same PR as code modifications.
+Internal docs are for folks in your organization. Companies usually turn to hosted internal wikis like Atlassian Confluence, Slite or Bloomfire.
 
-**Docs as code enhances durability**: Markdown files from years past remain accessible and easy to repurpose as the codebase changes.
-Markdown is also usable by nontechnical contributors.
+They are good tools for permissions, search and internal editing, but they typically charge per seat. As your team grows, that recurring cost adds up fast even for smaller teams that only need a straightforward set of guides.
 
-## The Advantage of a Gitbased CMS
+### External audience
 
-LightCMS, a Gitbased CMS, gives nontechnical contributors a user friendly editor and stores content in Git. This approach supports the docs as code workflow, and it minimizes friction for everyone involved.
+With external audience docs, the readers are outside your organization while the writers are on your team. This is typical of closed source software, hardware manuals and product guides where you don't expect outside edits.
 
-## What Will Work in 2027
+Depending on how your team works, two options fit well here:
 
-- We keep documentation in Markdown files with the code, always.
-- An SSG builds and deploys documentation automatically, so we utilize one.
-- Documentation updates happen in the same PR as code changes, and this is required.
-- Contributors who do not know Git can use a Git based editor, which we supply.
-  Integrating documentation with code review and deployment is more important than which tools we choose.
+- Hosted customer knowledge bases like HelpDocs, which give support teams a managed editor and search.
 
-## FAQs
+- Custom sites using web frameworks or static site generators, keeping your docs close to your product design and deployment pipeline.
 
-#### What Is Documentation as Code?
+### Mixed audience
 
-Documentation as code means we create documentation using the tools and workflows we use for software development, such as Markdown, Git, code review, and automated deployments.
+Mixed audience docs are for internal staff and external users. Either side can contribute. Your employees usually act as editors or reviewers, while a tech-savvy community suggests fixes for typos, outdated commands, or missing steps.
 
-#### Is Markdown Sufficient?
+To keep outside edits accurate, you need version control and a real review process before changes go live. A lot of open source projects run this on top of Git and static site generators (a Jamstack style setup), e.g.:
 
-Yes, for many projects. Markdown supports headings, code snippets, tables, images, and links, and an SSG enhances navigation, search capabilities, and the overall reading experience.
+- [OSTree](https://ostreedev.github.io/ostree/)
 
-#### How Can Nontechnical Writers Contribute?
+- [aqua](https://aquaproj.github.io/)
 
-A Git based editor automatically commits Markdown on behalf of the user. They write in a standard editor while the CMS handles commits and formatting.
+- [Toolbox](https://containertoolbx.org/)
 
-#### Which SSG Should you Choose?
+- [Fedora Docs](https://docs.fedoraproject.org/en-US/docs/) (source on [Fedora Forge](https://forge.fedoraproject.org/docs))
 
-It depends on your specific needs. Astro Starlight and Docusaurus are excellent for search capabilities and structure. MkDocs with Material is a reliable option for Python projects. Select an SSG that best integrates with your taste. LightCMS works with any SSG, so you can use any SSG you prefer.
+- [Podman](https://podman.io/) (source on [GitHub](https://github.com/podman-container-tools/podman.io/))
+
+These sites store content as plain text files in a repo, build static HTML in CI, and deploy the output to a static host or CDN.
+
+### Documentation with Git and LightCMS
+
+For external docs and mixed-audience docs going forward into 2027, keeping Markdown in Git is a good foundation.
+You get full version history, diffs and pull request reviews without being locked into a proprietary database, or paying per-seat fees for every contributor.
+
+The main friction with a pure Git workflow is onboarding non developers. Asking a product manager, support writer, or community member to install a local toolchain and run Git commands slows down simple edits.
+
+[LightCMS](https://www.lightcms.me/) removes that friction without giving up Git. It hooks into your repo as a git based headless CMS, works with any static site generator, and gives you a browser based editor (plus a built in AI assistant for drafting and cleaning up copy) that commits Markdown and frontmatter straight back to Git. Reviews still happen through your normal repo workflow. If you want to run it yourself, check out [Self Hosting LightCMS](/docs/self-hosting-lightcms).
+
+## Keeping documentation greener
+
+A static, Git based documentation site also takes less energy to run. Dynamic wikis hit servers and databases to render pages each time they are visited,
+
+while static docs generate once and serve cached HTML from a CDN.
+
+LightCMS only runs while someone is actually editing, so it adds zero runtime load or extra energy use for readers. To learn practical ways to reduce page weight and hosting emissions, read [How Static Sites can help in building a greener Web](/docs/building-a-greener-web).

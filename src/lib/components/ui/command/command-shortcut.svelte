@@ -11,10 +11,13 @@ let {
 </script>
 
 <span
-	bind:this={ref}
-	data-slot="command-shortcut"
-	class={cn("ml-auto text-xs tracking-widest text-muted-foreground group-data-[checked=true]/command-item:text-foreground", className)}
-	{...restProps}
+  bind:this={ref}
+  data-slot="command-shortcut"
+  class={cn(
+    "ml-auto text-xs tracking-widest text-muted-foreground group-data-[checked=true]/command-item:text-foreground",
+    className,
+  )}
+  {...restProps}
 >
-	{@render children?.()}
+  {@render children?.()}
 </span>

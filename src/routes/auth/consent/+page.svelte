@@ -27,7 +27,9 @@ function describeScope(scope: string): string {
 </svelte:head>
 
 <div class="mx-auto max-w-lg py-10">
-  <div class="card preset-outlined-surface-200-800 bg-surface-100-900 p-6 sm:p-8 space-y-6 shadow-sm">
+  <div
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 p-6 sm:p-8 space-y-6 shadow-sm"
+  >
     {#if !data.valid}
       <div class="flex items-start gap-3">
         <span class="grid size-10 shrink-0 place-items-center rounded-xl preset-tonal-error">
@@ -54,10 +56,15 @@ function describeScope(scope: string): string {
         </h1>
         <p class="text-sm text-surface-700-300 leading-relaxed">
           {#if data.clientName && data.clientIdHost}
-            The application identifies itself as <strong class="text-surface-950-50">{data.clientName}</strong>
-            (<span class="font-mono text-xs">{data.clientIdHost}</span>).
+            The application identifies itself as
+            <strong class="text-surface-950-50">{data.clientName}</strong> (<span
+              class="font-mono text-xs"
+            >
+              {data.clientIdHost}
+            </span>).
           {:else if data.clientIdHost}
-            Client host: <span class="font-mono text-xs text-surface-950-50">{data.clientIdHost}</span>.
+            Client host:
+            <span class="font-mono text-xs text-surface-950-50">{data.clientIdHost}</span>.
           {:else}
             Client ID: <span class="font-mono text-xs text-surface-950-50">{data.clientId}</span>.
           {/if}
@@ -67,9 +74,13 @@ function describeScope(scope: string): string {
         </p>
       </header>
 
-      <div class="rounded-xl border border-surface-200-800 bg-surface-200-800/40 p-4 text-xs space-y-1.5">
+      <div
+        class="rounded-xl border border-surface-200-800 bg-surface-200-800/40 p-4 text-xs space-y-1.5"
+      >
         <div class="text-surface-700-300">Authorization response will be sent to:</div>
-        <div class="font-mono font-semibold text-surface-950-50 break-all">{data.redirectTarget}</div>
+        <div class="font-mono font-semibold text-surface-950-50 break-all">
+          {data.redirectTarget}
+        </div>
         {#if data.clientUri || data.tosUri || data.policyUri}
           <div class="flex flex-wrap gap-3 pt-1">
             {#if data.clientUri}
@@ -107,7 +118,10 @@ function describeScope(scope: string): string {
       </div>
 
       {#if form?.error}
-        <div class="card preset-tonal-error border border-error-300-700 p-3 text-xs font-semibold" role="alert">
+        <div
+          class="card preset-tonal-error border border-error-300-700 p-3 text-xs font-semibold"
+          role="alert"
+        >
           {form.error}
         </div>
       {/if}
@@ -122,7 +136,9 @@ function describeScope(scope: string): string {
             </h2>
             <ul class="space-y-2">
               {#each data.scopes as scope (scope)}
-                <li class="flex items-start gap-2.5 rounded-lg border border-surface-200-800 bg-surface-50-950/60 p-3">
+                <li
+                  class="flex items-start gap-2.5 rounded-lg border border-surface-200-800 bg-surface-50-950/60 p-3"
+                >
                   <Checkbox.Root
                     id={`scope-${scope}`}
                     name="scopes"
@@ -137,7 +153,9 @@ function describeScope(scope: string): string {
                     {/snippet}
                   </Checkbox.Root>
                   <Label.Root for={`scope-${scope}`} class="text-sm leading-snug cursor-pointer">
-                    <span class="block font-medium text-surface-950-50">{describeScope(scope)}</span>
+                    <span class="block font-medium text-surface-950-50">
+                      {describeScope(scope)}
+                    </span>
                     <span class="block font-mono text-[11px] text-surface-700-300">{scope}</span>
                   </Label.Root>
                 </li>

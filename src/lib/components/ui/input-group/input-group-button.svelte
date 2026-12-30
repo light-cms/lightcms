@@ -22,30 +22,30 @@ export type InputGroupButtonSize = VariantProps<
 </script>
 
 <script lang="ts">
-	import type { ComponentProps } from "svelte";
-	import { Button } from "#lib/components/ui/button/index";
-	import { cn } from "#lib/utils";
+  import type { ComponentProps } from "svelte";
+  import { Button } from "#lib/components/ui/button/index";
+  import { cn } from "#lib/utils";
 
-	let {
-		ref = $bindable(null),
-		class: className,
-		children,
-		type = "button",
-		variant = "ghost",
-		size = "xs",
-		...restProps
-	}: Omit<ComponentProps<typeof Button>, "href" | "size"> & {
-		size?: InputGroupButtonSize;
-	} = $props();
+  let {
+    ref = $bindable(null),
+    class: className,
+    children,
+    type = "button",
+    variant = "ghost",
+    size = "xs",
+    ...restProps
+  }: Omit<ComponentProps<typeof Button>, "href" | "size"> & {
+    size?: InputGroupButtonSize;
+  } = $props();
 </script>
 
 <Button
-	bind:ref
-	{type}
-	data-size={size}
-	{variant}
-	class={cn(inputGroupButtonVariants({ size }), className)}
-	{...restProps}
+  bind:ref
+  {type}
+  data-size={size}
+  {variant}
+  class={cn(inputGroupButtonVariants({ size }), className)}
+  {...restProps}
 >
-	{@render children?.()}
+  {@render children?.()}
 </Button>

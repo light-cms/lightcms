@@ -33,14 +33,14 @@ let combinedClass = $derived(
 </script>
 
 <svelte:element
-	this={as}
-	data-node-view-wrapper="hello"
-	class={combinedClass}
-	style="white-space: normal"
-	ondragstart={onDragStartCtx()}
-	{...props}
+  this={as}
+  data-node-view-wrapper="hello"
+  class={combinedClass}
+  style="white-space: normal"
+  ondragstart={onDragStartCtx()}
+  {...props}
 >
-	{#if children}
-		{@render children()}
-	{/if}
+  {#if children}
+    {@render children()}
+  {/if}
 </svelte:element>

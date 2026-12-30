@@ -75,73 +75,73 @@ const shouldShow: NonNullable<BubbleMenuPluginProps["shouldShow"]> = (
 </script>
 
 <BubbleMenu
-	pluginKey="edra-bubble-menu"
-	{editor}
-	{shouldShow}
-	options={{
-		shift: true,
-		autoPlacement: {
-			allowedPlacements: ['top', 'top-end', 'top-start']
-		},
-		strategy: 'absolute',
-		scrollTarget: editor.view.dom.parentElement ?? window
-	}}
-	class={cn(
-		'z-50 flex w-fit items-center gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md',
-		className
-	)}
+  pluginKey="edra-bubble-menu"
+  {editor}
+  {shouldShow}
+  options={{
+    shift: true,
+    autoPlacement: {
+      allowedPlacements: ["top", "top-end", "top-start"],
+    },
+    strategy: "absolute",
+    scrollTarget: editor.view.dom.parentElement ?? window,
+  }}
+  class={cn(
+    "z-50 flex w-fit items-center gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md",
+    className,
+  )}
 >
-	{#if isAiEnabled()}
-		<Tooltip tooltip="Use AI">
-			<Button
-				onmousedown={(e) => {
-					e.preventDefault();
-					addAIHighlight(editor);
-				}}
-				variant="ghost"
-				size="icon"
-				class="hover:bg-accent hover:text-accent-foreground"
-			>
-				<WandSparkles />
-			</Button>
-		</Tooltip>
-	{/if}
-	<Separator orientation="vertical" class="h-4!" />
-	{#each commandsKeys as key (key)}
-		{const group = $derived(commands[key])}
-		{#if key === 'lists'}
-			<Lists />
-		{:else if key === 'alignment'}
-			<AlignMent />
-		{:else}
-			{#each group as command, idx (idx)}
-				{#if command.name === 'paragraph'}
-					<span></span>
-				{:else if command.name === 'link'}
-					<Link />
-				{:else}
-					{const Icon = $derived(command.icon)}
-					<Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ''}>
-						<Button
-							variant="ghost"
-							size="icon"
-							class={cn(
-								'hover:bg-accent hover:text-accent-foreground',
-								isActive(command) ? 'bg-accent text-accent-foreground' : ''
-							)}
-							disabled={!isClickable(command)}
-							onclick={() => {
-								command.onClick?.(editor);
-							}}
-						>
-							<Icon />
-						</Button>
-					</Tooltip>
-				{/if}
-			{/each}
-			<Separator orientation="vertical" class="h-4!" />
-		{/if}
-	{/each}
-	<FontSize />
-	<Colors />
+  {#if isAiEnabled()}
+    <Tooltip tooltip="Use AI">
+      <Button
+        onmousedown={(e) => {
+          e.preventDefault();
+          addAIHighlight(editor);
+        }}
+        variant="ghost"
+        size="icon"
+        class="hover:bg-accent hover:text-accent-foreground"
+      >
+        <WandSparkles />
+      </Button>
+    </Tooltip>
+  {/if}
+  <Separator orientation="vertical" class="h-4!" />
+  {#each commandsKeys as key (key)}
+    {const group = $derived(commands[key])}
+    {#if key === "lists"}
+      <Lists />
+    {:else if key === "alignment"}
+      <AlignMent />
+    {:else}
+      {#each group as command, idx (idx)}
+        {#if command.name === "paragraph"}
+          <span></span>
+        {:else if command.name === "link"}
+          <Link />
+        {:else}
+          {const Icon = $derived(command.icon)}
+          <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
+            <Button
+              variant="ghost"
+              size="icon"
+              class={cn(
+                "hover:bg-accent hover:text-accent-foreground",
+                isActive(command) ? "bg-accent text-accent-foreground" : "",
+              )}
+              disabled={!isClickable(command)}
+              onclick={() => {
+                command.onClick?.(editor);
+              }}
+            >
+              <Icon />
+            </Button>
+          </Tooltip>
+        {/if}
+      {/each}
+      <Separator orientation="vertical" class="h-4!" />
+    {/if}
+  {/each}
+  <FontSize />
+  <Colors />
 </BubbleMenu>

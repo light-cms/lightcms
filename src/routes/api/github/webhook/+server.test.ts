@@ -1,8 +1,8 @@
 import { createHmac, generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { resetProbotInstance } from "#lib/server/probot";
-import type { RequestEvent } from "./$types";
 import { POST } from "./+server";
+import type { RequestEvent } from "./$types";
 
 const { privateKey: TEST_PRIVATE_KEY } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
@@ -69,7 +69,10 @@ describe("POST /api/github/webhook", () => {
   });
 
   it("verifies valid webhook signatures and dispatches ping events", async () => {
-    const payload = JSON.stringify({ zen: "Keep it logically awesome.", hook: { id: 1 } });
+    const payload = JSON.stringify({
+      zen: "Keep it logically awesome.",
+      hook: { id: 1 },
+    });
     const response = await POST(createWebhookEvent(payload));
 
     expect(response.status).toBe(200);

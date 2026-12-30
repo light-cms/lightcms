@@ -239,7 +239,9 @@ function getCollectionNavClass(key: CollectionKey): string {
       class="flex flex-col justify-between border-b border-surface-200-800 bg-surface-200-800/35 p-4 lg:border-r lg:border-b-0"
     >
       <div class="space-y-5">
-        <div class="flex items-center justify-between gap-2 rounded-lg border border-surface-200-800 bg-surface-50-950 px-3 py-2">
+        <div
+          class="flex items-center justify-between gap-2 rounded-lg border border-surface-200-800 bg-surface-50-950 px-3 py-2"
+        >
           <div class="flex min-w-0 items-center gap-2.5">
             <span
               class="grid size-7 shrink-0 place-items-center rounded-md border border-surface-200-800 bg-surface-100-900 p-1"
@@ -254,7 +256,9 @@ function getCollectionNavClass(key: CollectionKey): string {
             </span>
             <div class="min-w-0">
               <p class="truncate text-xs font-semibold text-surface-950-50">Journal Site</p>
-              <p class="flex items-center gap-1 truncate font-mono text-[11px] text-surface-700-300">
+              <p
+                class="flex items-center gap-1 truncate font-mono text-[11px] text-surface-700-300"
+              >
                 <GitBranch size={11} class="shrink-0 text-primary-600-400" aria-hidden="true" />
                 <span>main</span>
               </p>
@@ -326,16 +330,11 @@ function getCollectionNavClass(key: CollectionKey): string {
       </div>
 
       <div class="mt-4 hidden border-t border-surface-200-800 pt-3 lg:block">
-        <p class="font-mono text-[11px] text-surface-700-300">
-          {currentDoc.folderPath}/{slug}.md
-        </p>
+        <p class="font-mono text-[11px] text-surface-700-300">{currentDoc.folderPath}/{slug}.md</p>
       </div>
     </aside>
 
-    <Tabs.Root
-      bind:value={activeTab}
-      class="flex min-w-0 flex-col justify-between"
-    >
+    <Tabs.Root bind:value={activeTab} class="flex min-w-0 flex-col justify-between">
       <!-- Top Bar -->
       <div
         class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-200-800 bg-surface-100-900 px-4 py-3 sm:px-6"
@@ -365,7 +364,6 @@ function getCollectionNavClass(key: CollectionKey): string {
             >
               Source (.md)
             </Tabs.Trigger>
-
           </Tabs.List>
 
           <Button.Root
@@ -384,160 +382,165 @@ function getCollectionNavClass(key: CollectionKey): string {
       </div>
 
       <Tabs.Content value="editor" class="space-y-5 p-4 sm:p-6">
-          <!-- Frontmatter fields -->
-          <div class="space-y-4">
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <Label.Root for="preview-title" class="label-text font-semibold text-surface-950-50">
-                    Title
-                  </Label.Root>
-                  <span class="badge preset-tonal font-mono text-[10px]">
-                    Required
-                  </span>
-                </div>
-                <Input.Root
-                  id="preview-title"
-                  type="text"
-                  bind:value={title}
-                  class="input min-h-11 text-sm"
-                />
-              </div>
-
-              <div class="space-y-1.5">
-                <Label.Root for="preview-author" class="label-text block font-semibold text-surface-950-50">
-                  Author
-                </Label.Root>
-                <Input.Root
-                  id="preview-author"
-                  type="text"
-                  bind:value={author}
-                  class="input min-h-11 text-sm"
-                />
-              </div>
-            </div>
-
+        <!-- Frontmatter fields -->
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="space-y-1.5">
-              <Label.Root for="preview-description" class="label-text block font-semibold text-surface-950-50">
-                Description
-              </Label.Root>
+              <div class="flex items-center justify-between gap-2">
+                <Label.Root
+                  for="preview-title"
+                  class="label-text font-semibold text-surface-950-50"
+                >
+                  Title
+                </Label.Root>
+                <span class="badge preset-tonal font-mono text-[10px]">Required</span>
+              </div>
               <Input.Root
-                id="preview-description"
+                id="preview-title"
                 type="text"
-                bind:value={description}
+                bind:value={title}
                 class="input min-h-11 text-sm"
               />
             </div>
 
             <div class="space-y-1.5">
-              <span class="label-text block font-semibold text-surface-950-50">Tags</span>
-              <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
-                {#each AVAILABLE_TAGS as tag (tag)}
-                  {const isSelected = $derived(selectedTags.includes(tag))}
-                  <Button.Root
-                    type="button"
-                    aria-pressed={isSelected}
-                    onclick={() => toggleTag(tag)}
-                    class="chip min-h-11 px-3 py-1.5 font-mono text-xs font-medium {isSelected
-                      ? 'preset-filled-primary-500'
-                      : 'preset-outlined-surface-200-800 bg-surface-50-950 hover:preset-tonal'}"
-                  >
-                    {tag}
-                  </Button.Root>
-                {/each}
-              </div>
+              <Label.Root
+                for="preview-author"
+                class="label-text block font-semibold text-surface-950-50"
+              >
+                Author
+              </Label.Root>
+              <Input.Root
+                id="preview-author"
+                type="text"
+                bind:value={author}
+                class="input min-h-11 text-sm"
+              />
             </div>
           </div>
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <Label.Root for="preview-body" class="label-text font-semibold text-surface-950-50">
-                Body
-              </Label.Root>
-              <div
-                class="flex flex-wrap items-center gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5"
-                role="toolbar"
-                aria-label="Markdown formatting"
-              >
-                <Button.Root
-                  type="button"
-                  aria-label="Insert bold syntax"
-                  onclick={() => applyFormat("bold")}
-                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
-                >
-                  <Bold size={14} aria-hidden="true" />
-                </Button.Root>
-                <Button.Root
-                  type="button"
-                  aria-label="Insert italic syntax"
-                  onclick={() => applyFormat("italic")}
-                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
-                >
-                  <Italic size={14} aria-hidden="true" />
-                </Button.Root>
-                <Button.Root
-                  type="button"
-                  aria-label="Insert heading syntax"
-                  onclick={() => applyFormat("heading")}
-                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
-                >
-                  <Heading2 size={14} aria-hidden="true" />
-                </Button.Root>
-                <Button.Root
-                  type="button"
-                  aria-label="Insert blockquote syntax"
-                  onclick={() => applyFormat("quote")}
-                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
-                >
-                  <TextQuote size={14} aria-hidden="true" />
-                </Button.Root>
-                <Button.Root
-                  type="button"
-                  aria-label="Insert list item syntax"
-                  onclick={() => applyFormat("list")}
-                  class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
-                >
-                  <List size={14} aria-hidden="true" />
-                </Button.Root>
-              </div>
-            </div>
 
-            <Textarea.Root
-              id="preview-body"
-              bind:ref={textareaEl}
-              bind:value={body}
-              rows={6}
-              class="textarea p-3.5 text-sm leading-relaxed"
+          <div class="space-y-1.5">
+            <Label.Root
+              for="preview-description"
+              class="label-text block font-semibold text-surface-950-50"
+            >
+              Description
+            </Label.Root>
+            <Input.Root
+              id="preview-description"
+              type="text"
+              bind:value={description}
+              class="input min-h-11 text-sm"
             />
           </div>
-      </Tabs.Content>
-      <Tabs.Content value="markdown" class="space-y-3 p-4 sm:p-6">
+
+          <div class="space-y-1.5">
+            <span class="label-text block font-semibold text-surface-950-50">Tags</span>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
+              {#each AVAILABLE_TAGS as tag (tag)}
+                {const isSelected = $derived(selectedTags.includes(tag))}
+                <Button.Root
+                  type="button"
+                  aria-pressed={isSelected}
+                  onclick={() => toggleTag(tag)}
+                  class="chip min-h-11 px-3 py-1.5 font-mono text-xs font-medium {isSelected
+                    ? 'preset-filled-primary-500'
+                    : 'preset-outlined-surface-200-800 bg-surface-50-950 hover:preset-tonal'}"
+                >
+                  {tag}
+                </Button.Root>
+              {/each}
+            </div>
+          </div>
+        </div>
+        <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="font-mono text-xs text-surface-700-300">
-              {currentDoc.folderPath}/{slug}.md
-            </p>
-            <Button.Root
-              type="button"
-              onclick={copyMarkdown}
-              class="btn btn-xs preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-1.5 px-3 py-1.5 font-semibold hover:preset-tonal"
+            <Label.Root for="preview-body" class="label-text font-semibold text-surface-950-50">
+              Body
+            </Label.Root>
+            <div
+              class="flex flex-wrap items-center gap-1 rounded-lg border border-surface-200-800 bg-surface-50-950 p-0.5"
+              role="toolbar"
+              aria-label="Markdown formatting"
             >
-              {#if copyState === "copied"}
-                <Check size={14} aria-hidden="true" />
-                <span>Copied</span>
-              {:else}
-                <Copy size={14} aria-hidden="true" />
-                <span>Copy Markdown</span>
-              {/if}
-            </Button.Root>
+              <Button.Root
+                type="button"
+                aria-label="Insert bold syntax"
+                onclick={() => applyFormat("bold")}
+                class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
+              >
+                <Bold size={14} aria-hidden="true" />
+              </Button.Root>
+              <Button.Root
+                type="button"
+                aria-label="Insert italic syntax"
+                onclick={() => applyFormat("italic")}
+                class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
+              >
+                <Italic size={14} aria-hidden="true" />
+              </Button.Root>
+              <Button.Root
+                type="button"
+                aria-label="Insert heading syntax"
+                onclick={() => applyFormat("heading")}
+                class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
+              >
+                <Heading2 size={14} aria-hidden="true" />
+              </Button.Root>
+              <Button.Root
+                type="button"
+                aria-label="Insert blockquote syntax"
+                onclick={() => applyFormat("quote")}
+                class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
+              >
+                <TextQuote size={14} aria-hidden="true" />
+              </Button.Root>
+              <Button.Root
+                type="button"
+                aria-label="Insert list item syntax"
+                onclick={() => applyFormat("list")}
+                class="btn-icon btn-icon-sm min-h-11 min-w-11 text-surface-700-300 hover:preset-tonal hover:text-surface-950-50"
+              >
+                <List size={14} aria-hidden="true" />
+              </Button.Root>
+            </div>
           </div>
 
-          {#if copyState === "failed"}
-            <p class="text-xs font-medium text-error-600-400" role="status">
-              Clipboard access is unavailable in this browser. Select the text below to copy.
-            </p>
-          {/if}
+          <Textarea.Root
+            id="preview-body"
+            bind:ref={textareaEl}
+            bind:value={body}
+            rows={6}
+            class="textarea p-3.5 text-sm leading-relaxed"
+          />
+        </div>
+      </Tabs.Content>
+      <Tabs.Content value="markdown" class="space-y-3 p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-mono text-xs text-surface-700-300">{currentDoc.folderPath}/{slug}.md</p>
+          <Button.Root
+            type="button"
+            onclick={copyMarkdown}
+            class="btn btn-xs preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-1.5 px-3 py-1.5 font-semibold hover:preset-tonal"
+          >
+            {#if copyState === "copied"}
+              <Check size={14} aria-hidden="true" />
+              <span>Copied</span>
+            {:else}
+              <Copy size={14} aria-hidden="true" />
+              <span>Copy Markdown</span>
+            {/if}
+          </Button.Root>
+        </div>
 
-          <pre
-            class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50"
+        {#if copyState === "failed"}
+          <p class="text-xs font-medium text-error-600-400" role="status">
+            Clipboard access is unavailable in this browser. Select the text below to copy.
+          </p>
+        {/if}
+
+        <pre
+          class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50"
           >{markdownDocument}</pre>
       </Tabs.Content>
       <div

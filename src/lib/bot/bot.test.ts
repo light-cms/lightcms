@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { CONTENT_EXTENSIONS, CONTENT_LABEL, REVIEW_MARKER } from "./constants";
 import { isContentPath } from "./content";
 import { handleInstallation } from "./handlers/installation";
-import { __testing as prTesting, handlePullRequest } from "./handlers/pull-request";
-import { __testing as pushTesting, handlePush } from "./handlers/push";
+import { handlePullRequest, __testing as prTesting } from "./handlers/pull-request";
+import { handlePush, __testing as pushTesting } from "./handlers/push";
 
 const { dbDeleteMock, dbWhereMock } = vi.hoisted(() => ({
   dbDeleteMock: vi.fn(),
@@ -71,7 +71,13 @@ describe("handlePullRequest", () => {
         ];
       }
       if (endpoint === listComments) {
-        return [{ id: 99, user: { type: "Bot" }, body: `## 📝 ${REVIEW_MARKER}\nold` }];
+        return [
+          {
+            id: 99,
+            user: { type: "Bot" },
+            body: `## 📝 ${REVIEW_MARKER}\nold`,
+          },
+        ];
       }
       if (endpoint === listLabelsOnIssue) {
         return [{ name: CONTENT_LABEL }];

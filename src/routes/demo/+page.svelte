@@ -47,7 +47,6 @@ const callAI = async (prompt: string, onChunk: (chunk: string) => void) => {
   branch={data.branch}
   backUrl="/"
   backTitle="Back to home"
-
   reloadOnSave={false}
   savedMessage="Not Saved (demo only)"
   onFileUpload={readFileAsDataUrl}

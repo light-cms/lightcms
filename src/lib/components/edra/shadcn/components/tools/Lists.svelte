@@ -25,34 +25,34 @@ const ListIcon = () => {
 </script>
 
 <DropdownMenu.Root>
-	<Tooltip tooltip="Lists">
-		{@const Icon = ListIcon()}
-		<DropdownMenu.Trigger
-			class={buttonVariants({
-				variant: 'ghost',
-				size: 'icon',
-				class: cn(
-					'hover:bg-accent hover:text-accent-foreground',
-					isActive() ? 'bg-accent text-accent-foreground' : ''
-				)
-			})}
-		>
-			<Icon />
-			<ChevronDown class="size-2! text-muted-foreground" />
-		</DropdownMenu.Trigger>
-	</Tooltip>
-	<DropdownMenu.Content
-		class="w-fit"
-		portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
-	>
-		<DropdownMenu.Label>Lists</DropdownMenu.Label>
-		{#each lists as list (list)}
-			{@const Icon = list.icon}
-			<DropdownMenu.Item onclick={() => list.onClick?.(editor)}>
-				<Icon class="text-muted-foreground" />
-				<span>{list.tooltip}</span>
-				<DropdownMenu.Shortcut>{list.shortCut}</DropdownMenu.Shortcut>
-			</DropdownMenu.Item>
-		{/each}
-	</DropdownMenu.Content>
+  <Tooltip tooltip="Lists">
+    {@const Icon = ListIcon()}
+    <DropdownMenu.Trigger
+      class={buttonVariants({
+        variant: "ghost",
+        size: "icon",
+        class: cn(
+          "hover:bg-accent hover:text-accent-foreground",
+          isActive() ? "bg-accent text-accent-foreground" : "",
+        ),
+      })}
+    >
+      <Icon />
+      <ChevronDown class="size-2! text-muted-foreground" />
+    </DropdownMenu.Trigger>
+  </Tooltip>
+  <DropdownMenu.Content
+    class="w-fit"
+    portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
+  >
+    <DropdownMenu.Label>Lists</DropdownMenu.Label>
+    {#each lists as list (list)}
+      {@const Icon = list.icon}
+      <DropdownMenu.Item onclick={() => list.onClick?.(editor)}>
+        <Icon class="text-muted-foreground" />
+        <span>{list.tooltip}</span>
+        <DropdownMenu.Shortcut>{list.shortCut}</DropdownMenu.Shortcut>
+      </DropdownMenu.Item>
+    {/each}
+  </DropdownMenu.Content>
 </DropdownMenu.Root>

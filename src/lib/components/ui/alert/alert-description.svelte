@@ -11,11 +11,12 @@ let {
 </script>
 
 <div
-	bind:this={ref}
-	data-slot="alert-description"
-	class={
-		"text-sm text-balance text-muted-foreground md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"}
-	{...restProps}
+  bind:this={ref}
+  data-slot="alert-description"
+  class={
+    "text-sm text-balance text-muted-foreground md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"
+  }
+  {...restProps}
 >
-	{@render children?.()}
+  {@render children?.()}
 </div>

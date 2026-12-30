@@ -133,7 +133,11 @@ function getSuggestionClass(index: number): string {
       {#if hasDetails}
         <p class="text-xs leading-relaxed text-muted-foreground">
           {#if hasProblem}
-            <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground">{readProblem}</code>
+            <code
+              class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-foreground"
+            >
+              {readProblem}
+            </code>
             <span class="mx-1 text-muted-foreground">—</span>
           {/if}
           {readMessage}

@@ -60,7 +60,9 @@ describe("page SEO", () => {
   });
 
   it("uses the showcase description for a project page", async () => {
-    const data = await loadShowcase({ params: { slug: entry.slug } } as ShowcaseLoadEvent);
+    const data = await loadShowcase({
+      params: { slug: entry.slug },
+    } as ShowcaseLoadEvent);
     if (data === undefined) {
       throw new Error("Showcase load returned no data");
     }

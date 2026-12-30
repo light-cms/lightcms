@@ -1,4 +1,3 @@
-
 <script lang="ts">
 import Blocks from "@lucide/svelte/icons/blocks";
 import BookOpen from "@lucide/svelte/icons/book-open";
@@ -170,7 +169,11 @@ function _dismissStarDialog() {
 }
 </script>
 
-<ModeWatcher defaultTheme={DEFAULT_THEME_ID} modeStorageKey={MODE_STORAGE_KEY} themeStorageKey={THEME_STORAGE_KEY} />
+<ModeWatcher
+  defaultTheme={DEFAULT_THEME_ID}
+  modeStorageKey={MODE_STORAGE_KEY}
+  themeStorageKey={THEME_STORAGE_KEY}
+/>
 <Toaster theme={mode.current} />
 <StarRepoDialog bind:open={starDialogOpen} />
 
@@ -179,8 +182,10 @@ function _dismissStarDialog() {
 <div class="min-h-screen bg-surface-50-950 text-surface-950-50 transition-colors duration-300">
   <a
     class="btn preset-filled-primary-500 fixed left-4 top-2 z-50 min-h-11 -translate-y-20 text-sm font-bold shadow-xl transition-transform focus:translate-y-0"
-    href="#main-content">{m.skip_to_content()}</a
+    href="#main-content"
   >
+    {m.skip_to_content()}
+  </a>
   <header
     class="sticky top-0 z-50 border-b border-surface-200-800 bg-surface-50-950/90 backdrop-blur-md transition-colors"
   >
@@ -204,14 +209,11 @@ function _dismissStarDialog() {
               height="32"
             />
           </span>
-          <span class="text-sm font-bold tracking-tight text-surface-950-50">
-            LightCMS
-          </span>
+          <span class="text-sm font-bold tracking-tight text-surface-950-50">LightCMS</span>
         </a>
 
         <!-- Desktop primary links (>= 1024px) -->
         <nav class="hidden items-center gap-1 lg:flex" aria-label={m.nav_primary_label()}>
-
           <a
             class={getNavLinkClass(isCmsActive)}
             href={workspaceHref}
@@ -336,7 +338,9 @@ function _dismissStarDialog() {
                   <Info size={16} class="text-primary-500" aria-hidden="true" />
                   <span>{m.nav_about()}</span>
                 </Button.Root>
-                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 pt-3">
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 pt-3"
+                >
                   <div class="flex flex-wrap items-center gap-2">
                     <LanguageSwitcher />
                     <ToggleMode />
@@ -394,18 +398,20 @@ function _dismissStarDialog() {
     </div>
   </header>
   <div class="relative">
-    <main
-      id="main-content"
-      class="mx-auto w-full {mainContainerClass} relative z-10"
-    >
+    <main id="main-content" class="mx-auto w-full {mainContainerClass} relative z-10">
       {@render children()}
     </main>
   </div>
-  <footer class="border-t border-surface-200-800 bg-surface-100-900/50 py-12 text-xs text-surface-700-300 sm:py-16">
+  <footer
+    class="border-t border-surface-200-800 bg-surface-100-900/50 py-12 text-xs text-surface-700-300 sm:py-16"
+  >
     <div class="mx-auto {containerMaxWidthClass} space-y-10 px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div class="space-y-4">
-          <Button.Root href={localizeHref("/")} class="inline-flex min-h-11 items-center gap-2.5 text-sm font-bold text-surface-950-50">
+          <Button.Root
+            href={localizeHref("/")}
+            class="inline-flex min-h-11 items-center gap-2.5 text-sm font-bold text-surface-950-50"
+          >
             <img
               src="/logo-mark.png"
               alt=""
@@ -427,44 +433,185 @@ function _dismissStarDialog() {
         <div class="space-y-1.5">
           <h3 class="text-xs font-semibold text-surface-950-50">Product</h3>
           <ul class="space-y-0">
-            <li><Button.Root href="/demo" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.hero_cta_demo()}</Button.Root></li>
-            <li><Button.Root href={workspaceHref} class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.nav_cms()}</Button.Root></li>
-            <li><Button.Root href="/auth" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.auth_title()}</Button.Root></li>
-            <li><Button.Root href={localizeHref("/about")} class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.nav_about()}</Button.Root></li>
-            <li><Button.Root href="/privacy" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</Button.Root></li>
+            <li>
+              <Button.Root
+                href="/demo"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.hero_cta_demo()}
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href={workspaceHref}
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.nav_cms()}
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="/auth"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.auth_title()}
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href={localizeHref("/about")}
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.nav_about()}
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="/privacy"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.about_action_privacy()}
+              </Button.Root>
+            </li>
           </ul>
         </div>
 
         <div class="space-y-1.5">
           <h3 class="text-xs font-semibold text-surface-950-50">{m.nav_docs()}</h3>
           <ul class="space-y-0">
-              <li><Button.Root href="https://blogs.lightcms.me/getting-started-with-lightcms/" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Getting started</Button.Root></li>
-              <li><Button.Root href="https://blogs.lightcms.me/blog/how-to-start-a-blog/" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">How to start a blog</Button.Root></li>
-              <li><Button.Root href="https://blogs.lightcms.me/blog/selfhost/" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Self hosting guide</Button.Root></li>
-              <li><Button.Root href="/docs/building-a-greener-web" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Greener web</Button.Root></li>
-              <li><Button.Root href="https://blogs.lightcms.me" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">LightCMS Blogs</Button.Root></li>
-              <li><Button.Root href="https://newsy.lightcms.me" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Newsy project</Button.Root></li>
+            <li>
+              <Button.Root
+                href="https://blogs.lightcms.me/getting-started-with-lightcms/"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Getting started
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://blogs.lightcms.me/blog/how-to-start-a-blog/"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                How to start a blog
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://blogs.lightcms.me/blog/selfhost/"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Self hosting guide
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="/docs/building-a-greener-web"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Greener web
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://blogs.lightcms.me"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                LightCMS Blogs
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://newsy.lightcms.me"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Newsy project
+              </Button.Root>
+            </li>
           </ul>
         </div>
 
         <div class="space-y-1.5">
           <h3 class="text-xs font-semibold text-surface-950-50">Project</h3>
           <ul class="space-y-0">
-            <li><Button.Root href={SITE.repository} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">GitHub</Button.Root></li>
-            <li><Button.Root href="https://github.com/light-cms" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Starter templates</Button.Root></li>
-            <li><Button.Root href={localizeHref("/hall-of-fame")} class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Hall of Fame</Button.Root></li>
-            <li><Button.Root href={SITE.blogUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.blog_banner_cta()}</Button.Root></li>
-            <li><Button.Root href="https://newsy.lightcms.me" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">Newsy newsletters</Button.Root></li>
-            <li><Button.Root href={SITE.contactFormUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50">{m.footer_contact()}</Button.Root></li>
+            <li>
+              <Button.Root
+                href={SITE.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                GitHub
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://github.com/light-cms"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Starter templates
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href={localizeHref("/hall-of-fame")}
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Hall of Fame
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href={SITE.blogUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.blog_banner_cta()}
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href="https://newsy.lightcms.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                Newsy newsletters
+              </Button.Root>
+            </li>
+            <li>
+              <Button.Root
+                href={SITE.contactFormUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
+              >
+                {m.footer_contact()}
+              </Button.Root>
+            </li>
           </ul>
         </div>
       </div>
 
-      <div class="flex flex-col items-start justify-between gap-4 border-t border-surface-200-800 pt-6 sm:flex-row sm:items-center">
+      <div
+        class="flex flex-col items-start justify-between gap-4 border-t border-surface-200-800 pt-6 sm:flex-row sm:items-center"
+      >
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <span>LightCMS</span>
-          <Button.Root href="/privacy" class="inline-flex min-h-11 items-center transition-colors hover:text-surface-950-50">{m.about_action_privacy()}</Button.Root>
-          <Button.Root href={`mailto:${SITE.contactEmail}`} class="inline-flex min-h-11 items-center transition-colors hover:text-surface-950-50">{SITE.contactEmail}</Button.Root>
+          <Button.Root
+            href="/privacy"
+            class="inline-flex min-h-11 items-center transition-colors hover:text-surface-950-50"
+          >
+            {m.about_action_privacy()}
+          </Button.Root>
+          <Button.Root
+            href={`mailto:${SITE.contactEmail}`}
+            class="inline-flex min-h-11 items-center transition-colors hover:text-surface-950-50"
+          >
+            {SITE.contactEmail}
+          </Button.Root>
         </div>
         <div class="flex items-center gap-2">
           <LanguageSwitcher />

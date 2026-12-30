@@ -26,36 +26,36 @@ const AlignmentIcon = () => {
 </script>
 
 <DropdownMenu.Root>
-	<Tooltip tooltip="Alignment">
-		<DropdownMenu.Trigger
-			class={buttonVariants({
-				variant: 'ghost',
-				size: 'icon',
-				class: cn(
-					'hover:bg-accent hover:text-accent-foreground',
-					isActive() ? 'bg-accent text-accent-foreground' : ''
-				)
-			})}
-		>
-			{@const Icon = AlignmentIcon()}
-			<Icon />
-			<ChevronDown class="size-2! text-muted-foreground" />
-		</DropdownMenu.Trigger>
-	</Tooltip>
-	<DropdownMenu.Content
-		class="w-fit"
-		portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
-	>
-		<DropdownMenu.Label>Alignments</DropdownMenu.Label>
-		{#each alignments as alignment (alignment)}
-			{@const Icon = alignment.icon}
-			<DropdownMenu.Item onclick={() => alignment.onClick?.(editor)}>
-				<Icon class="text-muted-foreground" />
-				<span>{alignment.tooltip}</span>
-				<DropdownMenu.Shortcut>
-					{alignment.shortCut}
-				</DropdownMenu.Shortcut>
-			</DropdownMenu.Item>
-		{/each}
-	</DropdownMenu.Content>
+  <Tooltip tooltip="Alignment">
+    <DropdownMenu.Trigger
+      class={buttonVariants({
+        variant: "ghost",
+        size: "icon",
+        class: cn(
+          "hover:bg-accent hover:text-accent-foreground",
+          isActive() ? "bg-accent text-accent-foreground" : "",
+        ),
+      })}
+    >
+      {@const Icon = AlignmentIcon()}
+      <Icon />
+      <ChevronDown class="size-2! text-muted-foreground" />
+    </DropdownMenu.Trigger>
+  </Tooltip>
+  <DropdownMenu.Content
+    class="w-fit"
+    portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
+  >
+    <DropdownMenu.Label>Alignments</DropdownMenu.Label>
+    {#each alignments as alignment (alignment)}
+      {@const Icon = alignment.icon}
+      <DropdownMenu.Item onclick={() => alignment.onClick?.(editor)}>
+        <Icon class="text-muted-foreground" />
+        <span>{alignment.tooltip}</span>
+        <DropdownMenu.Shortcut>
+          {alignment.shortCut}
+        </DropdownMenu.Shortcut>
+      </DropdownMenu.Item>
+    {/each}
+  </DropdownMenu.Content>
 </DropdownMenu.Root>

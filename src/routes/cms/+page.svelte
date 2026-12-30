@@ -191,7 +191,9 @@ onMount(() => {
         <Sparkles size={12} />
         <span>Workspace</span>
       </div>
-      <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl">Publishing Console</h1>
+      <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl">
+        Publishing Console
+      </h1>
       <Button.Root
         type="button"
         class="btn btn-sm group rounded-full border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold hover:border-primary-500 hover:bg-primary-500/10"
@@ -221,7 +223,9 @@ onMount(() => {
           <FolderPlus size={14} /> New Folder
         </Button.Root>
       {/if}
-      <div class="badge preset-outlined-surface-200-800 gap-2 px-4 py-2 text-xs font-bold shadow-xs">
+      <div
+        class="badge preset-outlined-surface-200-800 gap-2 px-4 py-2 text-xs font-bold shadow-xs"
+      >
         <Layers size={16} class="text-primary-500" />
         <span class="opacity-70">Collections:</span>
         <span>{_collectionCount}</span>
@@ -231,10 +235,10 @@ onMount(() => {
   <div
     class="card preset-outlined-surface-200-800 bg-surface-100-900 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden"
   >
-    <div class="absolute top-0 left-0 w-1.5 h-full bg-linear-to-b from-primary-500 to-tertiary-500"></div>
     <div
-      class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
-    >
+      class="absolute top-0 left-0 w-1.5 h-full bg-linear-to-b from-primary-500 to-tertiary-500"
+    ></div>
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex-1 min-w-0 max-w-2xl space-y-2">
         <Label.Root
           class="label-text block font-bold uppercase tracking-wider text-surface-700-300"
@@ -256,11 +260,7 @@ onMount(() => {
             class="select flex w-full items-center justify-between gap-2 rounded-xl py-2.5 pr-3 pl-3 text-left font-semibold"
           >
             <span class="truncate">{selectedRepositoryLabel}</span>
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              class="shrink-0 text-surface-700-300"
-            />
+            <ChevronDown size={16} aria-hidden="true" class="shrink-0 text-surface-700-300" />
           </Select.Trigger>
           <Select.Portal>
             <Select.Content
@@ -287,12 +287,17 @@ onMount(() => {
           </Select.Portal>
         </Select.Root>
       </div>
-      <Button.Root class="btn preset-tonal font-semibold text-xs py-2.5 px-4 shadow-xs shrink-0" href="/github/install">
+      <Button.Root
+        class="btn preset-tonal font-semibold text-xs py-2.5 px-4 shadow-xs shrink-0"
+        href="/github/install"
+      >
         <Settings size={14} /> Install on GitHub
       </Button.Root>
     </div>
     {#if data.selection}
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-surface-700-300 border-t pt-4 border-surface-200-800">
+      <div
+        class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-surface-700-300 border-t pt-4 border-surface-200-800"
+      >
         <div class="flex flex-wrap items-center gap-2 min-w-0">
           <div class="flex items-center gap-1.5 shrink-0">
             <GitBranch size={14} class="text-primary-500" />
@@ -312,11 +317,7 @@ onMount(() => {
                 class="select field-xs flex w-full items-center justify-between gap-2 rounded-lg py-1.5 pr-2.5 pl-2.5 text-left font-mono font-semibold"
               >
                 <span class="truncate">{selectedBranchLabel}</span>
-                <ChevronDown
-                  size={13}
-                  aria-hidden="true"
-                  class="shrink-0 text-surface-700-300"
-                />
+                <ChevronDown size={13} aria-hidden="true" class="shrink-0 text-surface-700-300" />
               </Select.Trigger>
               <Select.Portal>
                 <Select.Content
@@ -363,7 +364,10 @@ onMount(() => {
   </div>
 
   {#if _repositoryWarnings.length > 0}
-    <aside class="card preset-tonal-warning border border-warning-300-700 rounded-2xl p-4 shadow-sm" role="status">
+    <aside
+      class="card preset-tonal-warning border border-warning-300-700 rounded-2xl p-4 shadow-sm"
+      role="status"
+    >
       <div class="flex items-start gap-3">
         <CircleAlert class="mt-0.5 shrink-0 text-warning-600-400" size={20} />
         <div>
@@ -373,8 +377,10 @@ onMount(() => {
           {/each}
           <a
             class="anchor mt-2.5 inline-flex items-center gap-1 text-sm font-semibold"
-            href="/github/install">Review GitHub access &rarr;</a
+            href="/github/install"
           >
+            Review GitHub access &rarr;
+          </a>
         </div>
       </div>
     </aside>
@@ -396,13 +402,17 @@ onMount(() => {
       </h2>
       <p class="mx-auto mt-2 max-w-lg text-sm text-surface-700-300 leading-relaxed">
         {#if _installationCount === 0}
-          Link LightCMS to your GitHub account to grant repository access. You can configure which repositories LightCMS can access at any time.
+          Link LightCMS to your GitHub account to grant repository access. You can configure which
+          repositories LightCMS can access at any time.
         {:else}
           Pick your own repo from the dropdown.
         {/if}
       </p>
       {#if _installationCount === 0 || _repositoryCount === 0}
-        <a class="btn preset-filled-primary-500 mt-6 rounded-xl px-4 py-2.5 text-sm font-bold shadow-xs" href="/github/install">
+        <a
+          class="btn preset-filled-primary-500 mt-6 rounded-xl px-4 py-2.5 text-sm font-bold shadow-xs"
+          href="/github/install"
+        >
           {#if _installationCount === 0}
             Connect to GitHub
           {:else}
@@ -420,7 +430,9 @@ onMount(() => {
         >
           <div class="space-y-4">
             <div class="flex items-start justify-between">
-              <div class="flex size-11 items-center justify-center rounded-xl preset-tonal-primary transition-all duration-300 group-hover:preset-filled-primary-500 group-hover:shadow-lg group-hover:shadow-primary-500/25">
+              <div
+                class="flex size-11 items-center justify-center rounded-xl preset-tonal-primary transition-all duration-300 group-hover:preset-filled-primary-500 group-hover:shadow-lg group-hover:shadow-primary-500/25"
+              >
                 <FolderOpen size={20} />
               </div>
               <ArrowUpRight
@@ -429,7 +441,9 @@ onMount(() => {
               />
             </div>
             <div class="space-y-1.5">
-              <h2 class="text-lg font-bold text-surface-950-50 group-hover:text-primary-600-400 transition-colors">
+              <h2
+                class="text-lg font-bold text-surface-950-50 group-hover:text-primary-600-400 transition-colors"
+              >
                 {collection.label}
               </h2>
               <p class="flex items-center gap-1.5 font-mono text-[10px] text-surface-700-300">
@@ -438,18 +452,18 @@ onMount(() => {
               </p>
             </div>
           </div>
-          <div
-            class="mt-6 flex flex-wrap gap-1.5 border-t border-surface-200-800 pt-4"
-          >
+          <div class="mt-6 flex flex-wrap gap-1.5 border-t border-surface-200-800 pt-4">
             {#each collection.fields.slice(0, 3) as field}
-              <span class="badge preset-outlined-surface-200-800 bg-surface-50-950 text-[10px] font-semibold"
-                >{field.label ?? field.name}</span
+              <span
+                class="badge preset-outlined-surface-200-800 bg-surface-50-950 text-[10px] font-semibold"
               >
+                {field.label ?? field.name}
+              </span>
             {/each}
             {#if collection.fields.length > 3}
-              <span class="badge preset-tonal-primary text-[10px] font-bold"
-                >+{collection.fields.length - 3}</span
-              >
+              <span class="badge preset-tonal-primary text-[10px] font-bold">
+                +{collection.fields.length - 3}
+              </span>
             {/if}
           </div>
         </a>
@@ -473,9 +487,9 @@ onMount(() => {
     bind:open={_createBranchOpen}
     installationId={data.selection.installationId}
     repository={data.selection.repository}
-    branches={branches}
-    activeBranch={activeBranch}
-    defaultBranch={defaultBranch}
+    {branches}
+    {activeBranch}
+    {defaultBranch}
     onCreated={_onBranchCreated}
   />
 {/if}

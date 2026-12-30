@@ -125,68 +125,75 @@ function handlePlusClick() {
 }
 </script>
 
-<div bind:this={element} class={cn('z-0! flex items-center gap-0.5', className)} style="visibility: hidden;">
-	<Button
-		variant="ghost"
-		size="icon"
-		title="Click to open menu"
-		class="z-0! size-6! rounded-sm p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-foreground"
-		onclick={handlePlusClick}
-	>
-		<Plus class="size-4" />
-	</Button>
-	<Button
-		variant="ghost"
-		class="z-0! size-6! rounded-sm p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 active:opacity-100 text-muted-foreground hover:text-foreground"
-		onclick={() => (menuOpen = !menuOpen)}
-	>
-		<GripVertical class="size-4" />
-	</Button>
-	{#if type === 'extended'}
-		<DropdownMenu.Root bind:open={menuOpen}>
-			<DropdownMenu.Trigger class="sr-only">
-				<span>Drag Handle</span>
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content class="w-fit" portalProps={{ to: element }}>
-				<DropdownMenu.Group>
-					<DropdownMenu.GroupHeading class="text-muted-foreground capitalize">
-						{currentNode?.type.name}
-					</DropdownMenu.GroupHeading>
-					{#if isAiEnabled()}
-						<DropdownMenu.Item onmousedown={(e) => e.preventDefault()} onclick={() => handleAIHighlight(context())}>
-							<Sparkles />
-							<span
-								class="bg-linear-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text font-bold text-transparent"
-							>
-								Edit With AI</span
-							>
-						</DropdownMenu.Item>
-					{/if}
-					<TurnIntoMenu {editor} {currentNode} {currentNodePos} {turnIntos} />
-				</DropdownMenu.Group>
-				<ColorsSubmenu {editor} {currentNodePos} />
-				<AlignmentSubmenu {editor} {currentNode} {currentNodePos} />
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item onclick={() => insertNode(context())}>
-					<Plus />
-					Insert Next
-				</DropdownMenu.Item>
-				<DropdownMenu.Item onclick={() => handleRemoveFormatting(context())}>
-					<RemoveFormatting />
-					Remove Formatting
-				</DropdownMenu.Item>
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item onclick={() => handleDuplicate(context())}>
-					<Duplicate />
-					Duplicate
-				</DropdownMenu.Item>
-				<CopyAsSubmenu {editor} {currentNode} {currentNodePos} />
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item onclick={() => handleDelete(context())}>
-					<Delete class="text-destructive" />
-					Delete
-				</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-	{/if}
+<div
+  bind:this={element}
+  class={cn("z-0! flex items-center gap-0.5", className)}
+  style="visibility: hidden;"
+>
+  <Button
+    variant="ghost"
+    size="icon"
+    title="Click to open menu"
+    class="z-0! size-6! rounded-sm p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-foreground"
+    onclick={handlePlusClick}
+  >
+    <Plus class="size-4" />
+  </Button>
+  <Button
+    variant="ghost"
+    class="z-0! size-6! rounded-sm p-0 opacity-60 hover:opacity-100 focus-visible:opacity-100 active:opacity-100 text-muted-foreground hover:text-foreground"
+    onclick={() => (menuOpen = !menuOpen)}
+  >
+    <GripVertical class="size-4" />
+  </Button>
+  {#if type === "extended"}
+    <DropdownMenu.Root bind:open={menuOpen}>
+      <DropdownMenu.Trigger class="sr-only">
+        <span>Drag Handle</span>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content class="w-fit" portalProps={{ to: element }}>
+        <DropdownMenu.Group>
+          <DropdownMenu.GroupHeading class="text-muted-foreground capitalize">
+            {currentNode?.type.name}
+          </DropdownMenu.GroupHeading>
+          {#if isAiEnabled()}
+            <DropdownMenu.Item
+              onmousedown={(e) => e.preventDefault()}
+              onclick={() => handleAIHighlight(context())}
+            >
+              <Sparkles />
+              <span
+                class="bg-linear-to-r from-blue-500 via-purple-500 to-pink-500 bg-clip-text font-bold text-transparent"
+              >
+                Edit With AI
+              </span>
+            </DropdownMenu.Item>
+          {/if}
+          <TurnIntoMenu {editor} {currentNode} {currentNodePos} {turnIntos} />
+        </DropdownMenu.Group>
+        <ColorsSubmenu {editor} {currentNodePos} />
+        <AlignmentSubmenu {editor} {currentNode} {currentNodePos} />
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onclick={() => insertNode(context())}>
+          <Plus />
+          Insert Next
+        </DropdownMenu.Item>
+        <DropdownMenu.Item onclick={() => handleRemoveFormatting(context())}>
+          <RemoveFormatting />
+          Remove Formatting
+        </DropdownMenu.Item>
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onclick={() => handleDuplicate(context())}>
+          <Duplicate />
+          Duplicate
+        </DropdownMenu.Item>
+        <CopyAsSubmenu {editor} {currentNode} {currentNodePos} />
+        <DropdownMenu.Separator />
+        <DropdownMenu.Item onclick={() => handleDelete(context())}>
+          <Delete class="text-destructive" />
+          Delete
+        </DropdownMenu.Item>
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  {/if}
 </div>

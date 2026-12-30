@@ -168,7 +168,9 @@ export async function exchangeInstallationOAuthCode(
   }
 
   try {
-    const { authentication } = await app.oauth.createToken({ code: trimmedCode });
+    const { authentication } = await app.oauth.createToken({
+      code: trimmedCode,
+    });
     const client = new Octokit({ auth: authentication.token });
     const { data: githubUser } = await client.rest.users.getAuthenticated();
     const githubAccountId = String(githubUser.id);

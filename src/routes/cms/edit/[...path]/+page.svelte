@@ -45,14 +45,13 @@ function getBackUrl(): string {
 </svelte:head>
 
 <EditorWorkspace
-  file={file}
+  {file}
   repository={data.selection.repository}
   installationId={data.selection.installationId}
   branch={data.selection.branch}
   previewBranch={data.previewBranch}
   {getSavedUrl}
   backUrl={getBackUrl()}
-
   canDelete={true}
   canMove={true}
   {callAI}

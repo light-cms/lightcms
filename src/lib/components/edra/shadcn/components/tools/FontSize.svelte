@@ -30,32 +30,33 @@ const currentLabel = $derived.by(() => {
 </script>
 
 <DropdownMenu.Root>
-	<Tooltip tooltip="Font Size">
-		<DropdownMenu.Trigger
-			class={buttonVariants({
-				variant: 'ghost',
-				class: 'h-8 px-2 text-xs font-medium hover:bg-accent hover:text-accent-foreground'
-			})}
-		>
-			<span>{currentLabel}</span>
-			<ChevronDown class="size-2! text-muted-foreground" />
-		</DropdownMenu.Trigger>
-	</Tooltip>
-	<DropdownMenu.Content
-		class="w-fit"
-		portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
-	>
-		<DropdownMenu.Label>Font Size</DropdownMenu.Label>
-		{#each FONT_SIZE as fontSize (fontSize)}
-			<DropdownMenu.Item
-				onclick={() => {
-					editor.chain().focus().setFontSize(fontSize.value).run();
-				}}
-				>{fontSize.label}
-				<DropdownMenu.Shortcut>
-					{fontSize.value}
-				</DropdownMenu.Shortcut>
-			</DropdownMenu.Item>
-		{/each}
-	</DropdownMenu.Content>
+  <Tooltip tooltip="Font Size">
+    <DropdownMenu.Trigger
+      class={buttonVariants({
+        variant: "ghost",
+        class: "h-8 px-2 text-xs font-medium hover:bg-accent hover:text-accent-foreground",
+      })}
+    >
+      <span>{currentLabel}</span>
+      <ChevronDown class="size-2! text-muted-foreground" />
+    </DropdownMenu.Trigger>
+  </Tooltip>
+  <DropdownMenu.Content
+    class="w-fit"
+    portalProps={{ to: editor.view.dom.parentElement ?? undefined }}
+  >
+    <DropdownMenu.Label>Font Size</DropdownMenu.Label>
+    {#each FONT_SIZE as fontSize (fontSize)}
+      <DropdownMenu.Item
+        onclick={() => {
+          editor.chain().focus().setFontSize(fontSize.value).run();
+        }}
+      >
+        {fontSize.label}
+        <DropdownMenu.Shortcut>
+          {fontSize.value}
+        </DropdownMenu.Shortcut>
+      </DropdownMenu.Item>
+    {/each}
+  </DropdownMenu.Content>
 </DropdownMenu.Root>

@@ -10,8 +10,8 @@ let {
 </script>
 
 <CommandPrimitive.Separator
-	bind:ref
-	data-slot="command-separator"
-	class={cn("-mx-1 h-px bg-border", className)}
-	{...restProps}
+  bind:ref
+  data-slot="command-separator"
+  class={cn("-mx-1 h-px bg-border", className)}
+  {...restProps}
 />

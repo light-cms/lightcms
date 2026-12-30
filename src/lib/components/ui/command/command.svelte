@@ -16,10 +16,13 @@ let {
 </script>
 
 <CommandPrimitive.Root
-	bind:this={api}
-	bind:value
-	bind:ref
-	data-slot="command"
-	class={cn("rounded-xl! bg-popover p-1 text-popover-foreground flex size-full flex-col overflow-hidden", className)}
-	{...restProps}
+  bind:this={api}
+  bind:value
+  bind:ref
+  data-slot="command"
+  class={cn(
+    "rounded-xl! bg-popover p-1 text-popover-foreground flex size-full flex-col overflow-hidden",
+    className,
+  )}
+  {...restProps}
 />

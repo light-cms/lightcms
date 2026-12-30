@@ -68,66 +68,68 @@ const triggerAriaLabel = $derived(
 </script>
 
 <Popover
-	bind:open
-	onOpenChange={(isOpen) => {
-		if (!isOpen) {
-			searchQuery = "";
-		}
-	}}
+  bind:open
+  onOpenChange={(isOpen) => {
+    if (!isOpen) {
+      searchQuery = "";
+    }
+  }}
 >
-	<PopoverTrigger
-		aria-label={triggerAriaLabel}
-		title={m.language_switcher_label()}
-		class="btn btn-sm min-h-11 min-w-11 gap-1.5 text-xs font-semibold hover:preset-tonal"
-	>
-		<Languages size={15} aria-hidden="true" />
-		<span class="max-w-16 truncate font-mono uppercase">{currentMeta.code}</span>
-	</PopoverTrigger>
-	<PopoverContent
-		align="end"
-		class="max-h-80 w-64 space-y-1.5 overflow-y-auto border border-border bg-popover p-2 text-popover-foreground shadow-xl"
-	>
-		<div class="flex items-center justify-between px-2 py-1 text-xs font-semibold">
-			<PopoverTitle>{m.language_label()}</PopoverTitle>
-			<span class="font-mono text-[10px] uppercase opacity-70">{currentMeta.code}</span>
-		</div>
-		<div class="px-1">
-			<Label.Root for="language-search-input" class="visually-hidden">Search languages</Label.Root>
-			<Input.Root
-				id="language-search-input"
-				type="text"
-				placeholder="Search languages..."
-				bind:value={searchQuery}
-				class="input field-xs"
-			/>
-		</div>
-		<Separator class="my-1" />
-		<div class="flex flex-col gap-0.5">
-			{#each visibleLocales as loc (loc)}
-				{const meta = $derived(localeMetadata[loc])}
-				{const isActive = $derived(currentLocale === loc)}
-				<Button.Root
-					type="button"
-					onclick={() => switchLocale(loc)}
-					class={cn(
-						"btn btn-sm w-full justify-between gap-2 px-2.5 text-xs font-normal",
-						isActive ? "preset-tonal-primary font-bold text-primary" : "hover:preset-tonal",
-					)}
-				>
-					<span class="flex min-w-0 items-center gap-2 truncate">
-						<span class="w-10 shrink-0 text-left font-mono text-[11px] font-bold uppercase opacity-70">
-							{meta.code}
-						</span>
-						<span class="truncate">{meta.nativeLabel}</span>
-						{#if meta.label !== meta.nativeLabel}
-							<span class="truncate text-[11px] opacity-70">({meta.label})</span>
-						{/if}
-					</span>
-					{#if isActive}
-						<Check size={14} class="ml-1 shrink-0 text-primary" aria-hidden="true" />
-					{/if}
-				</Button.Root>
-			{/each}
-		</div>
-	</PopoverContent>
+  <PopoverTrigger
+    aria-label={triggerAriaLabel}
+    title={m.language_switcher_label()}
+    class="btn btn-sm min-h-11 min-w-11 gap-1.5 text-xs font-semibold hover:preset-tonal"
+  >
+    <Languages size={15} aria-hidden="true" />
+    <span class="max-w-16 truncate font-mono uppercase">{currentMeta.code}</span>
+  </PopoverTrigger>
+  <PopoverContent
+    align="end"
+    class="max-h-80 w-64 space-y-1.5 overflow-y-auto border border-border bg-popover p-2 text-popover-foreground shadow-xl"
+  >
+    <div class="flex items-center justify-between px-2 py-1 text-xs font-semibold">
+      <PopoverTitle>{m.language_label()}</PopoverTitle>
+      <span class="font-mono text-[10px] uppercase opacity-70">{currentMeta.code}</span>
+    </div>
+    <div class="px-1">
+      <Label.Root for="language-search-input" class="visually-hidden">Search languages</Label.Root>
+      <Input.Root
+        id="language-search-input"
+        type="text"
+        placeholder="Search languages..."
+        bind:value={searchQuery}
+        class="input field-xs"
+      />
+    </div>
+    <Separator class="my-1" />
+    <div class="flex flex-col gap-0.5">
+      {#each visibleLocales as loc (loc)}
+        {const meta = $derived(localeMetadata[loc])}
+        {const isActive = $derived(currentLocale === loc)}
+        <Button.Root
+          type="button"
+          onclick={() => switchLocale(loc)}
+          class={cn(
+            "btn btn-sm w-full justify-between gap-2 px-2.5 text-xs font-normal",
+            isActive ? "preset-tonal-primary font-bold text-primary" : "hover:preset-tonal",
+          )}
+        >
+          <span class="flex min-w-0 items-center gap-2 truncate">
+            <span
+              class="w-10 shrink-0 text-left font-mono text-[11px] font-bold uppercase opacity-70"
+            >
+              {meta.code}
+            </span>
+            <span class="truncate">{meta.nativeLabel}</span>
+            {#if meta.label !== meta.nativeLabel}
+              <span class="truncate text-[11px] opacity-70">({meta.label})</span>
+            {/if}
+          </span>
+          {#if isActive}
+            <Check size={14} class="ml-1 shrink-0 text-primary" aria-hidden="true" />
+          {/if}
+        </Button.Root>
+      {/each}
+    </div>
+  </PopoverContent>
 </Popover>

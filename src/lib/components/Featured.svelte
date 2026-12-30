@@ -22,7 +22,10 @@ let open = $state(false);
 </Button.Root>
 
 <Dialog bind:open>
-  <DialogContent showCloseButton={false} class="max-w-lg border border-border bg-card p-6 text-card-foreground shadow-xl">
+  <DialogContent
+    showCloseButton={false}
+    class="max-w-lg border border-border bg-card p-6 text-card-foreground shadow-xl"
+  >
     <DialogHeader class="flex flex-row items-center justify-between gap-4">
       <DialogTitle class="text-lg font-bold">Featured on</DialogTitle>
       <DialogClose

@@ -31,4 +31,4 @@ $effect(() => {
 <MathInline />
 <TableColMenu />
 <TableRowMenu />
-<TiptapContent class={cn('relative', className)} />
+<TiptapContent class={cn("relative", className)} />

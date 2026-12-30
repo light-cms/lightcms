@@ -32,42 +32,42 @@ const insertTranscript = (text: string) => {
 };
 </script>
 
-<div class={cn('flex h-full w-fit items-center gap-2', className)}>
-	<MicButton onTranscript={insertTranscript} shortcut />
-	{#if isAiEnabled()}
-		<Tooltip tooltip="Use AI">
-			<Button
-				onmousedown={(e) => {
-					e.preventDefault();
-					addAIHighlight(editor);
-				}}
-				variant="ghost"
-				size="icon"
-			>
-				<WandSparkles />
-			</Button>
-		</Tooltip>
-	{/if}
-	{#each commandsKeys as key (key)}
-		{const group = $derived(commands[key])}
-		{#each group as command, idx (idx)}
-			{const Icon = $derived(command.icon)}
-			<Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ''}>
-				<Button
-					variant="ghost"
-					size="icon"
-					class={cn(isActive(command) && 'bg-muted text-primary')}
-					disabled={!isClickable(command)}
-					onclick={() => {
-						command.onClick?.(editor);
-					}}
-				>
-					<Icon />
-				</Button>
-			</Tooltip>
-		{/each}
-		<Separator orientation="vertical" class="h-6!" />
-	{/each}
-	<Colors />
-	<Export />
+<div class={cn("flex h-full w-fit items-center gap-2", className)}>
+  <MicButton onTranscript={insertTranscript} shortcut />
+  {#if isAiEnabled()}
+    <Tooltip tooltip="Use AI">
+      <Button
+        onmousedown={(e) => {
+          e.preventDefault();
+          addAIHighlight(editor);
+        }}
+        variant="ghost"
+        size="icon"
+      >
+        <WandSparkles />
+      </Button>
+    </Tooltip>
+  {/if}
+  {#each commandsKeys as key (key)}
+    {const group = $derived(commands[key])}
+    {#each group as command, idx (idx)}
+      {const Icon = $derived(command.icon)}
+      <Tooltip tooltip={command.tooltip} shortCut={command.shortCut ?? ""}>
+        <Button
+          variant="ghost"
+          size="icon"
+          class={cn(isActive(command) && "bg-muted text-primary")}
+          disabled={!isClickable(command)}
+          onclick={() => {
+            command.onClick?.(editor);
+          }}
+        >
+          <Icon />
+        </Button>
+      </Tooltip>
+    {/each}
+    <Separator orientation="vertical" class="h-6!" />
+  {/each}
+  <Colors />
+  <Export />
 </div>

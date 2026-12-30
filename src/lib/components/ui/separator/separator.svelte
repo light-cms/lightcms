@@ -11,12 +11,12 @@ let {
 </script>
 
 <SeparatorPrimitive.Root
-	bind:ref
-	data-slot={dataSlot}
-	class={cn(
-		"shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px",
-		"data-[orientation=vertical]:h-full",
-		className
-	)}
-	{...restProps}
+  bind:ref
+  data-slot={dataSlot}
+  class={cn(
+    "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px",
+    "data-[orientation=vertical]:h-full",
+    className,
+  )}
+  {...restProps}
 />

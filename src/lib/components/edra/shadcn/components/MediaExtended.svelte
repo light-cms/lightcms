@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { NodeViewProps } from "@tiptap/core";
-import { onMount, type Snippet } from "svelte";
 import { Input, Label } from "bits-ui";
+import { onMount, type Snippet } from "svelte";
 import { Button } from "#lib/components/ui/button";
 import { cn } from "#lib/utils";
 import strings from "../../strings";
@@ -84,99 +84,99 @@ function handleAltTextKeydown(event: KeyboardEvent) {
 </script>
 
 <NodeViewWrapper
-	id="resizable-container-media"
-	class={cn(
-		'relative my-4! flex flex-col rounded-md border border-transparent',
-		selected && 'is-media-selected',
-		node.attrs.align === 'left' && 'left-0 translate-x-0',
-		node.attrs.align === 'center' && 'left-1/2 -translate-x-1/2',
-		node.attrs.align === 'right' && 'left-full -translate-x-full'
-	)}
-	style={`width: ${node.attrs.width}`}
+  id="resizable-container-media"
+  class={cn(
+    "relative my-4! flex flex-col rounded-md border border-transparent",
+    selected && "is-media-selected",
+    node.attrs.align === "left" && "left-0 translate-x-0",
+    node.attrs.align === "center" && "left-1/2 -translate-x-1/2",
+    node.attrs.align === "right" && "left-full -translate-x-full",
+  )}
+  style={`width: ${node.attrs.width}`}
 >
-	<div class="group relative flex flex-col rounded-md">
-		<div class="relative">
-			{@render children()}
-			{#if editor.isEditable}
-				<Button
-					variant="ghost"
-					tabindex={0}
-					aria-label={strings.extension.media.resizeLeft}
-					class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-start p-2"
-					style="left: 0px"
-					onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'left')}
-					ontouchstart={(event: TouchEvent) => {
-						const touch = event.touches[0];
-						if (touch) resize.start(touch.clientX, 'left');
-					}}
-				>
-					<div
-						class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
-					></div>
-				</Button>
+  <div class="group relative flex flex-col rounded-md">
+    <div class="relative">
+      {@render children()}
+      {#if editor.isEditable}
+        <Button
+          variant="ghost"
+          tabindex={0}
+          aria-label={strings.extension.media.resizeLeft}
+          class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-start p-2"
+          style="left: 0px"
+          onmousedown={(event: MouseEvent) => resize.start(event.clientX, "left")}
+          ontouchstart={(event: TouchEvent) => {
+            const touch = event.touches[0];
+            if (touch) resize.start(touch.clientX, "left");
+          }}
+        >
+          <div
+            class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
+          ></div>
+        </Button>
 
-				<Button
-					variant="ghost"
-					tabindex={0}
-					aria-label={strings.extension.media.resizeRight}
-					class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-end p-2"
-					style="right: 0px"
-					onmousedown={(event: MouseEvent) => resize.start(event.clientX, 'right')}
-					ontouchstart={(event: TouchEvent) => {
-						const touch = event.touches[0];
-						if (touch) resize.start(touch.clientX, 'right');
-					}}
-				>
-					<div
-						class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
-					></div>
-				</Button>
-			{/if}
-		</div>
-		{#if node.attrs.title !== null && node.attrs.title.trim() !== ''}
-			<Input.Root
-				value={node.attrs.title}
-				type="text"
-				aria-label={strings.extension.media.caption}
-				class="my-1 w-full bg-transparent text-center text-sm text-muted-foreground outline-none"
-				onchange={handleTitleChange}
-			/>
-		{/if}
-		{#if editor.isEditable}
-			<MediaToolbar
-				align={node.attrs.align}
-				href={node.attrs.href}
-				bind:opened={openedMore}
-				resizing={resize.resizing}
-				showAltText={node.type.name === 'image'}
-				onAlign={(align) => updateAttributes({ align })}
-				onAltText={handleAltText}
-				onCaption={handleCaption}
-				onDuplicate={() => duplicateContent(editor, node)}
-				onFullscreen={() => updateAttributes({ width: '100%' })}
-				onDelete={deleteNode}
-				onLink={(href) => updateAttributes({ href })}
-			/>
-			{#if editor.isEditable && node.type.name === 'image' && altTextEditing}
-				<div class="space-y-1.5 px-1 py-2">
-					<Label.Root class="label block space-y-1 text-xs font-semibold text-foreground">
-						<span class="label-text">{strings.extension.media.altText}</span>
-						<Input.Root
-							bind:ref={altTextInput}
-							type="text"
-							class="input w-full text-sm font-normal"
-							bind:value={altTextValue}
-							placeholder={strings.extension.media.altTextPlaceholder}
-							oninput={handleAltTextChange}
-							onchange={handleAltTextChange}
-							onkeydown={handleAltTextKeydown}
-						/>
-					</Label.Root>
-					<p class="text-xs font-normal text-muted-foreground">
-						{strings.extension.media.altTextHint}
-					</p>
-				</div>
-			{/if}
-		{/if}
-	</div>
+        <Button
+          variant="ghost"
+          tabindex={0}
+          aria-label={strings.extension.media.resizeRight}
+          class="absolute inset-y-0 z-20 flex w-5 cursor-col-resize items-center justify-end p-2"
+          style="right: 0px"
+          onmousedown={(event: MouseEvent) => resize.start(event.clientX, "right")}
+          ontouchstart={(event: TouchEvent) => {
+            const touch = event.touches[0];
+            if (touch) resize.start(touch.clientX, "right");
+          }}
+        >
+          <div
+            class="z-20 h-16 w-1 rounded-xl border bg-muted opacity-0 transition-all group-hover:opacity-100"
+          ></div>
+        </Button>
+      {/if}
+    </div>
+    {#if node.attrs.title !== null && node.attrs.title.trim() !== ""}
+      <Input.Root
+        value={node.attrs.title}
+        type="text"
+        aria-label={strings.extension.media.caption}
+        class="my-1 w-full bg-transparent text-center text-sm text-muted-foreground outline-none"
+        onchange={handleTitleChange}
+      />
+    {/if}
+    {#if editor.isEditable}
+      <MediaToolbar
+        align={node.attrs.align}
+        href={node.attrs.href}
+        bind:opened={openedMore}
+        resizing={resize.resizing}
+        showAltText={node.type.name === "image"}
+        onAlign={(align) => updateAttributes({ align })}
+        onAltText={handleAltText}
+        onCaption={handleCaption}
+        onDuplicate={() => duplicateContent(editor, node)}
+        onFullscreen={() => updateAttributes({ width: "100%" })}
+        onDelete={deleteNode}
+        onLink={(href) => updateAttributes({ href })}
+      />
+      {#if editor.isEditable && node.type.name === "image" && altTextEditing}
+        <div class="space-y-1.5 px-1 py-2">
+          <Label.Root class="label block space-y-1 text-xs font-semibold text-foreground">
+            <span class="label-text">{strings.extension.media.altText}</span>
+            <Input.Root
+              bind:ref={altTextInput}
+              type="text"
+              class="input w-full text-sm font-normal"
+              bind:value={altTextValue}
+              placeholder={strings.extension.media.altTextPlaceholder}
+              oninput={handleAltTextChange}
+              onchange={handleAltTextChange}
+              onkeydown={handleAltTextKeydown}
+            />
+          </Label.Root>
+          <p class="text-xs font-normal text-muted-foreground">
+            {strings.extension.media.altTextHint}
+          </p>
+        </div>
+      {/if}
+    {/if}
+  </div>
 </NodeViewWrapper>

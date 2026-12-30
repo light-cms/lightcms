@@ -58,16 +58,16 @@ const handleExport = (as: "markdown" | "html" | "json") => {
 </script>
 
 <DropdownMenu.Root>
-	<DropdownMenu.Trigger class={buttonVariants({ variant: 'ghost', size: 'icon' })}>
-		<Download />
-		<ChevronDown class="size-2! text-muted-foreground" />
-	</DropdownMenu.Trigger>
-	<DropdownMenu.Portal>
-		<DropdownMenu.Content>
-			<DropdownMenu.Label>Export As</DropdownMenu.Label>
-			<DropdownMenu.Item onclick={() => handleExport('markdown')}>Markdown</DropdownMenu.Item>
-			<DropdownMenu.Item onclick={() => handleExport('html')}>HTML</DropdownMenu.Item>
-			<DropdownMenu.Item onclick={() => handleExport('json')}>JSON</DropdownMenu.Item>
-		</DropdownMenu.Content>
-	</DropdownMenu.Portal>
+  <DropdownMenu.Trigger class={buttonVariants({ variant: "ghost", size: "icon" })}>
+    <Download />
+    <ChevronDown class="size-2! text-muted-foreground" />
+  </DropdownMenu.Trigger>
+  <DropdownMenu.Portal>
+    <DropdownMenu.Content>
+      <DropdownMenu.Label>Export As</DropdownMenu.Label>
+      <DropdownMenu.Item onclick={() => handleExport("markdown")}>Markdown</DropdownMenu.Item>
+      <DropdownMenu.Item onclick={() => handleExport("html")}>HTML</DropdownMenu.Item>
+      <DropdownMenu.Item onclick={() => handleExport("json")}>JSON</DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu.Portal>
 </DropdownMenu.Root>

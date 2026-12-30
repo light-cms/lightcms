@@ -106,11 +106,6 @@ const _dots = $derived(
     >
       <circle id={`${_id}-img`} {cx} {cy} r={cr} fill="currentColor" />
     </pattern>
-    <rect
-      width="100%"
-      height="100%"
-      stroke-width="0"
-      fill={`url(#${_id}-pattern)`}
-    />
+    <rect width="100%" height="100%" stroke-width="0" fill={`url(#${_id}-pattern)`} />
   {/if}
 </svg>

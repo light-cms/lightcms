@@ -3,6 +3,10 @@ title: Self-Hosting LightCMS
 description: Deploy LightCMS on your own infrastructure and configure its required services.
 serial: 2
 section: Get Started
+tags:
+  - self-hosting
+  - lightcms
+  - deployment
 keywords:
   - self-hosting
   - deployment

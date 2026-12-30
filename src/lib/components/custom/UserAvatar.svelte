@@ -72,24 +72,17 @@ onMount(() => {
 </script>
 
 <Avatar.Root
-	class={cn(
-		"relative flex shrink-0 items-center justify-center overflow-hidden border border-surface-200-800",
-		className,
-	)}
+  class={cn(
+    "relative flex shrink-0 items-center justify-center overflow-hidden border border-surface-200-800",
+    className,
+  )}
 >
-	{#if avatarUrl}
-		<Avatar.Image
-			src={avatarUrl}
-			alt={avatarAlt}
-			class="aspect-square size-full object-cover"
-		/>
-	{/if}
-	<Avatar.Fallback
-		class={cn(
-			"flex size-full items-center justify-center font-bold",
-			fallbackClass,
-		)}
-	>
-		{fallbackInitial}
-	</Avatar.Fallback>
+  {#if avatarUrl}
+    <Avatar.Image src={avatarUrl} alt={avatarAlt} class="aspect-square size-full object-cover" />
+  {/if}
+  <Avatar.Fallback
+    class={cn("flex size-full items-center justify-center font-bold", fallbackClass)}
+  >
+    {fallbackInitial}
+  </Avatar.Fallback>
 </Avatar.Root>

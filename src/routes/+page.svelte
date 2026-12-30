@@ -89,7 +89,8 @@ async function copySetupPrompt(event: MouseEvent): Promise<void> {
       <DemoPreview />
 
       <p class="text-center text-xs leading-relaxed text-surface-700-300 sm:text-sm">
-        Open source. Plain Markdown and YAML or TOML frontmatter for Astro · Hugo · Zola · Jekyll · Eleventy · SvelteKit · mdBook.
+        Open source. Plain Markdown and YAML or TOML frontmatter for Astro · Hugo · Zola · Jekyll ·
+        Eleventy · SvelteKit · mdBook.
       </p>
     </div>
   </section>
@@ -110,7 +111,8 @@ async function copySetupPrompt(event: MouseEvent): Promise<void> {
         Your repository already holds your content. Give your team a calm editor for it.
       </h2>
       <p class="text-sm leading-relaxed text-surface-700-300 sm:text-base">
-        Edit frontmatter, Markdown, and sample posts locally in your browser without touching a repository, or follow the self-hosting guide to run your own instance.
+        Edit frontmatter, Markdown, and sample posts locally in your browser without touching a
+        repository, or follow the self-hosting guide to run your own instance.
       </p>
     </div>
 

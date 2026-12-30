@@ -168,69 +168,71 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
 <svelte:window onresize={() => widget.clampIntoView()} />
 
 <div class="inline-flex items-center">
-	{#if isWidgetOpen}
-		<ButtonPrimitive.Root
-			bind:ref={anchorEl}
-			type="button"
-			onclick={handleClick}
-			disabled={speech.isTranscribing}
-			class={cn(
-				buttonVariants({ variant, size }),
-				'relative text-red-500 hover:text-red-600 dark:text-red-400',
-				className
-			)}
-			aria-label={_buttonAriaLabel}
-			aria-pressed={true}
-			data-state="active"
-		>
-			{#if speech.isTranscribing}
-				<Loader2Icon class="size-4 animate-spin text-primary" />
-			{:else if speech.isSpeaking}
-				<MicAudioLines class="size-4 animate-pulse" />
-			{:else}
-				<MicOff class="size-4" />
-			{/if}
-			{#if !speech.isTranscribing}
-				<span class="absolute -top-0.5 -right-0.5 flex size-2">
-					<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
-					<span class="relative inline-flex size-2 rounded-full bg-red-500"></span>
-				</span>
-			{/if}
-		</ButtonPrimitive.Root>
-	{:else}
-		<Tooltip
-			tooltip={speech.isSupported ? tooltip : 'Speech recognition not supported in this browser'}
-			shortCut={shortcut ? DICTATION_SHORTCUT_LABEL : ''}
-		>
-			<ButtonPrimitive.Root
-				type="button"
-				onclick={handleClick}
-				disabled={!speech.isSupported}
-				class={cn(
-					buttonVariants({ variant, size }),
-					!speech.isSupported && 'cursor-not-allowed opacity-40',
-					className
-				)}
-				aria-label={_buttonAriaLabel}
-				aria-pressed={false}
-				data-state="idle"
-			>
-				<Mic class="size-4" />
-			</ButtonPrimitive.Root>
-		</Tooltip>
-	{/if}
+  {#if isWidgetOpen}
+    <ButtonPrimitive.Root
+      bind:ref={anchorEl}
+      type="button"
+      onclick={handleClick}
+      disabled={speech.isTranscribing}
+      class={cn(
+        buttonVariants({ variant, size }),
+        "relative text-red-500 hover:text-red-600 dark:text-red-400",
+        className,
+      )}
+      aria-label={_buttonAriaLabel}
+      aria-pressed={true}
+      data-state="active"
+    >
+      {#if speech.isTranscribing}
+        <Loader2Icon class="size-4 animate-spin text-primary" />
+      {:else if speech.isSpeaking}
+        <MicAudioLines class="size-4 animate-pulse" />
+      {:else}
+        <MicOff class="size-4" />
+      {/if}
+      {#if !speech.isTranscribing}
+        <span class="absolute -top-0.5 -right-0.5 flex size-2">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"
+          ></span>
+          <span class="relative inline-flex size-2 rounded-full bg-red-500"></span>
+        </span>
+      {/if}
+    </ButtonPrimitive.Root>
+  {:else}
+    <Tooltip
+      tooltip={speech.isSupported ? tooltip : "Speech recognition not supported in this browser"}
+      shortCut={shortcut ? DICTATION_SHORTCUT_LABEL : ""}
+    >
+      <ButtonPrimitive.Root
+        type="button"
+        onclick={handleClick}
+        disabled={!speech.isSupported}
+        class={cn(
+          buttonVariants({ variant, size }),
+          !speech.isSupported && "cursor-not-allowed opacity-40",
+          className,
+        )}
+        aria-label={_buttonAriaLabel}
+        aria-pressed={false}
+        data-state="idle"
+      >
+        <Mic class="size-4" />
+      </ButtonPrimitive.Root>
+    </Tooltip>
+  {/if}
 </div>
 
 {#if isWidgetOpen}
-	<Portal>
-		<MicWidgetPanel
-			bind:element={panelEl}
-			{speech}
-			{widget}
-			activeLang={activeLang}
-			selectedProvider={selectedProvider}
-			onProviderChange={_handleProviderChange}
-			onStop={_handleStop}
-		/>
-	</Portal>
+  <Portal>
+    <MicWidgetPanel
+      bind:element={panelEl}
+      {speech}
+      {widget}
+      {activeLang}
+      {selectedProvider}
+      onProviderChange={_handleProviderChange}
+      onStop={_handleStop}
+    />
+  </Portal>
 {/if}

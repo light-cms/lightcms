@@ -151,9 +151,7 @@ function handleImageError(): void {
         Preview Image
       </span>
     </div>
-    <span class="font-mono text-[11px] text-surface-700-300">
-      frontmatter.{PREVIEW_IMAGE_KEY}
-    </span>
+    <span class="font-mono text-[11px] text-surface-700-300">frontmatter.{PREVIEW_IMAGE_KEY}</span>
   </div>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-[200px_1fr] sm:items-start">
@@ -168,7 +166,9 @@ function handleImageError(): void {
         : 'border-surface-200-800'}"
     >
       {#if isUploading}
-        <div class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-surface-700-300">
+        <div
+          class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-surface-700-300"
+        >
           <LoaderCircle size={20} class="animate-spin text-primary-600-400" aria-hidden="true" />
           <span>Uploading image...</span>
         </div>
@@ -189,12 +189,16 @@ function handleImageError(): void {
           <Maximize size={13} aria-hidden="true" />
         </Button.Root>
       {:else if hasValue}
-        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300">
+        <div
+          class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300"
+        >
           <ImageIcon size={20} class="opacity-60" aria-hidden="true" />
           <span>Preview unavailable for this URL</span>
         </div>
       {:else}
-        <div class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300">
+        <div
+          class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-xs text-surface-700-300"
+        >
           <ImageIcon size={20} class="opacity-60" aria-hidden="true" />
           <span>No preview image</span>
         </div>
@@ -268,13 +272,15 @@ function handleImageError(): void {
 {#if showImagePreview && previewSrc}
   <Dialog.Root bind:open={lightboxOpen}>
     <Dialog.Portal>
-      <Dialog.Overlay class="fixed inset-0 z-50 bg-surface-50-950/70 backdrop-blur-xs transition-opacity" />
-      <Dialog.Content class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 space-y-3 p-4 shadow-xl outline-none">
+      <Dialog.Overlay
+        class="fixed inset-0 z-50 bg-surface-50-950/70 backdrop-blur-xs transition-opacity"
+      />
+      <Dialog.Content
+        class="card bg-surface-50-950 border border-surface-200-800 fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 space-y-3 p-4 shadow-xl outline-none"
+      >
         <header class="flex items-start justify-between gap-4">
           <div class="min-w-0 space-y-0.5">
-            <Dialog.Title class="text-sm font-bold text-surface-950-50">
-              Preview Image
-            </Dialog.Title>
+            <Dialog.Title class="text-sm font-bold text-surface-950-50">Preview Image</Dialog.Title>
             <Dialog.Description class="truncate font-mono text-xs text-surface-700-300">
               {value.trim()}
             </Dialog.Description>

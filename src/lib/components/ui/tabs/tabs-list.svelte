@@ -18,23 +18,23 @@ export type TabsListVariant = VariantProps<typeof tabsListVariants>["variant"];
 </script>
 
 <script lang="ts">
-	import { Tabs as TabsPrimitive } from "bits-ui";
-	import { cn } from "#lib/utils";
+  import { Tabs as TabsPrimitive } from "bits-ui";
+  import { cn } from "#lib/utils";
 
-	let {
-		ref = $bindable(null),
-		variant = "default",
-		class: className,
-		...restProps
-	}: TabsPrimitive.ListProps & {
-		variant?: TabsListVariant;
-	} = $props();
+  let {
+    ref = $bindable(null),
+    variant = "default",
+    class: className,
+    ...restProps
+  }: TabsPrimitive.ListProps & {
+    variant?: TabsListVariant;
+  } = $props();
 </script>
 
 <TabsPrimitive.List
-	bind:ref
-	data-slot="tabs-list"
-	data-variant={variant}
-	class={cn(tabsListVariants({ variant }), className)}
-	{...restProps}
+  bind:ref
+  data-slot="tabs-list"
+  data-variant={variant}
+  class={cn(tabsListVariants({ variant }), className)}
+  {...restProps}
 />

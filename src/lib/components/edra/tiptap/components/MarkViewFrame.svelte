@@ -15,5 +15,5 @@ let className = $derived(`svelte-renderer mark-${extension?.name}`);
 </script>
 
 <div class={className} data-mark-view-wrapper="">
-	<Component {extension} {...props} />
+  <Component {extension} {...props} />
 </div>

@@ -237,9 +237,15 @@ describe("exchangeInstallationOAuthCode", () => {
       authentication: { token: "ghu_fresh" },
     });
     getAuthenticatedMock.mockResolvedValue({
-      data: { id: 583231, avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4" },
+      data: {
+        id: 583231,
+        avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4",
+      },
     });
-    accountFindFirstMock.mockResolvedValueOnce({ id: "acc-other", userId: "other-user" });
+    accountFindFirstMock.mockResolvedValueOnce({
+      id: "acc-other",
+      userId: "other-user",
+    });
 
     const result = await exchangeInstallationOAuthCode("user-1", "oauth-code-123");
 
@@ -269,7 +275,9 @@ describe("getUserGitHubAvatar", () => {
     });
     getAccessTokenMock.mockResolvedValue({ accessToken: "gho_fresh" });
     getAuthenticatedMock.mockResolvedValue({
-      data: { avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4" },
+      data: {
+        avatar_url: "https://avatars.githubusercontent.com/u/583231?v=4",
+      },
     });
 
     await expect(getUserGitHubAvatar("user-1")).resolves.toBe(

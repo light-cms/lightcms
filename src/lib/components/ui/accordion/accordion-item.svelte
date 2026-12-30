@@ -10,8 +10,8 @@ let {
 </script>
 
 <AccordionPrimitive.Item
-	bind:ref
-	data-slot="accordion-item"
-	class={cn("border-b border-border last:border-b-0", className)}
-	{...restProps}
+  bind:ref
+  data-slot="accordion-item"
+  class={cn("border-b border-border last:border-b-0", className)}
+  {...restProps}
 />
