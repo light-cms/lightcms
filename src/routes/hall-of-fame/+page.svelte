@@ -12,13 +12,6 @@ const entries = $derived(data.entries);
 const entryCount = $derived(String(entries.length).padStart(2, "0"));
 </script>
 
-<svelte:head>
-  <title>Hall of Fame | LightCMS</title>
-  <meta
-    name="description"
-    content="A collection of websites and projects made with LightCMS. Get inspired by what the community is building."
-  />
-</svelte:head>
 
 <div class="mx-auto max-w-6xl space-y-14 py-6 sm:space-y-20 sm:py-12">
   <section class="card preset-outlined-surface-200-800 bg-surface-100-900 relative isolate overflow-hidden rounded-3xl px-6 py-10 shadow-xs sm:px-10 sm:py-14 lg:px-14">

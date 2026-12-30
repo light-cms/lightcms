@@ -11,10 +11,6 @@ let { data }: { data: { entry: ShowcaseEntry } } = $props();
 const entry = $derived(data.entry);
 </script>
 
-<svelte:head>
-  <title>{entry.title} | LightCMS Hall of Fame</title>
-  <meta name="description" content={entry.description} />
-</svelte:head>
 
 <article class="mx-auto max-w-4xl space-y-8 py-4 sm:py-8">
   <Button.Root

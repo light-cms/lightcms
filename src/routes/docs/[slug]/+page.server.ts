@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
             title: next.title,
           },
     seo: {
-      title: `${current.title} | ${SITE.name}`,
+      title: `${current.title} | ${SITE.name} Documentation`,
       description: current.description,
       type: "article" as const,
       image: current.preview,

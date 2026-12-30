@@ -24,5 +24,9 @@ export const load: PageServerLoad = async ({ params }) => {
       ...entry,
       content: rendered.html,
     },
+    seo: {
+      title: `${entry.title} | LightCMS Community Website Showcase`,
+      description: entry.description,
+    },
   };
 };

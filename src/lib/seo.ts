@@ -17,13 +17,14 @@ export const HOME_TITLE = `${SITE.name} | Git based CMS for static site generato
 
 export const ABOUT_TITLE = `About ${SITE.name} | A simple, Git based headless CMS`;
 
-export const PRIVACY_TITLE = `Privacy Policy | ${SITE.name}`;
+export const PRIVACY_TITLE = `${SITE.name} Privacy Policy | Data Use and Account Protection`;
 
-export const DOCS_TITLE = `Documentation | ${SITE.name}`;
+export const DOCS_TITLE = `${SITE.name} Documentation | Setup, Editing and Publishing`;
 
-export const HOME_DESCRIPTION = "LightCMS is a Git based CMS for static sites.";
+export const HOME_DESCRIPTION =
+  "LightCMS is an open-source Git-backed CMS for static sites. Edit Markdown and frontmatter in your browser and publish to your GitHub repository.";
 
-export const DEMO_TITLE = `Live editor demo | ${SITE.name}`;
+export const DEMO_TITLE = `Try the LightCMS Editor | Live Markdown CMS Demo`;
 
 export const DEMO_DESCRIPTION =
   "Try the LightCMS editor in your browser: edit frontmatter, write Markdown and save a sample post. No account needed, nothing is committed to a repository.";

@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-
+Disallow: /search/*
+Disallow: /cms/*
 Sitemap: https://www.lightcms.me/sitemap.xml
 Sitemap: https://blogs.lightcms.me/sitemap.xml
 Sitemap: https://newsy.lightcms.me/sitemap.xml
