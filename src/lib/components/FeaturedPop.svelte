@@ -84,6 +84,7 @@
   <img
     src="https://apptooling.com/apptooling/images/badges/featured-on-light.svg"
     alt="Featured on App Tooling"
-    style="height:44px;width:auto"
+    class="h-11 w-auto"
+    height="44"
   />
 </a>

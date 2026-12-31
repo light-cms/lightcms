@@ -44,7 +44,7 @@ export const APP_THEMES: readonly AppTheme[] = [
   { id: "seafoam", label: "Seafoam", description: "Cool ocean teal theme" },
   { id: "terminus", label: "Terminus", description: "Terminal green theme" },
   { id: "vintage", label: "Vintage", description: "Retro cream theme" },
-  { id: "vox", label: "Vox", description: "High-contrast orange theme" },
+  { id: "vox", label: "Vox", description: "High contrast orange theme" },
   { id: "wintry", label: "Wintry", description: "Cool slate blue theme" },
 ] as const;
 

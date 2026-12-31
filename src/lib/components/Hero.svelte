@@ -74,7 +74,7 @@ const selfHostChecklist = [
               An editor built around your content.
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Frontmatter schema with an editor which makes you feel like a writer again
+              Define your frontmatter schema with an editor built for writers.
             </p>
           </div>
 
@@ -146,12 +146,12 @@ const selfHostChecklist = [
             <div
               class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-surface-200-800 bg-surface-200-800/35 px-3 py-2 text-xs"
             >
-              <span class="text-surface-700-300">Harper grammar check</span>
+              <span class="text-surface-700-300">Harper grammar checker</span>
               <span
                 class="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-primary-600-400"
               >
                 <Check size={12} aria-hidden="true" />
-                <span>In-browser</span>
+                <span>In browser</span>
               </span>
             </div>
           </div>
@@ -201,7 +201,7 @@ const selfHostChecklist = [
         >
           <div class="space-y-2">
             <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
-              Keep your static generator
+              Keep your static site generators
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
               {m.feature_templates_desc()}
@@ -432,7 +432,7 @@ draft: false
         id="roles-section-title"
         class="text-2xl font-bold tracking-tight text-surface-950-50 sm:text-3xl lg:text-4xl"
       >
-        A CMS for everyone shipping your site.
+        A Git-based CMS built for developers, writers, and self hosters
       </h2>
     </div>
 
@@ -445,7 +445,7 @@ draft: false
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
               <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-                For developers
+                For static site generator developers
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
                 Keep your Markdown files, YAML or TOML frontmatter schema, and existing CI/CD
@@ -486,7 +486,9 @@ tags:
         <div class="space-y-4">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
-              <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">For writers</h3>
+              <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
+                For writers editing plain Markdown
+              </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
                 Fill in structured fields for titles, dates, and tags, use voice dictation, and
                 publish without opening a terminal.
@@ -535,28 +537,26 @@ tags:
           </div>
         </div>
       </article>
-
-      <!-- Column 3: For self-hosters & teams -->
       <article
         class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
       >
         <div class="space-y-4">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-              For self-hosters
+              For teams following the self hosting guide
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
               Run LightCMS on your own infrastructure with your GitHub App, passkeys, magic links,
-              and 24 built-in themes.
+              and 24 built in themes.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
             <a
-              href={localizeHref("/docs/self-hosting-lightcms")}
+              href="https://blogs.lightcms.me/guides/self-hosting-lightcms"
               class="btn btn-sm preset-outlined-surface-200-800 bg-surface-50-950 min-h-11 gap-2 px-4 py-2 text-xs font-semibold hover:preset-tonal"
             >
               <ShieldCheck size={14} aria-hidden="true" />
-              <span>Self-hosting guide</span>
+              <span>Self hosting guide</span>
             </a>
             <a
               href={SITE.repository}

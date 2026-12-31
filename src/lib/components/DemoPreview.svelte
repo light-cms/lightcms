@@ -248,7 +248,7 @@ function getCollectionNavClass(key: CollectionKey): string {
             >
               <img
                 src="/logo-mark.png"
-                alt=""
+                alt="Journal Site workspace logo"
                 width="20"
                 height="20"
                 class="size-full object-contain"

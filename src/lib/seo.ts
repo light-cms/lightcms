@@ -7,7 +7,7 @@ export const SITE = {
   repository: "https://github.com/light-cms/lightcms",
   contactEmail: "hello@lightcms.me",
   contactFormUrl: "https://app.youform.com/forms/smwrhikc",
-  sponsorUrl: "https://upi.pratyay.online",
+  sponsorUrl: "https://buymeacoffee.com/pratyay360",
   blogUrl: "https://blogs.lightcms.me",
   twitterUrl: "https://x.com/lightcms5",
   blueskyUrl: "https://bsky.app/@lightcms.bsky.app",
@@ -22,7 +22,7 @@ export const PRIVACY_TITLE = `${SITE.name} Privacy Policy | Data Use and Account
 export const DOCS_TITLE = `${SITE.name} Documentation | Setup, Editing and Publishing`;
 
 export const HOME_DESCRIPTION =
-  "LightCMS is an open-source git based CMS for static sites. Edit Markdown and frontmatter in your browser and publish to your GitHub repository.";
+  "LightCMS is an open source git based CMS for static site generators. Commit plain Markdown with frontmatter to your git repository, or self host.";
 
 export const DEMO_TITLE = `Try the LightCMS Editor | Live Markdown CMS Demo`;
 
@@ -153,7 +153,7 @@ export function resolvePageSeo(pathname: string, override: PageSeoOverride = {})
     description: override.description ?? base.description,
     type: override.type ?? "website",
     image: override.image ?? DEFAULT_OG_IMAGE,
-    imageAlt: override.imageAlt ?? `${SITE.name} — ${title}`,
+    imageAlt: override.imageAlt ?? `${SITE.name}: ${title}`,
     ...(override.jsonLd === undefined ? {} : { jsonLd: override.jsonLd }),
   };
 }

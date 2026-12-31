@@ -41,7 +41,7 @@ describe("posthog-config", () => {
     });
   });
 
-  it("derives uiHost for self-hosted PostHog instances", () => {
+  it("derives uiHost for self hosted PostHog instances", () => {
     expect(
       resolvePostHogConfig({
         PUBLIC_POSTHOG_PROJECT_TOKEN: "phc_self_hosted",

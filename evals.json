@@ -5,7 +5,7 @@
       {
         "role": "user",
         "type": "message",
-        "content": "Find the documentation guide about self-hosting LightCMS and open it."
+        "content": "Find the documentation guide about self hosting LightCMS and open it."
       }
     ],
     "expectedCall": [

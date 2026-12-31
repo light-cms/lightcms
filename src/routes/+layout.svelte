@@ -395,8 +395,6 @@ function _dismissStarDialog() {
           </Popover.Portal>
         </Popover.Root>
       </div>
-
-      <!-- Desktop right actions (>= 1024px) -->
       <div class="hidden items-center gap-1.5 lg:flex">
         <LanguageSwitcher />
         <ToggleMode />
@@ -443,19 +441,20 @@ function _dismissStarDialog() {
         <div class="space-y-4">
           <Button.Root
             href={localizeHref("/")}
+            aria-label={m.nav_home_label()}
             class="inline-flex min-h-11 items-center gap-2.5 text-sm font-bold text-surface-950-50"
           >
             <img
               src="/logo-mark.png"
-              alt=""
+              alt="LightCMS logo"
               width="24"
               height="24"
               class="size-6 rounded-md object-contain"
             />
-            <span>LightCMS</span>
+            <span aria-hidden="true">LightCMS</span>
           </Button.Root>
           <p class="max-w-xs text-xs leading-relaxed text-surface-700-300">
-            Open source, Git based CMS for any static site generator.
+            Open source, git based CMS for static site generators.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <Featured />
@@ -530,7 +529,7 @@ function _dismissStarDialog() {
             </li>
             <li>
               <Button.Root
-                href="https://blogs.lightcms.me/blog/selfhost/"
+                href="https://blogs.lightcms.me/guides/self-hosting-lightcms"
                 class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
               >
                 Self hosting guide
@@ -538,7 +537,7 @@ function _dismissStarDialog() {
             </li>
             <li>
               <Button.Root
-                href="/docs/building-a-greener-web"
+                href={localizeHref("/docs/building-a-greener-web")}
                 class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
               >
                 Greener web
@@ -557,7 +556,7 @@ function _dismissStarDialog() {
                 href="https://newsy.lightcms.me"
                 class="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-surface-950-50"
               >
-                Newsy project
+                Newsy
               </Button.Root>
             </li>
           </ul>
@@ -656,7 +655,7 @@ function _dismissStarDialog() {
   </footer>
 </div>
 
-<div style="display:none">
+<div class="hidden">
   {#each locales as locale (locale)}
     <Button.Root href={localizeHref(page.url.pathname, { locale })}>{locale}</Button.Root>
   {/each}

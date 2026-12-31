@@ -26,6 +26,13 @@ $effect(() => {
 });
 </script>
 
+<svelte:head>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+  />
+</svelte:head>
+
 <Link />
 <MathBlock />
 <MathInline />

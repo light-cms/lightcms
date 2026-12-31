@@ -93,7 +93,7 @@ const footerActions: FooterAction[] = [
 
     <p>
       {m.about_opensource_p1()}{" "}
-      <a href={localizeHref("/docs/self-hosting-lightcms")} class="anchor">
+      <a href="https://blogs.lightcms.me/guides/self-hosting-lightcms" class="anchor">
         {m.about_opensource_guide_link()}
       </a>{" "}
       {m.about_opensource_p2()}

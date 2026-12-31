@@ -8,7 +8,7 @@ LightCMS lets teams manage Markdown, MDX, and YAML/TOML frontmatter directly in 
 
 - `/`: Product overview and quick-start links.
 - `/demo`: Interactive browser-only editor sandbox (no GitHub sign-in required).
-- `/docs`: LightCMS documentation hub covering setup, self-hosting, and image handling.
+- `/docs`: LightCMS documentation hub covering setup, self hosting, and image handling.
 - `/hall-of-fame`: Community showcase of sites built with LightCMS.
 - `/cms`: Authenticated publishing console for selecting GitHub repositories, branches, and collections.
 - `/cms/[collection]`: Structured collection folder and entry manager.

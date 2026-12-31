@@ -55,7 +55,7 @@ const sampleDocs: DocEntry[] = [
     serial: 1,
     date: "2026-01-01T00:00:00.000Z",
     preview: "/og-image.png",
-    raw: "# Self-Hosting LightCMS\n\nConfigure your environment variables.",
+    raw: "# Self Hosting LightCMS\n\nConfigure your environment variables.",
     section: "Get Started",
     badge: null,
   },

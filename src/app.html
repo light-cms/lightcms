@@ -22,12 +22,6 @@
       media="print"
       onload="this.media = 'all'"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
-      media="print"
-      onload="this.media = 'all'"
-    />
     <noscript>
       <link
         rel="stylesheet"
@@ -37,7 +31,6 @@
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.min.css"
       />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" />
       <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TK2MKHQ9"></script>
       <script>
         window.dataLayer = window.dataLayer || [];
@@ -49,11 +42,10 @@
     </noscript>
     <meta name="theme-color" content="#1e1e2e" />
     <meta name="text-scale" content="scale" />
-    <link rel="stylesheet" href="%sveltekit.assets%/webmcp.css" />
     %sveltekit.head%
   </head>
 
   <body data-sveltekit-preload-data="hover">
-    <div style="display: contents">%sveltekit.body%</div>
+    <div class="contents">%sveltekit.body%</div>
   </body>
 </html>

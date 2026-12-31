@@ -1,77 +1,69 @@
 <script lang="ts">
 import { Button } from "bits-ui";
-import { onMount } from "svelte";
+import { onDestroy } from "svelte";
 import * as m from "#lib/i18n/messages";
 
 const SUPADEMO_ID = "cmvvdyema01exqmwtg0adiw7p";
 const SUPADEMO_SCRIPT_SRC = "https://script.supademo.com/supademo.js";
 
 let status = $state<"idle" | "loading" | "ready" | "error">("idle");
-let openWhenReady = $state(false);
+let cleanupListeners: (() => void) | null = null;
 
 function handleOpenTour(): void {
-	if (typeof window !== "undefined" && window.Supademo) {
+	if (typeof window === "undefined") {
+		return;
+	}
+
+	if (window.Supademo) {
 		status = "ready";
 		window.Supademo.open(SUPADEMO_ID);
 		return;
 	}
 
-	if (status === "error") {
+	if (status === "loading" || status === "error") {
 		return;
 	}
 
-	openWhenReady = true;
 	status = "loading";
-}
-
-onMount(() => {
-	if (window.Supademo) {
-		status = "ready";
-		return;
-	}
 
 	const existing = document.querySelector<HTMLScriptElement>(
 		`script[src="${SUPADEMO_SCRIPT_SRC}"]`,
 	);
+	const script = existing ?? document.createElement("script");
 
 	const onScriptLoad = () => {
+		cleanupListeners = null;
 		if (window.Supademo) {
 			status = "ready";
-			if (openWhenReady) {
-				openWhenReady = false;
-				window.Supademo.open(SUPADEMO_ID);
-			}
+			window.Supademo.open(SUPADEMO_ID);
 			return;
 		}
 		status = "error";
-		openWhenReady = false;
 	};
 
 	const onScriptError = () => {
+		cleanupListeners = null;
 		status = "error";
-		openWhenReady = false;
 	};
 
-	if (existing) {
-		existing.addEventListener("load", onScriptLoad, { once: true });
-		existing.addEventListener("error", onScriptError, { once: true });
-		return () => {
-			existing.removeEventListener("load", onScriptLoad);
-			existing.removeEventListener("error", onScriptError);
-		};
-	}
-
-	const script = document.createElement("script");
-	script.src = SUPADEMO_SCRIPT_SRC;
-	script.async = true;
 	script.addEventListener("load", onScriptLoad, { once: true });
 	script.addEventListener("error", onScriptError, { once: true });
-	document.head.appendChild(script);
 
-	return () => {
+	cleanupListeners = () => {
 		script.removeEventListener("load", onScriptLoad);
 		script.removeEventListener("error", onScriptError);
 	};
+
+	if (!existing) {
+		script.src = SUPADEMO_SCRIPT_SRC;
+		script.async = true;
+		document.head.appendChild(script);
+	}
+}
+
+onDestroy(() => {
+	cleanupListeners?.();
+	cleanupListeners = null;
 });
 </script>
 
