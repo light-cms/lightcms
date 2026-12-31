@@ -66,7 +66,7 @@ function handleOpenChange(nextOpen: boolean): void {
     </DialogHeader>
 
     <div class="space-y-3 py-2">
-      <a
+      <Button.Root
         href={SITE.repository}
         target="_blank"
         rel="noopener noreferrer"
@@ -79,8 +79,8 @@ function handleOpenChange(nextOpen: boolean): void {
           class="h-4 w-4"
         />
         {m.star_dialog_star()}
-      </a>
-      <a
+      </Button.Root>
+      <Button.Root
         href="https://github.com/light-cms"
         target="_blank"
         rel="noopener noreferrer"
@@ -89,7 +89,7 @@ function handleOpenChange(nextOpen: boolean): void {
       >
         <Users size={16} />
         {m.star_dialog_follow()}
-      </a>
+      </Button.Root>
     </div>
 
     <DialogFooter class="flex justify-end bg-transparent p-0 border-0">

@@ -26,6 +26,7 @@ import { mode } from "mode-watcher";
 import { onMount } from "svelte";
 import { Toaster } from "svelte-sonner";
 import Carbonbadge from "#lib/components/custom/CarbonBadge.svelte";
+import FeedbackPopover from "#lib/components/custom/FeedbackPopover.svelte";
 import LanguageSwitcher from "#lib/components/custom/LanguageSwitcher.svelte";
 import MetaTags from "#lib/components/custom/MetaTags.svelte";
 import StarRepoDialog from "#lib/components/custom/StarRepoDialog.svelte";
@@ -101,19 +102,31 @@ function identifyCurrentUser() {
 		return;
 	}
 
+	const persistedDistinctId = posthogClient.get_distinct_id();
+	const isPersistedIdentified =
+		posthogClient.get_property("$user_state") === "identified";
+
 	if (!user) {
-		if (identifiedUserId) {
+		if (isPersistedIdentified) {
 			posthogClient.reset();
-			identifiedUserId = undefined;
 		}
+		identifiedUserId = undefined;
 		return;
 	}
 
-	if (user.id === identifiedUserId) {
+	if (
+		user.id === identifiedUserId &&
+		isPersistedIdentified &&
+		persistedDistinctId === user.id
+	) {
 		return;
 	}
 
-	if (identifiedUserId) {
+	const switchedUser =
+		(Boolean(identifiedUserId) && identifiedUserId !== user.id) ||
+		(isPersistedIdentified && persistedDistinctId !== user.id);
+
+	if (switchedUser) {
 		posthogClient.reset();
 	}
 
@@ -159,8 +172,28 @@ onMount(async () => {
 	}
 });
 
+function isAppRoute(pathname: string): boolean {
+	const stripped = stripLocaleFromPathname(pathname);
+	return (
+		stripped.startsWith("/cms") ||
+		stripped.startsWith("/auth") ||
+		stripped.startsWith("/github")
+	);
+}
+
 $effect(() => {
 	identifyCurrentUser();
+});
+
+$effect(() => {
+	if (!posthogClient) {
+		return;
+	}
+	if (isAppRoute(page.url.pathname)) {
+		posthogClient.startSessionRecording();
+	} else {
+		posthogClient.stopSessionRecording();
+	}
 });
 
 function _dismissStarDialog() {
@@ -614,6 +647,7 @@ function _dismissStarDialog() {
           </Button.Root>
         </div>
         <div class="flex items-center gap-2">
+          <FeedbackPopover />
           <LanguageSwitcher />
           <ToggleMode />
         </div>

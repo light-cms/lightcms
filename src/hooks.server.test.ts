@@ -160,6 +160,105 @@ describe("hooks.server", () => {
     expect(event.locals.posthogError?.distinctId).toBe("user-42");
   });
 
+  it("populates PostHog sessionId and identified distinctId from cookie when tracing headers are absent", async () => {
+    const now = Date.now();
+    const cookiePayload = encodeURIComponent(
+      JSON.stringify({
+        distinct_id: "user-cookie-1",
+        $user_state: "identified",
+        $sesid: [now - 5000, "0194b1e0-0000-7000-8000-000000000001", now - 60000],
+      }),
+    );
+
+    const event = createEvent("https://www.lightcms.me/github/install", {
+      cookie: `ph_phc_test_key_posthog=${cookiePayload}`,
+    });
+    const resolve = vi.fn().mockResolvedValue(new Response("ok"));
+
+    await handle({ event, resolve });
+
+    expect(withContextMock).toHaveBeenCalledTimes(1);
+    expect(withContextMock.mock.calls[0][0]).toEqual({
+      distinctId: "user-cookie-1",
+      sessionId: "0194b1e0-0000-7000-8000-000000000001",
+    });
+    expect(event.locals.posthogError?.distinctId).toBe("user-cookie-1");
+    expect(event.locals.posthogError?.properties.$session_id).toBe(
+      "0194b1e0-0000-7000-8000-000000000001",
+    );
+  });
+
+  it("ignores expired PostHog session cookies and opted-out visitors", async () => {
+    const now = Date.now();
+    const expiredPayload = encodeURIComponent(
+      JSON.stringify({
+        distinct_id: "user-cookie-1",
+        $user_state: "identified",
+        $sesid: [
+          now - 31 * 60 * 1000,
+          "0194b1e0-0000-7000-8000-000000000002",
+          now - 60 * 60 * 1000,
+        ],
+      }),
+    );
+
+    const expiredEvent = createEvent("https://www.lightcms.me/github/setup", {
+      cookie: `ph_phc_test_key_posthog=${expiredPayload}`,
+    });
+    const resolve = vi.fn().mockResolvedValue(new Response("ok"));
+
+    await handle({ event: expiredEvent, resolve });
+
+    expect(withContextMock.mock.calls[0][0]).toEqual({
+      distinctId: "user-cookie-1",
+      sessionId: undefined,
+    });
+
+    const activePayload = encodeURIComponent(
+      JSON.stringify({
+        distinct_id: "user-cookie-1",
+        $user_state: "identified",
+        $sesid: [now - 1000, "0194b1e0-0000-7000-8000-000000000003", now - 2000],
+      }),
+    );
+    const optedOutEvent = createEvent("https://www.lightcms.me/github/setup", {
+      cookie: `ph_phc_test_key_posthog=${activePayload}; __ph_opt_in_out_phc_test_key=0`,
+    });
+
+    await handle({ event: optedOutEvent, resolve });
+
+    expect(withContextMock.mock.calls[1][0]).toEqual({
+      distinctId: undefined,
+      sessionId: undefined,
+    });
+  });
+
+  it("prefers authenticated locals.user.id over stale client distinctId while keeping sessionId", async () => {
+    getSessionMock.mockResolvedValue({
+      session: { id: "sess-1", userId: "user-new" },
+      user: { id: "user-new", email: "new@example.com" },
+    });
+
+    const event = createEvent("https://www.lightcms.me/cms", {
+      cookie: "better-auth.session_token=sess-tok",
+      "x-posthog-distinct-id": "user-stale",
+      "x-posthog-session-id": "0194b1e0-0000-7000-8000-000000000004",
+    });
+    const resolve = vi.fn().mockResolvedValue(new Response("ok"));
+
+    await handle({ event, resolve });
+
+    expect(withContextMock).toHaveBeenCalledTimes(2);
+    expect(withContextMock.mock.calls[1][0]).toEqual({
+      distinctId: "user-new",
+      sessionId: "0194b1e0-0000-7000-8000-000000000004",
+    });
+    expect(event.locals.posthogError?.distinctId).toBe("user-new");
+    expect(event.locals.posthogError?.properties.$session_id).toBe(
+      "0194b1e0-0000-7000-8000-000000000004",
+    );
+  });
+
   it("skips getSession lookup when request has no session cookie or Authorization header", async () => {
     const event = createEvent("https://lightcms.example/api/docs");
     const resolve = vi.fn().mockResolvedValue(new Response("ok"));

@@ -4,6 +4,7 @@ import { streamText } from "ai";
 import { resolveAiConfig } from "#lib/server/ai";
 import { emitPostHogLog, flushAiObservability } from "#lib/server/ai-observability";
 import { getUserGitHubAvatar } from "#lib/server/github-user-access";
+import { posthog } from "#lib/server/posthog";
 import {
   isSpeechTranscriptionConfigured,
   type SpeechProvider,
@@ -11,6 +12,10 @@ import {
 } from "#lib/server/transcription";
 import { cmsRouter } from "./cms-router";
 import { authedProcedure, publicProcedure } from "./context";
+
+function resolveObservabilitySessionId(fallbackSessionId: string): string {
+  return posthog.getContext()?.sessionId ?? fallbackSessionId;
+}
 
 const generateContent = publicProcedure
   .input(type<{ prompt: string }>())
@@ -43,7 +48,7 @@ const generateContent = publicProcedure
       runtimeContext: context.session
         ? {
             distinctId: context.session.userId,
-            sessionId: context.session.id,
+            sessionId: resolveObservabilitySessionId(context.session.id),
             traceName: "cms_editor_content_generation",
           }
         : undefined,
@@ -126,7 +131,7 @@ const transcribeSpeech = publicProcedure
         observability: context.session
           ? {
               distinctId: context.session.userId,
-              sessionId: context.session.id,
+              sessionId: resolveObservabilitySessionId(context.session.id),
               traceId: crypto.randomUUID(),
             }
           : undefined,

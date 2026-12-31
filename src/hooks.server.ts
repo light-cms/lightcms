@@ -1,6 +1,7 @@
 import { context, isSpanContextValid, trace } from "@opentelemetry/api";
 import type { RequestEvent } from "@sveltejs/kit";
 import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
+import { cookieStoreFromHeader, readPostHogCookie } from "posthog-node";
 import { enrichCurrentSpan } from "posthog-node/otel";
 import { isPostHogProxyPath, resolvePostHogProxyTarget } from "#lib/posthog-config";
 import { ensureServerObservability } from "#lib/server/ai-observability";
@@ -212,6 +213,97 @@ function hasSessionCredentials(headers: Headers): boolean {
   return cookie.includes("session_token=");
 }
 
+const POSTHOG_SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const POSTHOG_SESSION_MAX_LENGTH_MS = 24 * 60 * 60 * 1000;
+const OPTED_OUT_CONSENT_VALUES = new Set(["0", "false", "no"]);
+
+function isRecentSessionTimestamp(
+  timestamp: number | undefined,
+  now: number,
+  maxAgeMs: number,
+): boolean {
+  if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
+    return false;
+  }
+  return Math.abs(now - timestamp) <= maxAgeMs;
+}
+
+/**
+ * Extracts PostHog session and identified distinct ID from the `posthog-js`
+ * cookie for full-page navigations and redirects where tracing headers are absent.
+ */
+function readPostHogCookieContext(cookieHeader: string | null): {
+  distinctId: string | undefined;
+  sessionId: string | undefined;
+} {
+  if (!cookieHeader) {
+    return { distinctId: undefined, sessionId: undefined };
+  }
+
+  const { apiKey } = getServerPostHogConfig();
+  if (!apiKey) {
+    return { distinctId: undefined, sessionId: undefined };
+  }
+
+  const cookies = cookieStoreFromHeader(cookieHeader);
+  const consentValue = cookies.get(`__ph_opt_in_out_${apiKey}`)?.value?.trim().toLowerCase();
+  if (consentValue && OPTED_OUT_CONSENT_VALUES.has(consentValue)) {
+    return { distinctId: undefined, sessionId: undefined };
+  }
+
+  const cookieState = readPostHogCookie(cookies, apiKey);
+  if (!cookieState) {
+    return { distinctId: undefined, sessionId: undefined };
+  }
+
+  const now = Date.now();
+  const hasRecentActivity = isRecentSessionTimestamp(
+    cookieState.sessionLastActivityTimestamp,
+    now,
+    POSTHOG_SESSION_IDLE_TIMEOUT_MS,
+  );
+  const startTimestamp =
+    cookieState.sessionStartTimestamp ?? cookieState.sessionLastActivityTimestamp;
+  const withinMaxDuration = isRecentSessionTimestamp(
+    startTimestamp,
+    now,
+    POSTHOG_SESSION_MAX_LENGTH_MS,
+  );
+
+  let sessionId: string | undefined;
+  if (hasRecentActivity && withinMaxDuration) {
+    sessionId = tracingId(cookieState.sessionId);
+  }
+
+  let distinctId: string | undefined;
+  if (cookieState.isIdentified) {
+    distinctId = tracingId(cookieState.distinctId);
+  }
+
+  return { distinctId, sessionId };
+}
+
+function resolvePostHogRequestContext(event: RequestEvent): {
+  distinctId: string | undefined;
+  sessionId: string | undefined;
+} {
+  const existing = posthog.getContext();
+  const headerDistinctId =
+    existing?.distinctId ?? tracingId(event.request.headers.get("x-posthog-distinct-id"));
+  const headerSessionId =
+    existing?.sessionId ?? tracingId(event.request.headers.get("x-posthog-session-id"));
+
+  if (headerDistinctId && headerSessionId) {
+    return { distinctId: headerDistinctId, sessionId: headerSessionId };
+  }
+
+  const cookieContext = readPostHogCookieContext(event.request.headers.get("cookie"));
+  return {
+    distinctId: headerDistinctId ?? cookieContext.distinctId,
+    sessionId: headerSessionId ?? cookieContext.sessionId,
+  };
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
   const csrfResponse = checkCsrf(event);
   if (csrfResponse) {
@@ -222,15 +314,11 @@ export const handle: Handle = async ({ event, resolve }) => {
     return await proxyPostHogRequest(event);
   }
 
-  const existing = posthog.getContext();
-  const headerDistinctId =
-    existing?.distinctId ?? tracingId(event.request.headers.get("x-posthog-distinct-id"));
-  const sessionId =
-    existing?.sessionId ?? tracingId(event.request.headers.get("x-posthog-session-id"));
+  const { distinctId: initialDistinctId, sessionId } = resolvePostHogRequestContext(event);
 
   const spanContext = event.tracing.root.spanContext();
   event.locals.posthogError = {
-    distinctId: headerDistinctId,
+    distinctId: initialDistinctId,
     properties: {
       ...(sessionId ? { $session_id: sessionId } : {}),
       ...(event.tracing.enabled && isSpanContextValid(spanContext)
@@ -240,7 +328,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   };
 
   return posthog.withContext(
-    { distinctId: headerDistinctId, sessionId },
+    { distinctId: initialDistinctId, sessionId },
     async () => {
       if (!building && hasSessionCredentials(event.request.headers)) {
         const session = await getAuth().api.getSession({
@@ -251,8 +339,8 @@ export const handle: Handle = async ({ event, resolve }) => {
         event.locals.user = session?.user;
       }
 
-      const resolvedDistinctId = headerDistinctId ?? event.locals.user?.id;
-      if (resolvedDistinctId && resolvedDistinctId !== headerDistinctId) {
+      const resolvedDistinctId = event.locals.user?.id ?? initialDistinctId;
+      if (resolvedDistinctId && resolvedDistinctId !== initialDistinctId) {
         if (event.locals.posthogError) {
           event.locals.posthogError.distinctId = resolvedDistinctId;
         }

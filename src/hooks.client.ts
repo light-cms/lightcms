@@ -31,7 +31,16 @@ export function init() {
     defaults: "2026-08-30",
     capture_pageview: "history_change",
     capture_pageleave: "if_capture_pageview",
-    person_profiles: "always",
+    person_profiles: "identified_only",
+    autocapture: {
+      url_allowlist: [/\/(cms|auth|github)(\/|\?|$)/],
+    },
+    capture_dead_clicks: false,
+    capture_heatmaps: false,
+    capture_performance: false,
+    disable_conversations: true,
+    disable_surveys: true,
+    disable_session_recording: true,
     tracing_headers: [window.location.hostname],
     capture_exceptions: {
       capture_unhandled_errors: true,
