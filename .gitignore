@@ -48,3 +48,4 @@ DESIGN.md
 .cache/ansible-environments/
 .codebuddy/skills/
 .agents/skills/
+.env*

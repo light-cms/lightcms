@@ -1,23 +1,18 @@
 # LightCMS
 
-> Open-source Git-native headless CMS and markdown publishing console for static site generators (Hugo, Astro, Zola, Jekyll, Eleventy, and SvelteKit).
+Lightcms is an git based cms for static site generators.
 
-LightCMS lets teams manage Markdown, MDX, and YAML/TOML frontmatter directly in GitHub repositories through a rich editor, collection browser, and repository file explorer.
+Lightcms has some founding principles:
+1, it should be easy to use easy to set up and easy to maintain
+2, it should be tech/ssg neutral
+3, it should be as polished as possible and have the ux to make anyone a writer again.
+4, it should make the user fall in love with writing again.
 
-## Key Routes
 
-- `/`: Product overview and quick-start links.
-- `/demo`: Interactive browser-only editor sandbox (no GitHub sign-in required).
-- `/docs`: LightCMS documentation hub covering setup, self hosting, and image handling.
-- `/hall-of-fame`: Community showcase of sites built with LightCMS.
-- `/cms`: Authenticated publishing console for selecting GitHub repositories, branches, and collections.
-- `/cms/[collection]`: Structured collection folder and entry manager.
-- `/cms/tree`: Full repository file and folder explorer.
+follow ssg guidelines from the skills repo.
 
-## Client-Side WebMCP Tools
+[https://github.com/light-cms/skills](https://github.com/light-cms/skills)
 
-Pages register client-side WebMCP tools on `document.modelContext` scoped to the active view:
+follow the references as per the detected ssg.
 
-- Global (`*`): `search_docs`, `open_page`
-- CMS console & explorer (`/cms*`): `get_cms_workspace`, `list_cms_items`, `create_cms_branch`, `create_cms_item`, `move_cms_items`, `delete_cms_items`
-- Content editor (`/cms/[collection]/[slug]`, `/cms/edit/*`, `/demo`): `get_editor_state`, `update_editor_content`, `draft_editor_content`, `save_editor_entry`
+[https://github.com/light-cms/skills/tree/main/references](https://github.com/light-cms/skills/tree/main/references)

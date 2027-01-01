@@ -4,7 +4,6 @@ import { captureLog } from "#lib/client/logging";
 import { initBrowserTracing, startSpan } from "#lib/client/tracing";
 import { POSTHOG_INGEST_PATH, resolvePostHogConfig } from "#lib/posthog-config";
 import { dev } from "$app/env";
-import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_PROJECT_TOKEN } from "$app/env/public";
 
 let posthogInitialized = false;
 
@@ -19,46 +18,38 @@ function describeError(error: unknown): string {
   return String(error);
 }
 
-export function init() {
-  const { apiKey, uiHost } = resolvePostHogConfig({
-    PUBLIC_POSTHOG_PROJECT_TOKEN,
-    PUBLIC_POSTHOG_HOST,
-  });
+posthog.init("phc_AS2JXQsqEwNNreH5kra5Eefd5TijExE5eiLfwdzXLhPg", {
+  api_host: "https://us.i.posthog.com",
+  defaults: "2026-08-30",
+  capture_pageview: "history_change",
+  capture_pageleave: "if_capture_pageview",
+  person_profiles: "identified_only",
+  autocapture: {
+    url_allowlist: [/\/(cms|auth|github)(\/|\?|$)/],
+  },
+  capture_dead_clicks: false,
+  capture_heatmaps: false,
+  capture_performance: false,
+  disable_conversations: true,
+  disable_surveys: true,
+  disable_session_recording: true,
+  tracing_headers: [window.location.hostname],
+  capture_exceptions: {
+    capture_unhandled_errors: true,
+    capture_unhandled_rejections: true,
+    capture_console_errors: false,
+  },
+  logs: {
+    serviceName: "lightcms-web",
+    environment: dev ? "development" : "production",
+  },
+});
+posthogInitialized = true;
 
-  posthog.init(apiKey, {
-    api_host: POSTHOG_INGEST_PATH,
-    ui_host: uiHost,
-    defaults: "2026-08-30",
-    capture_pageview: "history_change",
-    capture_pageleave: "if_capture_pageview",
-    person_profiles: "identified_only",
-    autocapture: {
-      url_allowlist: [/\/(cms|auth|github)(\/|\?|$)/],
-    },
-    capture_dead_clicks: false,
-    capture_heatmaps: false,
-    capture_performance: false,
-    disable_conversations: true,
-    disable_surveys: true,
-    disable_session_recording: true,
-    tracing_headers: [window.location.hostname],
-    capture_exceptions: {
-      capture_unhandled_errors: true,
-      capture_unhandled_rejections: true,
-      capture_console_errors: false,
-    },
-    logs: {
-      serviceName: "lightcms-web",
-      environment: dev ? "development" : "production",
-    },
-  });
-  posthogInitialized = true;
-
-  initBrowserTracing({
-    posthogKey: apiKey,
-    posthogHost: POSTHOG_INGEST_PATH,
-  });
-}
+initBrowserTracing({
+  posthogKey: "phc_AS2JXQsqEwNNreH5kra5Eefd5TijExE5eiLfwdzXLhPg",
+  posthogHost: "https://us.i.posthog.com",
+});
 
 export const handleError: HandleClientError = ({ kind, error }) => {
   console.error(error);

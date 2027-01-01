@@ -84,7 +84,7 @@ You get full version history, diffs and pull request reviews without being locke
 
 The main friction with a pure Git workflow is onboarding non developers. Asking a product manager, support writer, or community member to install a local toolchain and run Git commands slows down simple edits.
 
-[LightCMS](https://www.lightcms.me/) lets non developers edit those files without running Git locally. It connects to your repository as a Git based headless CMS, works with any static site generator, and gives you a browser based editor (plus an optional OpenAI compatible writing assistant) that commits Markdown and frontmatter straight back to Git. Reviews still happen through your normal repo workflow. If you want to run it yourself, check out [Self Hosting LightCMS](/docs/self-hosting-lightcms).
+[LightCMS](https://www.lightcms.me/) lets non developers edit those files without running Git locally. It connects to your repository as a Git based headless CMS, works with any static site generator, and gives you a browser based editor (plus an optional OpenAI compatible writing assistant) that commits Markdown and frontmatter straight back to Git. Reviews still happen through your normal repo workflow. If you want to run it yourself, check out [Self Hosting LightCMS](https://blogs.lightcms.me/guides/self-hosting-lightcms).
 
 ## Keeping documentation greener
 

@@ -1,3 +1,4 @@
+import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
 import adapter from "@sveltejs/adapter-auto";
 import { enhancedImages } from "@sveltejs/enhanced-img";
 import { sveltekit } from "@sveltejs/kit/vite";
@@ -13,26 +14,29 @@ export default defineConfig({
   fmt: {
     ignorePatterns: [],
   },
+  server: {
+    cors: { origin: "*" },
+  },
   plugins: [
+    svelteDevtools(),
     enhancedImages(),
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
+      tracing: { server: true },
       csrf: {
-        trustedOrigins: ["*.lightcms.me"],
+        trustedOrigins: ["*"],
       },
       paths: {
-        relative: false,
+        relative: true,
       },
       prerender: {
         handleMissingId: "warn",
-        handleHttpError: ({ path, referrer, message }) => {
-          console.warn(`[prerender] ${message} at ${path} (linked from ${referrer})`);
-        },
       },
       experimental: { remoteFunctions: true },
-      tracing: { server: true },
-      compilerOptions: { experimental: { async: true } },
+      compilerOptions: {
+        experimental: { async: true },
+      },
     }),
   ],
   devtools: { apply: "serve", clientAuth: true },

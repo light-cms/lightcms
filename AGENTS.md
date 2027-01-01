@@ -3,7 +3,7 @@
 no sloppy ternary operators use of or operator and operator unnecessaryly
 follow all the best practices in code. code quality is paramount.
 
-[sveltekit](https://svelte.dev/llms-full.txt)
+[sveltekit](https://svelte.dev/docs/kit/llms.txt)
 [tiptap editor](https://raw.githubusercontent.com/ueberdosis/tiptap/refs/heads/main/skills/tiptap/SKILL.md)
 [better-auth](https://better-auth.com/docs/beta/llms.txt)
 [drizzle](https://orm.drizzle.team/llms-full.txt)
@@ -12,8 +12,14 @@ follow all the best practices in code. code quality is paramount.
 [octokit](https://deepwiki.com/octokit/octokit.js)
 [github-app](https://market.lobehub.com/s/skills/phrazzld-spellbook-github-app-scaffold)
 [github-app](https://probot-probot.mintlify.app/mcp)
-
-[ui guide](https://www.skeleton.dev/llms-svelte.txt)
+[bits-ui](https://www.bits-ui.com/llms.txt)
+[skeleton ui](https://www.skeleton.dev/llms-svelte.txt)
+[orpc](https://orpc.dev/llms.txt)
+[vercel](https://vercel.com/llms.txt)
+[posthog](https://posthog.com/llms.txt)
+[vite](https://vite.dev/llms.txt)
+[turborepo](https://turborepo.dev/llms.txt)
+[ai-sdk](https://ai-sdk.dev/llms.txt)
 
 <!--VITE PLUS START-->
 
