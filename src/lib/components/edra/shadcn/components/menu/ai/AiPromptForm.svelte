@@ -1,6 +1,6 @@
 <script lang="ts">
 import ArrowUp from "@lucide/svelte/icons/arrow-up";
-import Sparkles from "@lucide/svelte/icons/sparkles";
+import PenLine from "@lucide/svelte/icons/pen-line";
 import { Input } from "bits-ui";
 import { Button } from "#lib/components/ui/button/index";
 import MicButton from "../../../../harper/MicButton.svelte";
@@ -40,16 +40,18 @@ const appendTranscript = (text: string) => {
   }}
 >
   <div
-    class="flex size-6 shrink-0 items-center justify-center rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400"
+    class="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+    aria-hidden="true"
   >
-    <Sparkles class="size-3.5" />
+    <PenLine class="size-3.5" />
   </div>
 
   <Input.Root
     type="text"
     bind:value
     bind:ref={inputRef}
-    placeholder={hasSelection ? "Ask AI anything..." : "Ask AI to write anything..."}
+    placeholder={hasSelection ? "Describe the edit..." : "Describe what to write..."}
+    aria-label={hasSelection ? "Edit instruction" : "Writing prompt"}
     class="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
   />
 
@@ -61,9 +63,10 @@ const appendTranscript = (text: string) => {
   <Button
     type="submit"
     size="icon-xs"
+    aria-label="Submit prompt"
     disabled={!value.trim()}
-    class="size-6 rounded-full bg-purple-600 hover:bg-purple-700 text-white disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground transition-all"
+    class="size-6 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-30 disabled:bg-muted disabled:text-muted-foreground transition-colors"
   >
-    <ArrowUp class="size-3.5" />
+    <ArrowUp class="size-3.5" aria-hidden="true" />
   </Button>
 </form>

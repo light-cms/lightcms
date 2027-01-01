@@ -130,7 +130,7 @@ export function handleKeyDown(e: KeyboardEvent): boolean {
       {const isActive = $derived(
         selectedGroupIndex === groupIndex && selectedCommandIndex === commandIndex,
       )}
-      {const isPurple = $derived(
+      {const isHighlighted = $derived(
         cmd.name === "ai" || cmd.name === "image" || grp.name === "upload",
       )}
       <Button
@@ -149,9 +149,10 @@ export function handleKeyDown(e: KeyboardEvent): boolean {
         onclick={() => selectItem(groupIndex, commandIndex)}
       >
         <Icon
-          class="size-4.5 shrink-0 {isPurple
-            ? 'text-[#8b5cf6] dark:text-[#a78bfa]'
+          class="size-4.5 shrink-0 {isHighlighted
+            ? 'text-primary'
             : 'text-muted-foreground'}"
+          aria-hidden="true"
         />
         <div class="flex flex-col items-start overflow-hidden text-start">
           <span class="text-sm font-medium leading-tight text-foreground">{cmd.tooltip}</span>

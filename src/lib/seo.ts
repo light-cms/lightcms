@@ -22,21 +22,21 @@ export const PRIVACY_TITLE = `${SITE.name} Privacy Policy | Data Use and Account
 export const DOCS_TITLE = `${SITE.name} Documentation | Setup, Editing and Publishing`;
 
 export const HOME_DESCRIPTION =
-  "LightCMS is an open source git based CMS for static site generators. Commit plain Markdown with frontmatter to your git repository, or self host.";
+  "LightCMS is an open source, Git based CMS for static site generators. Commit plain Markdown with frontmatter to your repository, or self host.";
 
 export const DEMO_TITLE = `Try the LightCMS Editor | Live Markdown CMS Demo`;
 
 export const DEMO_DESCRIPTION =
-  "Try the LightCMS editor in your browser: edit frontmatter, write Markdown and save a sample post. No account needed, nothing is committed to a repository.";
+  "Try the LightCMS editor in your browser: edit frontmatter, write Markdown, and save a sample post. No account needed, and nothing is committed.";
 
 export const ABOUT_DESCRIPTION =
-  "Learn how LightCMS works: a focused, fast CMS that stores every post as markdown in your own GitHub repository, with an access model Git already provides.";
+  "How LightCMS works: a browser editor that stores every post as plain Markdown in your own GitHub repository, using Git permissions and history.";
 
 export const PRIVACY_DESCRIPTION =
   "How LightCMS collects, uses, and protects your account, authentication, and GitHub repository access data.";
 
 export const DOCS_DESCRIPTION =
-  "Local LightCMS documentation: connect a repository, organize collections, edit markdown, and publish without leaving the app.";
+  "LightCMS documentation: connect a repository, organize collections, edit Markdown, and publish from your browser.";
 
 export const DEFAULT_OG_IMAGE = "/og-image.png";
 

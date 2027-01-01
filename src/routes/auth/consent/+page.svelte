@@ -4,9 +4,9 @@ import ExternalLink from "@lucide/svelte/icons/external-link";
 import ShieldAlert from "@lucide/svelte/icons/shield-alert";
 import ShieldCheck from "@lucide/svelte/icons/shield-check";
 import { Button, Checkbox, Input, Label } from "bits-ui";
-import type { ActionData, PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data, form }: { data: PageData; form?: ActionData } = $props();
+let { data, form }: PageProps = $props();
 
 const SCOPE_LABELS: Record<string, string> = {
 	openid: "Verify your LightCMS identity",
@@ -32,11 +32,15 @@ function describeScope(scope: string): string {
   >
     {#if !data.valid}
       <div class="flex items-start gap-3">
-        <span class="grid size-10 shrink-0 place-items-center rounded-xl preset-tonal-error">
+        <span
+          class="grid size-10 shrink-0 place-items-center rounded-xl preset-tonal-error"
+        >
           <ShieldAlert size={20} />
         </span>
         <div class="space-y-1">
-          <h1 class="text-xl font-bold text-surface-950-50">Authorization Unavailable</h1>
+          <h1 class="text-xl font-bold text-surface-950-50">
+            Authorization Unavailable
+          </h1>
           <p class="text-sm text-surface-700-300">{data.error}</p>
         </div>
       </div>
@@ -47,29 +51,38 @@ function describeScope(scope: string): string {
       </div>
     {:else}
       <header class="space-y-2">
-        <div class="badge preset-tonal-primary gap-2 px-3 py-1 text-xs font-bold">
+        <div
+          class="badge preset-tonal-primary gap-2 px-3 py-1 text-xs font-bold"
+        >
           <ShieldCheck size={14} />
           <span>Authorization Request</span>
         </div>
         <h1 class="text-2xl font-black tracking-tight text-surface-950-50">
-          {data.clientName ? `${data.clientName} requests access` : "Application requests access"}
+          {data.clientName
+            ? `${data.clientName} requests access`
+            : "Application requests access"}
         </h1>
         <p class="text-sm text-surface-700-300 leading-relaxed">
           {#if data.clientName && data.clientIdHost}
             The application identifies itself as
-            <strong class="text-surface-950-50">{data.clientName}</strong> (<span
-              class="font-mono text-xs"
-            >
+            <strong class="text-surface-950-50">{data.clientName}</strong>
+            (<span class="font-mono text-xs">
               {data.clientIdHost}
             </span>).
           {:else if data.clientIdHost}
             Client host:
-            <span class="font-mono text-xs text-surface-950-50">{data.clientIdHost}</span>.
+            <span class="font-mono text-xs text-surface-950-50">
+              {data.clientIdHost}
+            </span>.
           {:else}
-            Client ID: <span class="font-mono text-xs text-surface-950-50">{data.clientId}</span>.
+            Client ID: <span class="font-mono text-xs text-surface-950-50">
+              {data.clientId}
+            </span>.
           {/if}
           {#if data.userEmail}
-            Signed in as <strong class="text-surface-950-50">{data.userEmail}</strong>.
+            Signed in as <strong class="text-surface-950-50">
+              {data.userEmail}
+            </strong>.
           {/if}
         </p>
       </header>
@@ -77,7 +90,9 @@ function describeScope(scope: string): string {
       <div
         class="rounded-xl border border-surface-200-800 bg-surface-200-800/40 p-4 text-xs space-y-1.5"
       >
-        <div class="text-surface-700-300">Authorization response will be sent to:</div>
+        <div class="text-surface-700-300">
+          Authorization response will be sent to:
+        </div>
         <div class="font-mono font-semibold text-surface-950-50 break-all">
           {data.redirectTarget}
         </div>
@@ -131,7 +146,9 @@ function describeScope(scope: string): string {
 
         {#if data.scopes.length > 0}
           <div class="space-y-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-surface-700-300">
+            <h2
+              class="text-xs font-bold uppercase tracking-wider text-surface-700-300"
+            >
               Requested Permissions
             </h2>
             <ul class="space-y-2">
@@ -152,11 +169,18 @@ function describeScope(scope: string): string {
                       {/if}
                     {/snippet}
                   </Checkbox.Root>
-                  <Label.Root for={`scope-${scope}`} class="text-sm leading-snug cursor-pointer">
+                  <Label.Root
+                    for={`scope-${scope}`}
+                    class="text-sm leading-snug cursor-pointer"
+                  >
                     <span class="block font-medium text-surface-950-50">
                       {describeScope(scope)}
                     </span>
-                    <span class="block font-mono text-[11px] text-surface-700-300">{scope}</span>
+                    <span
+                      class="block font-mono text-[11px] text-surface-700-300"
+                    >
+                      {scope}
+                    </span>
                   </Label.Root>
                 </li>
               {/each}
@@ -164,7 +188,9 @@ function describeScope(scope: string): string {
           </div>
         {/if}
 
-        <footer class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
+        <footer
+          class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2"
+        >
           <Button.Root
             type="submit"
             name="decision"

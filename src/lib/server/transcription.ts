@@ -37,7 +37,7 @@ export interface SpeechTranscriptionResult {
 }
 
 const NOT_CONFIGURED_MESSAGE =
-  "No speech transcription provider is configured. Please set SPEECH_API_KEY and SPEECH_MODEL (OpenAI-compatible), or WIT_AI_TOKEN (Wit.ai).";
+  "No speech transcription provider is configured. Please set SPEECH_API_KEY and SPEECH_MODEL (OpenAI compatible), or WIT_AI_TOKEN (Wit.ai).";
 
 export function isSpeechProviderConfigured(provider: SpeechProvider): boolean {
   if (provider === SPEECH_PROVIDERS.wit) {

@@ -18,7 +18,7 @@ import * as m from "#lib/i18n/messages";
 import { getAuthenticatorName } from "#lib/passkey";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
 type PasskeySummary = {
 	id: string;
@@ -33,7 +33,7 @@ type PasskeyError = {
 	message?: string;
 };
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 const nextPath = $derived(data.next ?? "/cms");
 const authForm = untrack(() => superForm(data.form));
 const {
@@ -448,10 +448,9 @@ $effect(() => {
         role="alert"
       >
         {#if authError === "account_not_linked"}
-          An account already exists with this email address. Automatic account linking is now
-          enabled—please click Continue with GitHub again to link your accounts.
+          An account already exists with this email address. Sign in with the method you used first.
         {:else}
-          Authentication error: {authError}. Please try again.
+          Authentication error: {authError}.
         {/if}
       </div>
     {/if}
@@ -597,6 +596,8 @@ $effect(() => {
                       bind:ref={renamePasskeyInput}
                       bind:value={editingPasskeyName}
                       aria-label={m.auth_rename_passkey()}
+                      aria-invalid={passkeyError ? "true" : undefined}
+                      aria-describedby={passkeyError ? "passkey-error" : undefined}
                       autocomplete="off"
                       maxlength={64}
                       class="input field-sm flex-1"
@@ -643,7 +644,7 @@ $effect(() => {
                         class="btn-icon btn-icon-sm hover:preset-tonal-error text-error-500"
                         disabled={removingPasskeyId === passkey.id}
                         aria-label={m.auth_remove_passkey()}
-                        onclick={() => removePasskey(passkey.id)}
+                        onclick={removePasskey.bind(null, passkey.id)}
                       >
                         <Trash2 size={14} />
                       </Button.Root>
@@ -732,7 +733,7 @@ $effect(() => {
     {/if}
 
     {#if passkeyError}
-      <div class="card preset-tonal-error p-3 text-sm font-medium" role="alert">
+      <div id="passkey-error" class="card preset-tonal-error p-3 text-sm font-medium" role="alert">
         {passkeyError}
       </div>
     {/if}

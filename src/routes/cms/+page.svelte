@@ -11,7 +11,6 @@ import GitFork from "@lucide/svelte/icons/git-fork";
 import Layers from "@lucide/svelte/icons/layers";
 import LayoutTemplate from "@lucide/svelte/icons/layout-template";
 import Settings from "@lucide/svelte/icons/settings";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import { Button, Label, Select } from "bits-ui";
 import { onMount } from "svelte";
 import { toast } from "svelte-sonner";
@@ -24,9 +23,9 @@ import { createLightCmsClient } from "#lib/orpc-client";
 import { assertCollectionName } from "#lib/utils/collection-name";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 let _selectingRepository = $state(false);
 let _selectingBranch = $state(false);
@@ -69,17 +68,23 @@ const selectedRepositoryValue = $derived(
 		: "",
 );
 const repositoryItems = $derived(
-	repositories.map((repository) => ({
-		value: `${repository.installationId}:${repository.fullName}`,
-		label: `${repository.fullName} (${repository.accountLogin})`,
-	})),
+	repositories.map(
+		(repository: {
+			installationId: any;
+			fullName: any;
+			accountLogin: any;
+		}) => ({
+			value: `${repository.installationId}:${repository.fullName}`,
+			label: `${repository.fullName} (${repository.accountLogin})`,
+		}),
+	),
 );
 const selectedRepositoryLabel = $derived.by(() => {
 	if (_selectingRepository) {
 		return "Opening repository...";
 	}
 	const match = repositoryItems.find(
-		(item) => item.value === selectedRepositoryValue,
+		(item: { value: string }) => item.value === selectedRepositoryValue,
 	);
 	if (match) {
 		return match.label;
@@ -91,16 +96,18 @@ const branchItems = $derived(
 		? [
 				{
 					value: activeBranch,
-					label: activeBranch || "default branch",
+					label: activeBranch || "main",
 				},
 			]
-		: branches.map((branch) => ({
+		: branches.map((branch: { name: any; isDefault: any }) => ({
 				value: branch.name,
 				label: branch.isDefault ? `${branch.name} (default)` : branch.name,
 			})),
 );
 const selectedBranchLabel = $derived.by(() => {
-	const match = branchItems.find((item) => item.value === activeBranch);
+	const match = branchItems.find(
+		(item: { value: any }) => item.value === activeBranch,
+	);
 	if (match) {
 		return match.label;
 	}
@@ -113,7 +120,7 @@ function _selectRepository(value: string) {
 	const installationId = Number(value.slice(0, separator));
 	const repositoryName = value.slice(separator + 1);
 	const repository = repositories.find(
-		(item) =>
+		(item: { installationId: number; fullName: string }) =>
 			item.installationId === installationId &&
 			item.fullName === repositoryName,
 	);
@@ -187,23 +194,22 @@ onMount(() => {
     class="flex flex-col gap-6 border-b border-surface-200-800 pb-8 md:flex-row md:items-end md:justify-between"
   >
     <div class="space-y-2">
-      <div class="badge preset-tonal-primary gap-1.5 px-2.5 py-1 text-xs font-bold">
-        <Sparkles size={12} />
-        <span>Workspace</span>
-      </div>
-      <h1 class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl">
+      <h1
+        class="text-3xl font-black tracking-tight text-surface-950-50 sm:text-4xl"
+      >
         Publishing Console
       </h1>
       <Button.Root
         type="button"
-        class="btn btn-sm group rounded-full border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold hover:border-primary-500 hover:bg-primary-500/10"
+        class="btn btn-sm group rounded-lg border border-dashed border-primary-500/40 bg-primary-500/5 px-3.5 py-2 text-xs font-semibold hover:border-primary-500 hover:bg-primary-500/10"
         onclick={() => (_templatesOpen = true)}
       >
-        <LayoutTemplate size={14} class="text-primary-500" />
-        <span>Get one from template</span>
+        <LayoutTemplate size={14} class="text-primary-500" aria-hidden="true" />
+        <span>Start from a template</span>
         <ArrowUpRight
           size={14}
           class="text-surface-700-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+          aria-hidden="true"
         />
       </Button.Root>
     </div>
@@ -233,12 +239,11 @@ onMount(() => {
     </div>
   </header>
   <div
-    class="card preset-outlined-surface-200-800 bg-surface-100-900 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden"
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 rounded-2xl p-6 shadow-sm transition-shadow duration-300 hover:shadow-md"
   >
     <div
-      class="absolute top-0 left-0 w-1.5 h-full bg-linear-to-b from-primary-500 to-tertiary-500"
-    ></div>
-    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+    >
       <div class="flex-1 min-w-0 max-w-2xl space-y-2">
         <Label.Root
           class="label-text block font-bold uppercase tracking-wider text-surface-700-300"
@@ -260,7 +265,11 @@ onMount(() => {
             class="select flex w-full items-center justify-between gap-2 rounded-xl py-2.5 pr-3 pl-3 text-left font-semibold"
           >
             <span class="truncate">{selectedRepositoryLabel}</span>
-            <ChevronDown size={16} aria-hidden="true" class="shrink-0 text-surface-700-300" />
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              class="shrink-0 text-surface-700-300"
+            />
           </Select.Trigger>
           <Select.Portal>
             <Select.Content
@@ -272,12 +281,16 @@ onMount(() => {
                   <Select.Item
                     value={item.value}
                     label={item.label}
-                    class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold outline-none select-none data-[highlighted]:preset-tonal data-[selected]:preset-tonal-primary"
+                    class="flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-semibold outline-none select-none data-highlighted:preset-tonal data-selected:preset-tonal-primary"
                   >
                     {#snippet children({ selected })}
                       <span class="truncate">{item.label}</span>
                       {#if selected}
-                        <Check size={14} class="shrink-0 text-primary-500" aria-hidden="true" />
+                        <Check
+                          size={14}
+                          class="shrink-0 text-primary-500"
+                          aria-hidden="true"
+                        />
                       {/if}
                     {/snippet}
                   </Select.Item>
@@ -317,7 +330,11 @@ onMount(() => {
                 class="select field-xs flex w-full items-center justify-between gap-2 rounded-lg py-1.5 pr-2.5 pl-2.5 text-left font-mono font-semibold"
               >
                 <span class="truncate">{selectedBranchLabel}</span>
-                <ChevronDown size={13} aria-hidden="true" class="shrink-0 text-surface-700-300" />
+                <ChevronDown
+                  size={13}
+                  aria-hidden="true"
+                  class="shrink-0 text-surface-700-300"
+                />
               </Select.Trigger>
               <Select.Portal>
                 <Select.Content
@@ -329,12 +346,16 @@ onMount(() => {
                       <Select.Item
                         value={item.value}
                         label={item.label}
-                        class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold outline-none select-none data-[highlighted]:preset-tonal data-[selected]:preset-tonal-primary"
+                        class="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold outline-none select-none data-highlighted:preset-tonal data-selected:preset-tonal-primary"
                       >
                         {#snippet children({ selected })}
                           <span class="truncate">{item.label}</span>
                           {#if selected}
-                            <Check size={13} class="shrink-0 text-primary-500" aria-hidden="true" />
+                            <Check
+                              size={13}
+                              class="shrink-0 text-primary-500"
+                              aria-hidden="true"
+                            />
                           {/if}
                         {/snippet}
                       </Select.Item>
@@ -357,7 +378,7 @@ onMount(() => {
           href={`/cms/tree?${query}`}
           class="btn btn-sm preset-filled gap-2 text-xs font-bold shadow-xs shrink-0"
         >
-          <FolderOpen size={14} /> Browse Repository Tree &rarr;
+          <FolderOpen size={14} aria-hidden="true" /> Browse Repository
         </Button.Root>
       </div>
     {/if}
@@ -371,7 +392,7 @@ onMount(() => {
       <div class="flex items-start gap-3">
         <CircleAlert class="mt-0.5 shrink-0 text-warning-600-400" size={20} />
         <div>
-          <p class="font-bold">Some GitHub repositories are unavailable</p>
+          <p class="font-bold">GitHub error</p>
           {#each _repositoryWarnings as warning}
             <p class="mt-1 text-sm opacity-90">{warning}</p>
           {/each}
@@ -379,7 +400,7 @@ onMount(() => {
             class="anchor mt-2.5 inline-flex items-center gap-1 text-sm font-semibold"
             href="/github/install"
           >
-            Review GitHub access &rarr;
+            Review GitHub access
           </a>
         </div>
       </div>
@@ -390,22 +411,26 @@ onMount(() => {
     <div
       class="card border border-dashed border-surface-300-700 bg-surface-100-900/50 rounded-2xl flex flex-col items-center justify-center px-6 py-16 text-center shadow-xs"
     >
-      <div class="grid size-16 place-items-center rounded-2xl preset-tonal-primary shadow-inner">
+      <div
+        class="grid size-16 place-items-center rounded-2xl preset-tonal-primary shadow-inner"
+      >
         <FolderOpen size={30} />
       </div>
       <h2 class="mt-5 text-xl font-bold text-surface-950-50">
         {#if _installationCount === 0}
           Install the GitHub App
         {:else}
-          Mount your GitHub Workspace
+          Pick a repository
         {/if}
       </h2>
-      <p class="mx-auto mt-2 max-w-lg text-sm text-surface-700-300 leading-relaxed">
+      <p
+        class="mx-auto mt-2 max-w-lg text-sm text-surface-700-300 leading-relaxed"
+      >
         {#if _installationCount === 0}
-          Link LightCMS to your GitHub account to grant repository access. You can configure which
-          repositories LightCMS can access at any time.
+          Link LightCMS to your GitHub account to grant repository access. You
+          can change which repositories LightCMS can access at any time.
         {:else}
-          Pick your own repo from the dropdown.
+          Choose a repository from the dropdown above.
         {/if}
       </p>
       {#if _installationCount === 0 || _repositoryCount === 0}
@@ -446,13 +471,17 @@ onMount(() => {
               >
                 {collection.label}
               </h2>
-              <p class="flex items-center gap-1.5 font-mono text-[10px] text-surface-700-300">
+              <p
+                class="flex items-center gap-1.5 font-mono text-[10px] text-surface-700-300"
+              >
                 <FileText size={12} class="text-primary-500 shrink-0" />
                 <span class="truncate">{collection.path}</span>
               </p>
             </div>
           </div>
-          <div class="mt-6 flex flex-wrap gap-1.5 border-t border-surface-200-800 pt-4">
+          <div
+            class="mt-6 flex flex-wrap gap-1.5 border-t border-surface-200-800 pt-4"
+          >
             {#each collection.fields.slice(0, 3) as field}
               <span
                 class="badge preset-outlined-surface-200-800 bg-surface-50-950 text-[10px] font-semibold"

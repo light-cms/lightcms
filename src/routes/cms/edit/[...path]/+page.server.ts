@@ -7,20 +7,20 @@ import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
   if (!locals.session) {
-    throw redirect(302, "/auth");
+    redirect(302, "/auth");
   }
 
   let cmsContextResult: Awaited<ReturnType<typeof getRepoCmsContext>>;
   try {
     cmsContextResult = await getRepoCmsContext(locals.session.userId, url);
   } catch {
-    throw redirect(302, "/cms");
+    redirect(302, "/cms");
   }
 
   const { ctx, query, selection } = cmsContextResult;
   const filePath = normalizeContentPath(params.path ?? "");
   if (!filePath) {
-    throw error(400, "File path is required.");
+    error(400, "File path is required.");
   }
 
   try {
@@ -40,6 +40,6 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
       previewBranch,
     };
   } catch {
-    throw error(404, `File not found: ${filePath}`);
+    error(404, `File not found: ${filePath}`);
   }
 };

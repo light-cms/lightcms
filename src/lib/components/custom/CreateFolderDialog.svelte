@@ -1,6 +1,5 @@
 <script lang="ts">
 import FolderPlus from "@lucide/svelte/icons/folder-plus";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import XIcon from "@lucide/svelte/icons/x";
 import { Button, Dialog, Input, Label, Progress } from "bits-ui";
 import * as m from "#lib/i18n/messages";
@@ -70,7 +69,7 @@ $effect(() => {
       <header class="flex items-start justify-between gap-4">
         <div class="space-y-1">
           <Dialog.Title class="flex items-center gap-2 text-lg font-bold">
-            <Sparkles size={16} class="text-primary-500" />
+            <FolderPlus size={16} class="text-primary-500" aria-hidden="true" />
             {dialogTitle}
           </Dialog.Title>
           <Dialog.Description class="text-sm opacity-75">

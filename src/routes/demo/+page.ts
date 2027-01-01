@@ -2,20 +2,20 @@ import type { PageLoad } from "./$types";
 
 export const prerender = true;
 
-const demoBody = `## A live, editable preview
+const demoBody = `## Try the editor
 
-This is the exact editor experience you get inside LightCMS, loaded with a sample post. Type, format, and explore — the demo is all yours.
+This is the same editor used inside LightCMS, loaded with a sample post. Type, format text, and test changes right here. Nothing leaves your browser.
 
-> Select some text to use the formatting bubble menu, or drag the handle beside a block to rearrange the page.
+> Select text to open the formatting menu, or drag the handle beside a block to reorder sections.
 
 ### What you can try
 
 - **Rich text** with headings, lists, and links
 - **Raw markdown** using the toggle in the top bar
 - **Frontmatter** editing for structured metadata
-- Grammar and spelling checks powered by Harper
+- Local grammar and spelling checks with Harper
 
-1. Click anywhere in the content
+1. Click anywhere in the post
 2. Make a change
 3. Press **Save** to see the status update
 
@@ -32,7 +32,7 @@ const post = {
 };
 \`\`\`
 
-- [x] Explore the editor
+- [x] Edit this post
 - [ ] Publish your first post
 `;
 

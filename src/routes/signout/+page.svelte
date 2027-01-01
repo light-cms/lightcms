@@ -63,7 +63,7 @@ $effect(() => {
   </span>
 
   {#if _errorMessage}
-    <h1 class="text-2xl font-bold text-surface-950-50">{_errorMessage}</h1>
+    <h1 class="text-2xl font-bold text-surface-950-50">Sign out incomplete</h1>
   {:else}
     <h1 class="text-2xl font-bold text-surface-950-50">{m.signout_title()}</h1>
   {/if}

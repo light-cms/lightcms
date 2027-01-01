@@ -7,7 +7,7 @@ export const load: PageServerLoad = async ({ params }) => {
   const submissions = await loadHallOfFameEntries();
   const entry = submissions.find(({ slug }) => slug === params.slug);
   if (entry === undefined) {
-    throw error(404, "Showcase not found");
+    error(404, "Showcase not found");
   }
 
   const rendered = await renderDocMarkdown(entry.raw);

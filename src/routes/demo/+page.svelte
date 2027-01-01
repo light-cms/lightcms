@@ -2,9 +2,9 @@
 import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { convertImageToWebp } from "#lib/utils/image-convert";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 async function readFileAsDataUrl(file: File): Promise<string> {
 	const preparedFile = await convertImageToWebp(file);
@@ -29,9 +29,8 @@ const callAI = async (prompt: string, onChunk: (chunk: string) => void) => {
 			onChunk(chunk);
 		}
 	} catch {
-		// Demo fallback generator when server API key is not configured locally
 		const sample =
-			"Editor is a role responsible for overseeing content creation, ensuring clarity, coherence, and alignment with publication standards. Editors review and revise written material to meet high-quality guidelines.";
+			"Sample offline response: an editor reviews drafts for clear wording, accurate details, and consistent formatting before publishing.";
 		const words = sample.split(" ");
 		for (const word of words) {
 			await new Promise((resolve) => setTimeout(resolve, 40));

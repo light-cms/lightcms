@@ -7,9 +7,9 @@ import { DocSearchModal, DocSidebar } from "#lib/components/docs";
 import DocTableOfContents from "#lib/components/docs/DocTableOfContents.svelte";
 import * as m from "#lib/i18n/messages";
 import { page } from "$app/state";
-import type { LayoutData } from "./$types";
+import type { LayoutProps } from "./$types";
 
-let { data, children }: { data: LayoutData; children: any } = $props();
+let { data, children }: LayoutProps = $props();
 
 let searchOpen = $state(false);
 let mobileMenuOpen = $state(false);
@@ -81,9 +81,9 @@ function _closeMobileMenu(): void {
     <DocSidebar {sections} />
   </aside>
 
-  <main class="min-w-0 flex-1 max-w-3xl xl:max-w-4xl pb-16">
+  <div class="min-w-0 flex-1 max-w-3xl xl:max-w-4xl pb-16">
     {@render children()}
-  </main>
+  </div>
 
   <aside
     class="sticky top-20 hidden h-[calc(100vh-6.5rem)] w-56 xl:w-60 shrink-0 overflow-y-auto pl-2 pb-8 scrollbar-thin xl:block"

@@ -12,8 +12,8 @@ export const load: PageServerLoad = async ({ url }) => {
   const firstDoc = sections[0]?.items[0];
 
   if (!firstDoc) {
-    throw redirect(307, localizeHref("/", { locale }));
+    redirect(307, localizeHref("/", { locale }));
   }
 
-  throw redirect(307, localizeHref(`/docs/${firstDoc.slug}`, { locale }));
+  redirect(307, localizeHref(`/docs/${firstDoc.slug}`, { locale }));
 };

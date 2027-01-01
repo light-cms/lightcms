@@ -18,9 +18,9 @@ import { collectionEntryUrl } from "#lib/cms-urls";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 const tree = $derived(data.tree);
 const folders = $derived(tree.folders);
@@ -70,7 +70,7 @@ $effect(() => {
 function getSelectionInput() {
 	if (!selection?.installationId || !selection?.repository) {
 		throw new Error(
-			"Missing repository selection. Please re-select your repository.",
+			"Missing repository selection. Please select your repository again.",
 		);
 	}
 	return {

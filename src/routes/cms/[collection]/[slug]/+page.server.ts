@@ -56,7 +56,7 @@ function buildEditorSchema(
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
   if (!locals.session) {
-    throw redirect(302, "/auth");
+    redirect(302, "/auth");
   }
 
   const { collection, ctx, query, selection } = await getConfiguredCollection(
@@ -107,7 +107,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
     entry = await getCollectionEntry(collection, params.slug, ctx, folder);
   } catch (cause) {
     if (cause instanceof EntryNotFoundError) {
-      throw error(404, cause.message);
+      error(404, cause.message);
     }
     throw cause;
   }

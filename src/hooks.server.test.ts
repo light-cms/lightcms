@@ -16,6 +16,7 @@ const {
 }));
 
 vi.mock("$app/env", () => ({
+  browser: false,
   building: false,
   dev: false,
 }));
@@ -373,6 +374,20 @@ describe("hooks.server", () => {
       "Cross-site POST form submissions are forbidden",
     );
     expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("replaces %app.lang% and %app.dir% in SSR HTML chunks", async () => {
+    const arEvent = createEvent("https://www.lightcms.me/ar/docs");
+    const resolve = vi.fn().mockImplementation(async (_ev, opts) => {
+      const html = opts.transformPageChunk({
+        html: '<html lang="%app.lang%" dir="%app.dir%">',
+      });
+      return new Response(html);
+    });
+
+    const response = await handle({ event: arEvent, resolve });
+
+    await expect(response.text()).resolves.toBe('<html lang="ar" dir="rtl">');
   });
 
   it("allows same-origin form POSTs and cross-origin JSON POSTs on non-exempt routes", async () => {

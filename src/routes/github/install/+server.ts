@@ -6,7 +6,7 @@ import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   if (!locals.session) {
-    throw redirect(302, "/auth");
+    redirect(302, "/auth");
   }
   const webhookSecret = process.env.GITHUB_WEBHOOK_SECRET!;
   const state = await createGitHubInstallState(locals.session.userId, webhookSecret);
@@ -21,5 +21,5 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
 
   const installUrl = await getGitHubApp().getInstallationUrl({ state });
   await captureServerEvent(locals.session.userId, "github_installation_started");
-  throw redirect(302, installUrl, { external: ["https://github.com"] });
+  redirect(302, installUrl, { external: ["https://github.com"] });
 };

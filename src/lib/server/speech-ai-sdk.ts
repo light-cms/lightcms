@@ -598,7 +598,7 @@ export async function transcribeWithAiSdk(
   const config = resolveSpeechConfig(options);
   if (!config) {
     throw new Error(
-      "OpenAI-compatible speech is not configured. Please set SPEECH_API_KEY and SPEECH_MODEL.",
+      "OpenAI compatible speech is not configured. Please set SPEECH_API_KEY and SPEECH_MODEL.",
     );
   }
 

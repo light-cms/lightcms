@@ -67,7 +67,7 @@ describe("native i18n runtime", () => {
     expect(m.skip_to_content({ locale: "en" })).toBe("Skip to content");
     expect(m.skip_to_content({ locale: "es" })).toBe("Saltar al contenido");
     expect(m.hero_title({ locale: "en" })).toBe(
-      "The Git-based CMS built for static site generators",
+      "The Git based CMS built for static site generators",
     );
     expect(m.hero_title({ locale: "es" })).toBe(
       "El CMS basado en Git creado para generadores de sitios estáticos",
@@ -76,7 +76,7 @@ describe("native i18n runtime", () => {
     // Locales missing this key gracefully fall back to base English
     expect(m.skip_to_content({ locale: "af" })).toBe("Skip to content");
     expect(m.hero_title({ locale: "af" })).toBe(
-      "The Git-based CMS built for static site generators",
+      "The Git based CMS built for static site generators",
     );
   });
 

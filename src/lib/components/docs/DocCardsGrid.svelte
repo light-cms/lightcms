@@ -43,7 +43,7 @@ let {
             href={card.href}
             class="anchor inline-flex items-center gap-1.5 font-mono text-xs font-semibold"
           >
-            Explore {card.title} &rarr;
+            Open {card.title}
           </a>
         </div>
       {/if}

@@ -6,9 +6,9 @@ import { isUnderscoreFile } from "#lib/schemas/entry";
 import { buildEntryUrl } from "#lib/utils/cms-url";
 import { stripMarkdownExtension } from "#lib/utils/slug";
 import { uploadFile } from "#lib/utils/upload-file";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 let orpcClient: ReturnType<typeof createLightCmsClient> | undefined;
 onMount(() => {

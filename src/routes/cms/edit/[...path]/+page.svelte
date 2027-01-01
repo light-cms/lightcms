@@ -3,9 +3,9 @@ import { onMount } from "svelte";
 import EditorWorkspace from "#lib/components/cms/EditorWorkspace.svelte";
 import { createLightCmsClient } from "#lib/orpc-client";
 import { uploadFile } from "#lib/utils/upload-file";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 const file = $derived(data.file);
 const query = $derived(data.query);

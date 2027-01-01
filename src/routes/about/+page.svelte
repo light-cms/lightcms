@@ -15,7 +15,7 @@ type FooterAction = {
 	external: boolean;
 };
 
-const footerActions: FooterAction[] = [
+const _footerActions: FooterAction[] = [
 	{
 		href: SITE.repository,
 		label: m.about_action_github,
@@ -141,7 +141,7 @@ const footerActions: FooterAction[] = [
 
     <footer class="space-y-4 border-t border-surface-200-800 pt-6">
       <nav class="flex flex-wrap gap-3" aria-label="About page links">
-        {#each footerActions as action (action.href)}
+        {#each _footerActions as action (action.href)}
           <a
             href={action.href}
             class="btn preset-outlined-surface-200-800 gap-2 hover:preset-tonal"

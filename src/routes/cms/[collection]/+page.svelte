@@ -10,7 +10,6 @@ import FolderPlus from "@lucide/svelte/icons/folder-plus";
 import Home from "@lucide/svelte/icons/home";
 import LoaderCircle from "@lucide/svelte/icons/loader-circle";
 import Plus from "@lucide/svelte/icons/plus";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import Trash from "@lucide/svelte/icons/trash";
 import TriangleAlert from "@lucide/svelte/icons/triangle-alert";
 import XIcon from "@lucide/svelte/icons/x";
@@ -26,9 +25,9 @@ import { createLightCmsClient } from "#lib/orpc-client";
 import { buildEntryUrl, buildFolderUrl, withFolder } from "#lib/utils/cms-url";
 import { createCmsTools, registerWebMcpTools } from "#lib/webmcp";
 import { goto, refreshAll } from "$app/navigation";
-import type { PageData } from "./$types";
+import type { PageProps } from "./$types";
 
-let { data }: { data: PageData } = $props();
+let { data }: PageProps = $props();
 
 const collection = $derived(data.collection);
 const folders = $derived(data.folders);
@@ -81,7 +80,7 @@ async function handleInitializeStructure() {
 	}
 	if (!selection?.installationId || !selection?.repository) {
 		toast.error(
-			"Missing repository selection. Please re-select your repository.",
+			"Missing repository selection. Please select your repository again.",
 		);
 		return;
 	}
@@ -110,7 +109,7 @@ async function handleInitializeStructure() {
 async function createFolder(name: string) {
 	if (!selection?.installationId || !selection?.repository) {
 		throw new Error(
-			"Missing repository selection. Please re-select your repository.",
+			"Missing repository selection. Please select your repository again.",
 		);
 	}
 	const client = createLightCmsClient();
@@ -143,7 +142,7 @@ async function confirmDeleteFolder() {
 	if (!deleteTarget) return;
 	if (!selection?.installationId || !selection?.repository) {
 		deleteError =
-			"Missing repository selection. Please re-select your repository.";
+			"Missing repository selection. Please select your repository again.";
 		toast.error(deleteError);
 		return;
 	}
@@ -192,7 +191,7 @@ async function submitMoveEntry(event: SubmitEvent) {
 	if (!moveEntryTarget || movingEntry) return;
 	if (!selection?.installationId || !selection?.repository) {
 		moveEntryError =
-			"Missing repository selection. Please re-select your repository.";
+			"Missing repository selection. Please select your repository again.";
 		return;
 	}
 	movingEntry = true;
@@ -445,7 +444,7 @@ onMount(() => {
             disabled={initializing}
             onclick={() => void handleInitializeStructure()}
           >
-            <Sparkles size={14} class="text-primary-500" />
+            <FolderPlus size={14} class="text-primary-500" aria-hidden="true" />
             {#if initializing}
               Initializing...
             {:else}
@@ -758,7 +757,7 @@ onMount(() => {
                   {/each}
                 </div>
               {:else}
-                <p class="text-xs opacity-70">No other folders yet — create one first.</p>
+                <p class="text-xs opacity-70">No other folders yet. Create one first.</p>
               {/if}
             </div>
           </div>

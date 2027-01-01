@@ -2,9 +2,7 @@
 import Check from "@lucide/svelte/icons/check";
 import Code from "@lucide/svelte/icons/code";
 import ExternalLink from "@lucide/svelte/icons/external-link";
-import FileCode from "@lucide/svelte/icons/file-code";
 import GitBranch from "@lucide/svelte/icons/git-branch";
-import Globe from "@lucide/svelte/icons/globe";
 import ImageIcon from "@lucide/svelte/icons/image";
 import KeyRound from "@lucide/svelte/icons/key-round";
 import Leaf from "@lucide/svelte/icons/leaf";
@@ -26,13 +24,6 @@ const supportedStacks = [
 	{ name: "SvelteKit", meta: "MDsveX" },
 	{ name: "mdBook", meta: "SUMMARY.md" },
 	{ name: "Zine", meta: "Zig SSG" },
-] as const;
-
-const sampleLanguages = [
-	{ code: "EN", label: "English" },
-	{ code: "ES", label: "Español" },
-	{ code: "AR", label: "العربية (RTL)" },
-	{ code: "JA", label: "日本語" },
 ] as const;
 
 const mcpTools = [
@@ -60,7 +51,7 @@ const selfHostChecklist = [
       </h2>
       <p class="text-sm leading-relaxed text-surface-700-300 sm:text-base">
         Writers get structured forms, rich text, and voice dictation. Your repository keeps plain
-        Markdown, branches, and complete Git history.
+        Markdown, branches, and full Git history.
       </p>
     </div>
 
@@ -71,10 +62,10 @@ const selfHostChecklist = [
         >
           <div class="space-y-2">
             <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-              An editor built around your content.
+              Structured fields and plain Markdown
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Define your frontmatter schema with an editor built for writers.
+              Edit frontmatter fields alongside a visual editor or raw Markdown view.
             </p>
           </div>
 
@@ -103,11 +94,11 @@ const selfHostChecklist = [
             </div>
             <div class="mt-3 space-y-2">
               <p class="text-sm font-semibold text-surface-950-50">
-                Good writing starts with plain files.
+                Release notes draft
               </p>
               <p class="text-xs leading-relaxed text-surface-700-300">
-                Edit titles, tags, dates, and body prose together without touching terminal commands
-                or YAML syntax by hand.
+                Update titles, tags, dates, and body text in the browser without editing YAML by
+                hand.
               </p>
             </div>
           </div>
@@ -158,14 +149,13 @@ const selfHostChecklist = [
         </article>
       </div>
 
-      <!-- Middle Row 1: 3 Cards -->
-      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2">
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
           <div class="space-y-2">
             <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
-              Automatic WebP media pipeline
+              Images convert to WebP on upload
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
               Upload JPG or PNG assets inside the editor. LightCMS converts them to WebP and commits
@@ -181,7 +171,7 @@ const selfHostChecklist = [
                 <ImageIcon size={18} class="text-surface-700-300" aria-hidden="true" />
               </div>
               <p class="mt-2 truncate font-mono text-[11px] text-surface-950-50">cover.webp</p>
-              <p class="font-mono text-[10px] text-surface-700-300">Optimized</p>
+              <p class="font-mono text-[10px] text-surface-700-300">WebP</p>
             </div>
             <div class="rounded-lg border border-surface-200-800 bg-surface-50-950 p-2.5">
               <div
@@ -195,13 +185,12 @@ const selfHostChecklist = [
           </div>
         </article>
 
-        <!-- Card 4: Keep Your Stack -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
           <div class="space-y-2">
             <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
-              Keep your static site generators
+              Works with your static site generator
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
               {m.feature_templates_desc()}
@@ -234,55 +223,9 @@ const selfHostChecklist = [
             </a>
           </div>
         </article>
-
-        <!-- Card 5: 30 Languages -->
-        <article
-          class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6 md:col-span-2 lg:col-span-1"
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-2">
-              <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
-                30 workspace languages
-              </h3>
-              <p class="text-sm leading-relaxed text-surface-700-300">
-                Built-in localization across 30 languages with full RTL and LTR layout support for
-                global writing teams.
-              </p>
-            </div>
-            <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
-              <LottieIcon src="/globe.lottie" sizeClass="size-10" />
-            </div>
-          </div>
-
-          <div class="space-y-2 rounded-xl border border-surface-200-800 bg-surface-50-950 p-3">
-            <div
-              class="flex items-center justify-between border-b border-surface-200-800 pb-2 text-xs"
-            >
-              <span class="inline-flex items-center gap-1.5 font-medium text-surface-950-50">
-                <Globe size={13} class="text-primary-600-400" aria-hidden="true" />
-                <span>Locale switcher</span>
-              </span>
-              <span class="font-mono text-[11px] text-surface-700-300">30 locales</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              {#each sampleLanguages as lang (lang.code)}
-                <div
-                  class="flex items-center justify-between rounded border border-surface-200-800 bg-surface-200-800/30 px-2 py-1 text-[11px]"
-                >
-                  <span class="truncate text-surface-950-50">{lang.label}</span>
-                  <span class="font-mono text-[10px] text-surface-700-300">
-                    {lang.code}
-                  </span>
-                </div>
-              {/each}
-            </div>
-          </div>
-        </article>
       </div>
 
-      <!-- Middle Row 2: 3 Cards -->
       <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Card 6: Everything Stays in Git -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
@@ -306,7 +249,6 @@ draft: false
 ---</pre>
         </article>
 
-        <!-- Card 7: AI Writing Copilot -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6"
         >
@@ -329,27 +271,25 @@ draft: false
           >
             <div class="flex items-center gap-2 font-mono text-[11px] text-primary-600-400">
               <Code size={13} aria-hidden="true" />
-              <span>OpenAI-compatible endpoint</span>
+              <span>OpenAI compatible endpoint</span>
             </div>
             <p class="leading-relaxed text-surface-700-300">
-              Stream draft continuations, summaries, or frontmatter adjustments directly inside the
-              editor.
+              Draft continuations, summaries, or frontmatter updates directly inside the editor.
             </p>
           </div>
         </article>
 
-        <!-- Card 8: MCP & WebMCP -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-5 rounded-2xl p-6 md:col-span-2 lg:col-span-1"
         >
           <div class="space-y-2">
             <h3 class="text-base font-semibold tracking-tight text-surface-950-50">
-              MCP &amp; WebMCP ready
+              MCP and WebMCP tools
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Connect AI assistants over OAuth-protected
+              Connect AI assistants over OAuth protected
               <span class="font-mono text-xs text-surface-950-50">/api/mcp</span> or browser WebMCP
-              tools with explicit user consent.
+              tools with explicit consent.
             </p>
           </div>
 
@@ -366,15 +306,13 @@ draft: false
         </article>
       </div>
 
-      <!-- Bottom Row: 3 Compact Capability Cards -->
       <div class="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Card 9: Branch-First Publishing -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6"
         >
           <div class="flex items-center gap-2 text-surface-950-50">
             <GitBranch size={16} class="shrink-0 text-primary-600-400" aria-hidden="true" />
-            <h3 class="text-base font-semibold tracking-tight">Branch-first drafts</h3>
+            <h3 class="text-base font-semibold tracking-tight">Draft on separate branches</h3>
           </div>
           <p class="text-sm leading-relaxed text-surface-700-300">
             Create branches from the console, edit entries in isolation, and review changes through
@@ -382,7 +320,6 @@ draft: false
           </p>
         </article>
 
-        <!-- Card 10: Newsy Newsletter Sync -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6"
         >
@@ -402,17 +339,16 @@ draft: false
           </a>
         </article>
 
-        <!-- Card 11: Eco-friendly Static Delivery -->
         <article
           class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-3 rounded-2xl p-6 md:col-span-2 lg:col-span-1"
         >
           <div class="flex items-center gap-2 text-surface-950-50">
             <Leaf size={16} class="shrink-0 text-primary-600-400" aria-hidden="true" />
-            <h3 class="text-base font-semibold tracking-tight">Zero-database static delivery</h3>
+            <h3 class="text-base font-semibold tracking-tight">Static HTML from your CDN</h3>
           </div>
           <p class="text-sm leading-relaxed text-surface-700-300">
-            Pre-rendered static pages are served from CDN caches instead of running per-request
-            database queries.
+            Prerendered static pages serve from CDNs or object storage instead of running database
+            queries on every visit.
           </p>
           <a
             href={localizeHref("/docs/building-a-greener-web")}
@@ -425,19 +361,17 @@ draft: false
     </div>
   </section>
 
-  <!-- Section 2: Role-based 3-Column Section -->
   <section class="space-y-10 sm:space-y-12" aria-labelledby="roles-section-title">
     <div class="mx-auto max-w-2xl space-y-3 text-center">
       <h2
         id="roles-section-title"
         class="text-2xl font-bold tracking-tight text-surface-950-50 sm:text-3xl lg:text-4xl"
       >
-        A Git-based CMS built for developers, writers, and self hosters
+        Made for developers, writers, and self hosters
       </h2>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-3">
-      <!-- Column 1: For developers -->
       <article
         class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
       >
@@ -445,11 +379,11 @@ draft: false
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
               <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-                For static site generator developers
+                For developers
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
                 Keep your Markdown files, YAML or TOML frontmatter schema, and existing CI/CD
-                deploys untouched.
+                deploys unchanged.
               </p>
             </div>
             <div class="card preset-outlined-surface-200-800 rounded-xl bg-surface-50-950 p-1.5">
@@ -479,7 +413,6 @@ tags:
 ---</pre>
       </article>
 
-      <!-- Column 2: For writers & editors -->
       <article
         class="card preset-outlined-surface-200-800 bg-surface-100-900 flex min-w-0 flex-col justify-between gap-6 rounded-2xl p-6 sm:p-7"
       >
@@ -487,10 +420,10 @@ tags:
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-2">
               <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-                For writers editing plain Markdown
+                For writers and editors
               </h3>
               <p class="text-sm leading-relaxed text-surface-700-300">
-                Fill in structured fields for titles, dates, and tags, use voice dictation, and
+                Fill in structured fields for titles, dates, and tags, dictate drafts by voice, and
                 publish without opening a terminal.
               </p>
             </div>
@@ -543,11 +476,11 @@ tags:
         <div class="space-y-4">
           <div class="space-y-2">
             <h3 class="text-lg font-semibold tracking-tight text-surface-950-50">
-              For teams following the self hosting guide
+              For self hosters
             </h3>
             <p class="text-sm leading-relaxed text-surface-700-300">
-              Run LightCMS on your own infrastructure with your GitHub App, passkeys, magic links,
-              and 24 built in themes.
+              Run LightCMS on your own server with your GitHub App, passkeys, magic links, and 24
+              built in themes.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">

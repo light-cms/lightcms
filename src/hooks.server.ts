@@ -3,9 +3,11 @@ import type { RequestEvent } from "@sveltejs/kit";
 import type { Handle, HandleServerError } from "@sveltejs/kit/hooks";
 import { cookieStoreFromHeader, readPostHogCookie } from "posthog-node";
 import { enrichCurrentSpan } from "posthog-node/otel";
+import { getTextDirection, resolveLocaleFromPathname } from "#lib/i18n";
 import { isPostHogProxyPath, resolvePostHogProxyTarget } from "#lib/posthog-config";
 import { ensureServerObservability } from "#lib/server/ai-observability";
 import { getAuth } from "#lib/server/auth";
+import { runWithLocale } from "#lib/server/i18n";
 import { getServerPostHogConfig, posthog } from "#lib/server/posthog";
 import { building, dev } from "$app/env";
 
@@ -327,6 +329,16 @@ export const handle: Handle = async ({ event, resolve }) => {
     },
   };
 
+  const locale = resolveLocaleFromPathname(event.url.pathname);
+  const dir = getTextDirection(locale);
+  const resolveLocalized = () =>
+    runWithLocale(locale, () =>
+      resolve(event, {
+        transformPageChunk: ({ html }) =>
+          html.replace("%app.lang%", locale).replace("%app.dir%", dir),
+      }),
+    );
+
   return posthog.withContext(
     { distinctId: initialDistinctId, sessionId },
     async () => {
@@ -348,14 +360,14 @@ export const handle: Handle = async ({ event, resolve }) => {
           { distinctId: resolvedDistinctId, sessionId },
           async () => {
             enrichActiveSpans(event);
-            return await resolve(event);
+            return await resolveLocalized();
           },
           { fresh: false },
         );
       }
 
       enrichActiveSpans(event);
-      return await resolve(event);
+      return await resolveLocalized();
     },
     { fresh: true },
   );

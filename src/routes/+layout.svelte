@@ -46,9 +46,11 @@ import {
 	subscribeWebMcpLifecycle,
 } from "#lib/webmcp";
 import { goto } from "$app/navigation";
+import { asset } from "$app/paths";
 import { page } from "$app/state";
+import type { LayoutProps } from "./$types";
 
-let { children, data } = $props();
+let { children, data }: LayoutProps = $props();
 
 const session = $derived(data.session);
 const user = $derived(data.user);
@@ -212,7 +214,9 @@ function _dismissStarDialog() {
 
 <MetaTags />
 
-<div class="min-h-screen bg-surface-50-950 text-surface-950-50 transition-colors duration-300">
+<div
+  class="min-h-screen bg-surface-50-950 text-surface-950-50 transition-colors duration-300"
+>
   <a
     class="btn preset-filled-primary-500 fixed left-4 top-2 z-50 min-h-11 -translate-y-20 text-sm font-bold shadow-xl transition-transform focus:translate-y-0"
     href="#main-content"
@@ -235,18 +239,23 @@ function _dismissStarDialog() {
             class="grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg border border-surface-200-800 bg-surface-100-900 p-1"
           >
             <img
-              src="/logo-mark.png"
+              src={asset("logo-mark.png")}
               alt="LightCMS logo"
               class="size-full object-contain"
               width="32"
               height="32"
             />
           </span>
-          <span class="text-sm font-bold tracking-tight text-surface-950-50">LightCMS</span>
+          <span class="text-sm font-bold tracking-tight text-surface-950-50">
+            LightCMS
+          </span>
         </a>
 
         <!-- Desktop primary links (>= 1024px) -->
-        <nav class="hidden items-center gap-1 lg:flex" aria-label={m.nav_primary_label()}>
+        <nav
+          class="hidden items-center gap-1 lg:flex"
+          aria-label={m.nav_primary_label()}
+        >
           <a
             class={getNavLinkClass(isCmsActive)}
             href={workspaceHref}
@@ -328,13 +337,20 @@ function _dismissStarDialog() {
               sideOffset={8}
               class="card border border-surface-200-800 bg-surface-50-950 z-50 w-[min(calc(100vw-2rem),22rem)] p-3 shadow-xl outline-none lg:hidden"
             >
-              <nav aria-label={m.nav_primary_label()} class="flex flex-col space-y-1.5">
+              <nav
+                aria-label={m.nav_primary_label()}
+                class="flex flex-col space-y-1.5"
+              >
                 <Button.Root
                   class={`btn min-h-11 justify-start gap-2.5 px-3 py-2 text-sm font-semibold ${isCmsActive ? "preset-tonal-primary" : "hover:preset-tonal"}`}
                   href={workspaceHref}
                   aria-current={isCmsActive ? "page" : undefined}
                 >
-                  <Blocks size={16} class="text-primary-500" aria-hidden="true" />
+                  <Blocks
+                    size={16}
+                    class="text-primary-500"
+                    aria-hidden="true"
+                  />
                   <span>{m.nav_cms()}</span>
                 </Button.Root>
                 <Button.Root
@@ -342,7 +358,11 @@ function _dismissStarDialog() {
                   href={localizeHref("/docs")}
                   aria-current={isDocs ? "page" : undefined}
                 >
-                  <BookOpen size={16} class="text-primary-500" aria-hidden="true" />
+                  <BookOpen
+                    size={16}
+                    class="text-primary-500"
+                    aria-hidden="true"
+                  />
                   <span>{m.nav_docs()}</span>
                 </Button.Root>
                 <Button.Root
@@ -351,7 +371,11 @@ function _dismissStarDialog() {
                   aria-label="Hall of Fame"
                   aria-current={isHallOfFameActive ? "page" : undefined}
                 >
-                  <Trophy size={16} class="text-primary-500" aria-hidden="true" />
+                  <Trophy
+                    size={16}
+                    class="text-primary-500"
+                    aria-hidden="true"
+                  />
                   <span>Hall of Fame</span>
                 </Button.Root>
                 <Button.Root
@@ -360,7 +384,11 @@ function _dismissStarDialog() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Newspaper size={16} class="text-primary-500" aria-hidden="true" />
+                  <Newspaper
+                    size={16}
+                    class="text-primary-500"
+                    aria-hidden="true"
+                  />
                   <span>{m.blog_banner_cta()}</span>
                 </Button.Root>
                 <Button.Root
@@ -429,15 +457,22 @@ function _dismissStarDialog() {
     </div>
   </header>
   <div class="relative">
-    <main id="main-content" class="mx-auto w-full {mainContainerClass} relative z-10">
+    <main
+      id="main-content"
+      class="mx-auto w-full {mainContainerClass} relative z-10"
+    >
       {@render children()}
     </main>
   </div>
   <footer
     class="border-t border-surface-200-800 bg-surface-100-900/50 py-12 text-xs text-surface-700-300 sm:py-16"
   >
-    <div class="mx-auto {containerMaxWidthClass} space-y-10 px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div
+      class="mx-auto {containerMaxWidthClass} space-y-10 px-4 sm:px-6 lg:px-8"
+    >
+      <div
+        class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]"
+      >
         <div class="space-y-4">
           <Button.Root
             href={localizeHref("/")}
@@ -445,7 +480,7 @@ function _dismissStarDialog() {
             class="inline-flex min-h-11 items-center gap-2.5 text-sm font-bold text-surface-950-50"
           >
             <img
-              src="/logo-mark.png"
+              src={asset("logo-mark.png")}
               alt="LightCMS logo"
               width="24"
               height="24"
@@ -454,7 +489,7 @@ function _dismissStarDialog() {
             <span aria-hidden="true">LightCMS</span>
           </Button.Root>
           <p class="max-w-xs text-xs leading-relaxed text-surface-700-300">
-            Open source, git based CMS for static site generators.
+            Open source, Git based CMS for static site generators.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <Featured />
@@ -509,7 +544,9 @@ function _dismissStarDialog() {
         </div>
 
         <div class="space-y-1.5">
-          <h3 class="text-xs font-semibold text-surface-950-50">{m.nav_docs()}</h3>
+          <h3 class="text-xs font-semibold text-surface-950-50">
+            {m.nav_docs()}
+          </h3>
           <ul class="space-y-0">
             <li>
               <Button.Root
@@ -657,6 +694,8 @@ function _dismissStarDialog() {
 
 <div class="hidden">
   {#each locales as locale (locale)}
-    <Button.Root href={localizeHref(page.url.pathname, { locale })}>{locale}</Button.Root>
+    <Button.Root href={localizeHref(page.url.pathname, { locale })}>
+      {locale}
+    </Button.Root>
   {/each}
 </div>

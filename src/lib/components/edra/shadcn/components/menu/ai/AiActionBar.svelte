@@ -37,24 +37,26 @@ const actions = [
 
 <div
   transition:fade={{ duration: 150 }}
-  class="flex w-72 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl backdrop-blur-2xl select-none"
+  class="flex w-72 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg select-none"
 >
   <!-- Follow-up Prompt Input -->
   <form class="flex items-center gap-1.5 px-3 py-2.5" onsubmit={handleFollowUpSubmit}>
     <Input.Root
       type="text"
       bind:value={followUpValue}
-      placeholder="Ask AI anything..."
+      placeholder="Ask for a revision..."
+      aria-label="Revision instruction"
       class="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
     />
     <Button
       type="submit"
       size="icon-xs"
       variant="ghost"
+      aria-label="Send revision"
       disabled={!followUpValue.trim()}
       class="size-6 rounded-md text-muted-foreground hover:text-foreground disabled:opacity-30"
     >
-      <ArrowUp class="size-3.5" />
+      <ArrowUp class="size-3.5" aria-hidden="true" />
     </Button>
   </form>
 

@@ -182,8 +182,8 @@ function handleImageError(): void {
         <Button.Root
           type="button"
           onclick={() => (lightboxOpen = true)}
-          aria-label="Inspect full-size preview image"
-          title="Inspect full-size preview image"
+          aria-label="Inspect full size preview image"
+          title="Inspect full size preview image"
           class="btn-icon btn-icon-sm absolute right-2 bottom-2 cursor-pointer bg-surface-50-950/85 text-surface-950-50 opacity-0 shadow-xs backdrop-blur-xs transition-opacity group-hover:opacity-100 focus-visible:opacity-100 hover:preset-tonal"
         >
           <Maximize size={13} aria-hidden="true" />
@@ -295,7 +295,7 @@ function handleImageError(): void {
         <div class="overflow-hidden rounded-xl border border-surface-200-800 bg-surface-200-800/30">
           <img
             src={previewSrc}
-            alt="Full-size post preview"
+            alt="Full size post preview"
             class="max-h-[75dvh] w-full object-contain"
           />
         </div>

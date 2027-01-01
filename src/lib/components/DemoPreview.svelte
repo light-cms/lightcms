@@ -16,6 +16,7 @@ import TextQuote from "@lucide/svelte/icons/text-quote";
 
 import { Button, Input, Label, Tabs, Textarea } from "bits-ui";
 import { tick } from "svelte";
+import { asset } from "$app/paths";
 
 type PreviewTab = "editor" | "markdown";
 type FormatKind = "bold" | "italic" | "heading" | "quote" | "list";
@@ -37,9 +38,10 @@ const SAMPLE_DOCS: Record<CollectionKey, SampleDocument> = {
 		folderPath: "content/posts",
 		title: "Hello, LightCMS",
 		author: "LightCMS Team",
-		description: "Write in a clean editor while Git stays the source of truth.",
+		description:
+			"Edit Markdown in the browser while Git stays the source of truth.",
 		tags: ["hugo", "markdown"],
-		body: "LightCMS lets writers edit frontmatter and Markdown without leaving the browser.\n\n- Keep every post as plain text inside your Git repository\n- Dictate drafts by voice or check grammar in-browser with Harper\n- Switch to raw Markdown whenever you want to inspect the diff\n\n> Every save writes clean frontmatter and Markdown straight to your branch.",
+		body: "LightCMS lets writers edit frontmatter and Markdown without leaving the browser.\n\n- Keep every post as plain text inside your Git repository\n- Dictate drafts by voice or check grammar locally with Harper\n- Switch to raw Markdown whenever you want to inspect the diff\n\n> Every save writes clean frontmatter and Markdown straight to your branch.",
 	},
 	docs: {
 		collectionLabel: "Docs",
@@ -58,7 +60,7 @@ const SAMPLE_DOCS: Record<CollectionKey, SampleDocument> = {
 		author: "Editorial",
 		description: "Static pages delivered fast from your edge CDN.",
 		tags: ["zola", "markdown"],
-		body: "Static sites serve pre-rendered HTML from global edge caches with zero database overhead per visit.\n\n> LightCMS only runs while someone is editing.",
+		body: "Static sites serve prerendered HTML from global edge caches with zero database overhead per visit.\n\n> LightCMS only runs while someone is editing.",
 	},
 };
 
@@ -184,7 +186,7 @@ async function applyFormat(kind: FormatKind): Promise<void> {
 		cursorOffsetStart = start + 3;
 		cursorOffsetEnd = start + 3 + content.length;
 	} else if (kind === "quote") {
-		const content = selected.length > 0 ? selected : "Quoted takeaway";
+		const content = selected.length > 0 ? selected : "Quoted line";
 		replacement = `> ${content}`;
 		cursorOffsetStart = start + 2;
 		cursorOffsetEnd = start + 2 + content.length;
@@ -247,7 +249,7 @@ function getCollectionNavClass(key: CollectionKey): string {
               class="grid size-7 shrink-0 place-items-center rounded-md border border-surface-200-800 bg-surface-100-900 p-1"
             >
               <img
-                src="/logo-mark.png"
+                src={asset("logo-mark.png")}
                 alt="Journal Site workspace logo"
                 width="20"
                 height="20"
@@ -255,11 +257,17 @@ function getCollectionNavClass(key: CollectionKey): string {
               />
             </span>
             <div class="min-w-0">
-              <p class="truncate text-xs font-semibold text-surface-950-50">Journal Site</p>
+              <p class="truncate text-xs font-semibold text-surface-950-50">
+                Journal Site
+              </p>
               <p
                 class="flex items-center gap-1 truncate font-mono text-[11px] text-surface-700-300"
               >
-                <GitBranch size={11} class="shrink-0 text-primary-600-400" aria-hidden="true" />
+                <GitBranch
+                  size={11}
+                  class="shrink-0 text-primary-600-400"
+                  aria-hidden="true"
+                />
                 <span>main</span>
               </p>
             </div>
@@ -267,7 +275,9 @@ function getCollectionNavClass(key: CollectionKey): string {
         </div>
 
         <div class="space-y-1.5">
-          <p class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300">
+          <p
+            class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300"
+          >
             Collections
           </p>
           <div class="grid grid-cols-3 gap-1 lg:grid-cols-1">
@@ -277,10 +287,18 @@ function getCollectionNavClass(key: CollectionKey): string {
               class={getCollectionNavClass("posts")}
             >
               <span class="flex items-center gap-2 truncate">
-                <FileText size={14} class="shrink-0 text-primary-600-400" aria-hidden="true" />
+                <FileText
+                  size={14}
+                  class="shrink-0 text-primary-600-400"
+                  aria-hidden="true"
+                />
                 <span>Posts</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">12</span>
+              <span
+                class="hidden font-mono text-[11px] text-surface-700-300 lg:inline"
+              >
+                12
+              </span>
             </Button.Root>
             <Button.Root
               type="button"
@@ -291,7 +309,11 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <FolderOpen size={14} class="shrink-0" aria-hidden="true" />
                 <span>Docs</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">8</span>
+              <span
+                class="hidden font-mono text-[11px] text-surface-700-300 lg:inline"
+              >
+                8
+              </span>
             </Button.Root>
             <Button.Root
               type="button"
@@ -302,14 +324,20 @@ function getCollectionNavClass(key: CollectionKey): string {
                 <FileCode size={14} class="shrink-0" aria-hidden="true" />
                 <span>Pages</span>
               </span>
-              <span class="hidden font-mono text-[11px] text-surface-700-300 lg:inline">4</span>
+              <span
+                class="hidden font-mono text-[11px] text-surface-700-300 lg:inline"
+              >
+                4
+              </span>
             </Button.Root>
           </div>
         </div>
 
         <!-- Workspace capabilities summary -->
         <div class="hidden space-y-1.5 lg:block">
-          <p class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300">
+          <p
+            class="px-2 text-[11px] font-semibold tracking-wide text-surface-700-300"
+          >
             Workspace Tools
           </p>
           <ul class="space-y-1 text-xs text-surface-700-300">
@@ -330,11 +358,16 @@ function getCollectionNavClass(key: CollectionKey): string {
       </div>
 
       <div class="mt-4 hidden border-t border-surface-200-800 pt-3 lg:block">
-        <p class="font-mono text-[11px] text-surface-700-300">{currentDoc.folderPath}/{slug}.md</p>
+        <p class="font-mono text-[11px] text-surface-700-300">
+          {currentDoc.folderPath}/{slug}.md
+        </p>
       </div>
     </aside>
 
-    <Tabs.Root bind:value={activeTab} class="flex min-w-0 flex-col justify-between">
+    <Tabs.Root
+      bind:value={activeTab}
+      class="flex min-w-0 flex-col justify-between"
+    >
       <!-- Top Bar -->
       <div
         class="flex flex-wrap items-center justify-between gap-3 border-b border-surface-200-800 bg-surface-100-900 px-4 py-3 sm:px-6"
@@ -393,7 +426,9 @@ function getCollectionNavClass(key: CollectionKey): string {
                 >
                   Title
                 </Label.Root>
-                <span class="badge preset-tonal font-mono text-[10px]">Required</span>
+                <span class="badge preset-tonal font-mono text-[10px]">
+                  Required
+                </span>
               </div>
               <Input.Root
                 id="preview-title"
@@ -435,8 +470,14 @@ function getCollectionNavClass(key: CollectionKey): string {
           </div>
 
           <div class="space-y-1.5">
-            <span class="label-text block font-semibold text-surface-950-50">Tags</span>
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Post tags">
+            <span class="label-text block font-semibold text-surface-950-50">
+              Tags
+            </span>
+            <div
+              class="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Post tags"
+            >
               {#each AVAILABLE_TAGS as tag (tag)}
                 {const isSelected = $derived(selectedTags.includes(tag))}
                 <Button.Root
@@ -455,7 +496,10 @@ function getCollectionNavClass(key: CollectionKey): string {
         </div>
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <Label.Root for="preview-body" class="label-text font-semibold text-surface-950-50">
+            <Label.Root
+              for="preview-body"
+              class="label-text font-semibold text-surface-950-50"
+            >
               Body
             </Label.Root>
             <div
@@ -517,7 +561,9 @@ function getCollectionNavClass(key: CollectionKey): string {
       </Tabs.Content>
       <Tabs.Content value="markdown" class="space-y-3 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="font-mono text-xs text-surface-700-300">{currentDoc.folderPath}/{slug}.md</p>
+          <p class="font-mono text-xs text-surface-700-300">
+            {currentDoc.folderPath}/{slug}.md
+          </p>
           <Button.Root
             type="button"
             onclick={copyMarkdown}
@@ -535,22 +581,26 @@ function getCollectionNavClass(key: CollectionKey): string {
 
         {#if copyState === "failed"}
           <p class="text-xs font-medium text-error-600-400" role="status">
-            Clipboard access is unavailable in this browser. Select the text below to copy.
+            Clipboard access is unavailable in this browser. Select the text
+            below to copy.
           </p>
         {/if}
 
         <pre
-          class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50"
-          >{markdownDocument}</pre>
+          class="max-h-96 overflow-auto rounded-lg border border-surface-200-800 bg-surface-50-950 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-surface-950-50">{markdownDocument}</pre>
       </Tabs.Content>
       <div
         class="flex flex-wrap items-center justify-between gap-2 border-t border-surface-200-800 bg-surface-200-800/25 px-4 py-2.5 text-xs text-surface-700-300 sm:px-6"
       >
         <span class="font-mono">
-          {wordCount} {wordCount === 1 ? "word" : "words"} · YAML frontmatter
+          {wordCount}
+          {wordCount === 1 ? "word" : "words"}
         </span>
-        <a href="/demo" class="anchor inline-flex min-h-11 items-center font-semibold">
-          Open full TipTap editor
+        <a
+          href="/demo"
+          class="anchor inline-flex min-h-11 items-center font-semibold"
+        >
+          Open the full editor
         </a>
       </div>
     </Tabs.Root>

@@ -25,7 +25,7 @@ They come in a couple of formats, usually video and text.
 
 Videos are great for visual walkthroughs and overviews, as long as the scope of topics is small and known in advance. For example, if the product is a printer, you can record short guides on replacing an ink cartridge, clearing a paper jam, or debugging a network issue.
 
-The problem with video is that it doesn’t age well for products that are constantly changing. Literally any UI tweak or any workflow change can make a recording out of date, and re-recording takes a lot more time than just editing a paragraph.
+The problem with video is that it doesn’t age well for products that are constantly changing. Literally any UI tweak or any workflow change can make a recording out of date, and recording again takes a lot more time than just editing a paragraph.
 
 ## Text based documentation
 
@@ -39,7 +39,7 @@ Before talking about tools to manage a documentation site you first need to know
 
 1. Internal audience (employees/contractors)
 
-2. Audience externe (clients, partenaires et utilisateurs finaux)
+2. External audience (customers, partners, and end users)
 
 3. Mixed audience (employees, external users and developers)
 
@@ -61,7 +61,7 @@ Depending on how your team works, two options fit well here:
 
 ### Mixed audience
 
-Mixed audience docs are for internal staff and external users. Either side can contribute. Your employees usually act as editors or reviewers, while a tech-savvy community suggests fixes for typos, outdated commands, or missing steps.
+Mixed audience docs are for internal staff and external users. Either side can contribute. Your employees usually act as editors or reviewers, while technical users suggest fixes for typos, outdated commands, or missing steps.
 
 To keep outside edits accurate, you need version control and a real review process before changes go live. A lot of open source projects run this on top of Git and static site generators (a Jamstack style setup), e.g.:
 
@@ -79,17 +79,15 @@ These sites store content as plain text files in a repo, build static HTML in CI
 
 ### Documentation with Git and LightCMS
 
-For external docs and mixed-audience docs going forward into 2027, keeping Markdown in Git is a good foundation.
-You get full version history, diffs and pull request reviews without being locked into a proprietary database, or paying per-seat fees for every contributor.
+For external docs and mixed audience docs going forward into 2027, keeping Markdown in Git is a good foundation.
+You get full version history, diffs and pull request reviews without being locked into a proprietary database, or paying per seat fees for every contributor.
 
 The main friction with a pure Git workflow is onboarding non developers. Asking a product manager, support writer, or community member to install a local toolchain and run Git commands slows down simple edits.
 
-[LightCMS](https://www.lightcms.me/) removes that friction without giving up Git. It hooks into your repo as a git based headless CMS, works with any static site generator, and gives you a browser based editor (plus a built in AI assistant for drafting and cleaning up copy) that commits Markdown and frontmatter straight back to Git. Reviews still happen through your normal repo workflow. If you want to run it yourself, check out [Self Hosting LightCMS](/docs/self-hosting-lightcms).
+[LightCMS](https://www.lightcms.me/) lets non developers edit those files without running Git locally. It connects to your repository as a Git based headless CMS, works with any static site generator, and gives you a browser based editor (plus an optional OpenAI compatible writing assistant) that commits Markdown and frontmatter straight back to Git. Reviews still happen through your normal repo workflow. If you want to run it yourself, check out [Self Hosting LightCMS](/docs/self-hosting-lightcms).
 
 ## Keeping documentation greener
 
-A static, Git based documentation site also takes less energy to run. Dynamic wikis hit servers and databases to render pages each time they are visited,
+A static, Git based documentation site also takes less energy to run. Dynamic wikis hit servers and databases to render pages on each visit, while static docs build once and serve cached HTML from a CDN.
 
-while static docs generate once and serve cached HTML from a CDN.
-
-LightCMS only runs while someone is actually editing, so it adds zero runtime load or extra energy use for readers. To learn practical ways to reduce page weight and hosting emissions, read [How Static Sites can help in building a greener Web](/docs/building-a-greener-web).
+LightCMS only runs while someone is editing, so it adds no runtime load for readers. To read more about reducing page weight and hosting emissions, see [How static sites help build a greener web](/docs/building-a-greener-web).

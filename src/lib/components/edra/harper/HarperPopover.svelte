@@ -1,6 +1,5 @@
 <script lang="ts">
 import { autoUpdate } from "@floating-ui/dom";
-import Sparkles from "@lucide/svelte/icons/sparkles";
 import X from "@lucide/svelte/icons/x";
 import { Portal } from "bits-ui";
 import { onMount } from "svelte";
@@ -115,11 +114,7 @@ function getSuggestionClass(index: number): string {
       tabindex={-1}
       aria-label="Grammar and spelling suggestion"
     >
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-          <!-- <Sparkles class="size-3.5 text-primary" /> -->
-          <!-- <span>Suggestion</span> -->
-        </div>
+      <div class="flex items-start justify-end gap-2">
         <Button
           type="button"
           onclick={controller.dismiss}
@@ -127,7 +122,7 @@ function getSuggestionClass(index: number): string {
           aria-label="Dismiss suggestion"
           title="Dismiss suggestion"
         >
-          <X class="size-3.5" />
+          <X class="size-3.5" aria-hidden="true" />
         </Button>
       </div>
       {#if hasDetails}
@@ -138,7 +133,7 @@ function getSuggestionClass(index: number): string {
             >
               {readProblem}
             </code>
-            <span class="mx-1 text-muted-foreground">—</span>
+            <span class="mx-1 text-muted-foreground">:</span>
           {/if}
           {readMessage}
         </p>

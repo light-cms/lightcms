@@ -24,7 +24,7 @@ function isGitHubInstallationCallback(url: URL): boolean {
 
 export const GET: RequestHandler = (event) => {
   if (isGitHubInstallationCallback(event.url)) {
-    throw redirect(302, `/github/setup${event.url.search}`);
+    redirect(302, `/github/setup${event.url.search}`);
   }
   return toSvelteKitHandler(getAuth())(event);
 };

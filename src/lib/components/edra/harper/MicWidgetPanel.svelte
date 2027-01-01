@@ -64,14 +64,9 @@ const selectedProviderLabel = $derived(
     <GripHorizontal class="size-3.5 shrink-0 text-muted-foreground/50" aria-hidden="true" />
     {#if speech.isTranscribing}
       <Loader2Icon class="size-3.5 shrink-0 animate-spin text-primary" aria-hidden="true" />
-      <!-- <span class="font-medium">Transcribing…</span> -->
+      <span class="font-medium">Transcribing…</span>
     {:else}
-      <span class="relative flex size-2 shrink-0" aria-hidden="true">
-        <span
-          class="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-75"
-        ></span>
-        <span class="relative inline-flex size-2 rounded-full bg-red-500"></span>
-      </span>
+      <span class="inline-flex size-2 shrink-0 rounded-full bg-red-500" aria-hidden="true"></span>
       <span class="font-medium">{speech.isSpeaking ? "Speaking…" : "Listening…"}</span>
     {/if}
     <span

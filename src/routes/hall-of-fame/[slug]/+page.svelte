@@ -3,11 +3,9 @@ import ArrowLeft from "@lucide/svelte/icons/arrow-left";
 import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
 import { Button } from "bits-ui";
-import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
+import type { PageProps } from "./$types";
 
-type ShowcaseEntry = HallOfFameEntry & { content: string };
-
-let { data }: { data: { entry: ShowcaseEntry } } = $props();
+let { data }: PageProps = $props();
 const entry = $derived(data.entry);
 </script>
 

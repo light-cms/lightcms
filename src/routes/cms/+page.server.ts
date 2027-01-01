@@ -59,7 +59,7 @@ async function loadTemplates(): Promise<TemplatesResult> {
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-  if (!locals.session) throw redirect(302, "/auth");
+  if (!locals.session) redirect(302, "/auth");
 
   // Not awaited: streamed to the client so a slow GitHub call never blocks the console.
   const templates = loadTemplates();

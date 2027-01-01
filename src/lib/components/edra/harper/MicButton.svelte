@@ -118,7 +118,7 @@ const providerDisplayName = $derived.by(() => {
 		case SPEECH_PROVIDERS.assemblyai:
 			return "AssemblyAI";
 		default:
-			return "OpenAI-compatible";
+			return "OpenAI compatible";
 	}
 });
 
@@ -184,19 +184,17 @@ const _handleShortcutKeydown = (event: KeyboardEvent) => {
       data-state="active"
     >
       {#if speech.isTranscribing}
-        <Loader2Icon class="size-4 animate-spin text-primary" />
+        <Loader2Icon class="size-4 animate-spin text-primary" aria-hidden="true" />
       {:else if speech.isSpeaking}
-        <MicAudioLines class="size-4 animate-pulse" />
+        <MicAudioLines class="size-4" aria-hidden="true" />
       {:else}
-        <MicOff class="size-4" />
+        <MicOff class="size-4" aria-hidden="true" />
       {/if}
       {#if !speech.isTranscribing}
-        <span class="absolute -top-0.5 -right-0.5 flex size-2">
-          <span
-            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"
-          ></span>
-          <span class="relative inline-flex size-2 rounded-full bg-red-500"></span>
-        </span>
+        <span
+          class="absolute -top-0.5 -right-0.5 inline-flex size-2 rounded-full bg-red-500"
+          aria-hidden="true"
+        ></span>
       {/if}
     </ButtonPrimitive.Root>
   {:else}

@@ -6,6 +6,7 @@ import { Button } from "#lib/components/ui/button/index";
 import * as m from "#lib/i18n/messages";
 import type { DocHeading } from "#lib/server/markdown";
 import { cn } from "#lib/utils";
+import { goto } from "$app/navigation";
 
 let {
 	headings = [],
@@ -26,7 +27,7 @@ function scrollToHeading(id: string, event: MouseEvent): void {
 	}
 	activeId = id;
 	element.scrollIntoView({ behavior: "smooth", block: "start" });
-	history.pushState(null, "", `#${id}`);
+	void goto(`#${id}`, { shallow: true, replace: true });
 }
 
 function scrollToTop(): void {

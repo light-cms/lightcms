@@ -81,7 +81,7 @@ function parseScopes(scopeStr: string | null): string[] {
 
 export const load: PageServerLoad = async ({ locals, request, url }) => {
   if (!locals.session) {
-    throw redirect(302, `/auth${url.search}`);
+    redirect(302, `/auth${url.search}`);
   }
 
   const rawSignedQuery = extractSignedQueryString(url);
@@ -178,6 +178,6 @@ export const actions: Actions = {
       return fail(500, { error: "Could not complete authorization consent." });
     }
 
-    throw redirect(303, redirectUrl, { external: true });
+    redirect(303, redirectUrl, { external: true });
   },
 };

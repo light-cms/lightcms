@@ -4,9 +4,9 @@ import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 import Globe from "@lucide/svelte/icons/globe";
 import Trophy from "@lucide/svelte/icons/trophy";
 import { Button } from "bits-ui";
-import type { HallOfFameEntry } from "#lib/server/hall-of-fame";
+import type { PageProps } from "./$types";
 
-let { data }: { data: { entries: HallOfFameEntry[] } } = $props();
+let { data }: PageProps = $props();
 
 const entries = $derived(data.entries);
 const entryCount = $derived(String(entries.length).padStart(2, "0"));
@@ -14,17 +14,8 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
 
 <div class="mx-auto max-w-6xl space-y-14 py-6 sm:space-y-20 sm:py-12">
   <section
-    class="card preset-outlined-surface-200-800 bg-surface-100-900 relative isolate overflow-hidden rounded-3xl px-6 py-10 shadow-xs sm:px-10 sm:py-14 lg:px-14"
+    class="card preset-outlined-surface-200-800 bg-surface-100-900 rounded-3xl px-6 py-10 shadow-xs sm:px-10 sm:py-14 lg:px-14"
   >
-    <div
-      class="pointer-events-none absolute -right-16 -top-20 -z-10 size-72 rounded-full bg-primary-500/10 blur-3xl"
-      aria-hidden="true"
-    ></div>
-    <div
-      class="pointer-events-none absolute -bottom-24 left-1/3 -z-10 size-56 rounded-full bg-tertiary-500/15 blur-3xl"
-      aria-hidden="true"
-    ></div>
-
     <div class="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
       <div class="max-w-3xl space-y-6">
         <div class="space-y-4">
@@ -34,8 +25,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
             The Hall of Fame
           </h1>
           <p class="max-w-2xl text-base leading-relaxed text-surface-700-300 sm:text-lg">
-            Real websites, built by the community. Take a look at what people are creating with
-            LightCMS and find a little inspiration for your next project.
+            Websites built with LightCMS by people in the community.
           </p>
         </div>
 
@@ -70,11 +60,6 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
       class="flex flex-col gap-3 border-b border-surface-200-800 pb-5 sm:flex-row sm:items-end sm:justify-between"
     >
       <div class="space-y-1.5">
-        <p
-          class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-600-400"
-        >
-          Community showcase
-        </p>
         <h2
           id="showcases-heading"
           class="text-2xl font-bold tracking-tight text-surface-950-50 sm:text-3xl"
@@ -129,12 +114,7 @@ const entryCount = $derived(String(entries.length).padStart(2, "0"));
                 <h3
                   class="text-lg font-bold leading-snug tracking-tight text-surface-950-50 transition-colors group-hover:text-primary-600-400"
                 >
-                  <Button.Root
-                    href={`/hall-of-fame/${entry.slug}`}
-                    class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
-                  >
-                    {entry.title}
-                  </Button.Root>
+                  {entry.title}
                 </h3>
                 <p class="line-clamp-3 text-sm leading-relaxed text-surface-700-300">
                   {entry.description}

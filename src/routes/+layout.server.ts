@@ -1,8 +1,8 @@
-import type { ServerLoadEvent } from "@sveltejs/kit";
+import type { LayoutServerLoad } from "./$types";
 
-export async function load({ locals }: ServerLoadEvent) {
+export const load: LayoutServerLoad = async ({ locals }) => {
   return {
     session: locals.session,
     user: locals.user,
   };
-}
+};

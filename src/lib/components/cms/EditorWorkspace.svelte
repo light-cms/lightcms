@@ -1087,7 +1087,7 @@ onMount(() => {
               {#if isSaving}
                 Saving to repository…
               {:else if hasUnsavedChanges}
-                Draft — not saved
+                Draft, not saved
               {:else}
                 Synced to repository
               {/if}

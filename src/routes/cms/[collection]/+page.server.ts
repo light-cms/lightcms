@@ -6,7 +6,7 @@ import { normalizeFolder } from "#lib/server/paths";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, params, url }) => {
-  if (!locals.session) throw redirect(302, "/auth");
+  if (!locals.session) redirect(302, "/auth");
 
   const { collection, ctx, query, selection } = await getConfiguredCollection(
     locals.session.userId,

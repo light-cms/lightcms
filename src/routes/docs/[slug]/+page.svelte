@@ -1,37 +1,19 @@
 <script lang="ts">
-  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
-  import ArrowRight from "@lucide/svelte/icons/arrow-right";
-  import Copy from "@lucide/svelte/icons/copy";
-  import { Separator } from "bits-ui";
-  import { onMount } from "svelte";
-  import { DocsBlogBanner } from "#lib/components/custom";
-  import { DocBreadcrumbLlm } from "#lib/components/docs";
-  import * as m from "#lib/i18n/messages";
+import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+import ArrowRight from "@lucide/svelte/icons/arrow-right";
+import { Separator } from "bits-ui";
+import { onMount } from "svelte";
+import { DocsBlogBanner } from "#lib/components/custom";
+import { DocBreadcrumbLlm } from "#lib/components/docs";
+import * as m from "#lib/i18n/messages";
+import type { PageProps } from "./$types";
 
-  interface DocLink {
-    slug: string;
-    title: string;
-  }
+let { data }: PageProps = $props();
 
-let {
-	data,
-}: {
-	data: {
-		title: string;
-		description: string;
-		content: string;
-		raw: string;
-		section: string;
-		slug: string;
-		badge: string | null;
-		previous: DocLink | null;
-		next: DocLink | null;
-	};
-} = $props();
-
-const _isIntroPage = $derived(
-	data.slug === "getting-started-with-lightcms" || data.slug === "introduction",
-);
+const COPY_ICON_SVG =
+	'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+const CHECK_ICON_SVG =
+	'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
 onMount(() => {
 	const preBlocks =
@@ -42,20 +24,24 @@ onMount(() => {
 		}
 		pre.style.position = "relative";
 		const button = document.createElement("button");
-		button.className = "copy-code-btn";
+		button.type = "button";
+		button.className =
+			"copy-code-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500";
 		button.setAttribute("aria-label", m.docs_copy_code());
-		button.innerHTML = "<Copy size={14} />";
+		button.innerHTML = COPY_ICON_SVG;
 		button.addEventListener("click", async () => {
 			const codeEl = pre.querySelector("code");
 			const textToCopy = codeEl ? codeEl.textContent : pre.textContent;
 			try {
-				await navigator.clipboard.writeText(textToCopy);
-				button.innerHTML = "<SquareCheckBig />";
+				await navigator.clipboard.writeText(textToCopy ?? "");
+				button.innerHTML = CHECK_ICON_SVG;
+				button.setAttribute("aria-label", m.docs_copied());
 				setTimeout(() => {
-					button.innerHTML = "<Copy size={14} />";
+					button.innerHTML = COPY_ICON_SVG;
+					button.setAttribute("aria-label", m.docs_copy_code());
 				}, 2000);
 			} catch {
-				// Fallback silent failure
+				// Clipboard permission may be denied in restricted contexts.
 			}
 		});
 		pre.appendChild(button);

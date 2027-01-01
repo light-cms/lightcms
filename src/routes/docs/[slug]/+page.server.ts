@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 
   const index = entries.findIndex((entry) => entry.slug === params.slug);
   if (index === -1) {
-    throw error(404, "Document not found");
+    error(404, "Document not found");
   }
 
   const current = entries[index];

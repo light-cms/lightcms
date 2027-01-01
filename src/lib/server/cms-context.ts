@@ -1,4 +1,4 @@
-import { error, redirect } from "@sveltejs/kit";
+import { error } from "@sveltejs/kit";
 import { getCollection, type LightCmsCollection } from "#lib/server/config";
 import { getCmsContext } from "#lib/server/session";
 
@@ -25,7 +25,7 @@ export function tryGetCmsSelection(url: URL): CmsSelection | null {
 export function getCmsSelection(url: URL): CmsSelection {
   const selection = tryGetCmsSelection(url);
   if (!selection) {
-    throw error(400, "Invalid CMS selection");
+    error(400, "Invalid CMS selection");
   }
   return selection;
 }
@@ -57,7 +57,6 @@ export function getCmsQuery(selection: CmsSelection): string {
 
 export async function getConfiguredCollection(userId: string, url: URL, collectionName: string) {
   const selection = getCmsSelection(url);
-  if (!selection) throw redirect(302, "/cms");
   const ctx = await getCmsContext(
     userId,
     selection.installationId,
@@ -69,7 +68,7 @@ export async function getConfiguredCollection(userId: string, url: URL, collecti
   try {
     collection = getCollection(collectionName);
   } catch {
-    throw error(404, `${collectionName}`);
+    error(404, `${collectionName}`);
   }
 
   return {
